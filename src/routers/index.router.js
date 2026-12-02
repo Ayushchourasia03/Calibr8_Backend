@@ -106,6 +106,7 @@ router.get("/", (req, res) => {
         "Problem Catalogue (161 coding problems with testcases & multi-language starter templates)",
         "Code Execution Sandbox Runner & Submissions with Tier Evaluation",
         "GitHub OAuth Account Linking",
+        "Continue with Google / GitHub (OAuth sign-in and sign-up)",
       ],
       apiGroups: {
         auth: "/api/auth",
@@ -129,6 +130,8 @@ router.get("/", (req, res) => {
         { method: "GET", path: "/api/ping", description: "API namespace ping check" },
         { method: "POST", path: "/api/auth/register", description: "Register new user account (Password >= 8 chars, <= 72 bytes, != email)" },
         { method: "POST", path: "/api/auth/login", description: "Authenticate and get JWT token (1d expiry)" },
+        { method: "POST", path: "/api/auth/oauth/:provider/start", description: "Start Continue with Google / GitHub: returns the provider sign-in URL (body: challenge)" },
+        { method: "POST", path: "/api/auth/oauth/complete", description: "Finish Continue with Google / GitHub: signs in or creates the account (body: code, verifier)" },
         { method: "POST", path: "/api/auth/logout", description: "Revoke token persistently (Protected)" },
         { method: "POST", path: "/api/auth/logout-all", description: "End every session of the account (Protected)" },
         { method: "POST", path: "/api/auth/refresh", description: "Refresh active token, at most SESSION_MAX_AGE_DAYS after login (Protected)" },

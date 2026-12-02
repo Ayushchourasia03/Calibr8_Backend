@@ -1,6 +1,6 @@
 # Calibr8 Backend — API Reference
 
-> **Source of truth is the code in `src/`.** This document was rebuilt from the code on 2026-11-22. If the code and this document disagree, the code wins. Please update this file in the same PR that changes an endpoint.
+> **Source of truth is the code in `src/`.** This document was rebuilt from the code on 2026-11-22 and last checked against it on 2026-12-02 (security rounds 1 and 2, Continue with Google / GitHub). If the code and this document disagree, the code wins. Please update this file in the same PR that changes an endpoint.
 >
 > Companion document: **[code exec system.md](code%20exec%20system.md)** explains in depth how Run / Submit execute code (CodeBox requests, harness, tiers, verdicts).
 
@@ -45,22 +45,24 @@
 - **Protected**: requires a valid, non-revoked `Authorization: Bearer <token>` for a user that still exists.
 - **Owner**: Protected, and the resource must belong to the caller. Otherwise the response is 404.
 
-**Limit legend**: `auth` = 30 per 15 min per IP (IPv6: per /64), plus 10 failed logins per 15 min per account · `session` = 20 per 15 min per user · `run` = 10 per min · `submit` = 6 per min · `analyze` = 20 per min · `2⇉` = at most 2 execution jobs in flight per user, and every run/submit also takes a backend-wide judge slot (see [§5](#5-rate-limiting-and-execution-concurrency)).
+**Limit legend**: `auth` = 30 per 15 min per IP (IPv6: per /64), plus 10 failed logins per 15 min per account and IP · `register` = 30 new accounts per hour per IP · `session` = 20 per 15 min per user · `run` = 10 per min · `submit` = 6 per min (shared by code submits and study MCQ submits) · `analyze` = 20 per min · `poll` = 240 per min per user · `health` = 120 per min per IP · `oauth-cb` = 20 per 15 min per IP · `2⇉` = at most 2 execution jobs in flight per user, and every run/submit also goes through the backend-wide judge scheduler (see [§5](#5-rate-limiting-and-execution-concurrency)). Every `/api` request also counts against the global API limit (§5). `register`, `poll`, `health` and `oauth-cb` are configurable (defaults shown); the others are fixed in code.
 
 | Method | Path | Auth | Limits | Purpose |
 |---|---|---|---|---|
 | GET | `/` | Public | – | HTML landing page or JSON service info (content-negotiated) |
 | GET | `/health`, `/api/health` | Public | – | Liveness check JSON |
-| GET | `/health/ready`, `/api/health/ready` | Public | – | Readiness: database (and CodeBox) reachable, judge queue stats; 503 when degraded |
+| GET | `/health/ready`, `/api/health/ready` | Public | health | Readiness: database (and CodeBox) reachable; 503 when degraded ([§7](#7-system-and-health)) |
 | GET | `/ping`, `/api/ping` | Public | – | Plain-text `pong` |
-| POST | `/api/auth/register` | Public | auth | Create account, returns token |
+| POST | `/api/auth/register` | Public | auth, register | Create account, returns token |
 | POST | `/api/auth/login` | Public | auth | Log in, returns token |
+| POST | `/api/auth/oauth/:provider/start` | Public | – | Continue with Google / GitHub: returns the provider sign-in URL ([§8.10](#810-continue-with-google--github)) |
+| POST | `/api/auth/oauth/complete` | Public | auth (+ register when it creates an account) | Continue with Google / GitHub: signs in or creates the account, returns token |
 | POST | `/api/auth/logout` | Protected | – | Revoke current token |
 | POST | `/api/auth/logout-all` | Protected | session | End every session of the account (all devices) |
 | POST | `/api/auth/refresh` | Protected | session | New token, old one revoked; at most `SESSION_MAX_AGE_DAYS` (30) after login |
 | GET | `/api/auth/me`, `/api/auth/verify` | Protected | – | Current user + header stats (+ daily login coin) |
 | POST | `/api/auth/change-password` | Protected | session | Change password; ends all other sessions, returns a new `token` |
-| DELETE | `/api/users/me` | Protected | session | Delete the account (`{ password, confirm: "DELETE" }`) |
+| DELETE | `/api/users/me` | Protected | session | Delete the account (`{ password, confirm: "DELETE" }`; accounts without a password: `{ confirm }` within 15 min of signing in) |
 | GET | `/api/users/me` (alias `GET /api/users`) | Protected | – | Profile |
 | GET | `/api/users/me/overview` | Protected | – | Profile + submission activity heatmap |
 | GET | `/api/users/me/activity` | Protected | – | Submission activity heatmap only |
@@ -87,8 +89,8 @@
 | POST | `/api/execution/run` (alias `/runs`) | Protected | run, 2⇉ | Run visible testcases / custom stdin |
 | POST | `/api/execution/submit` | Protected | submit, 2⇉ | Submit, **synchronous** 200 |
 | POST | `/api/execution/submissions` | Protected | submit, 2⇉ | Submit, **asynchronous** 202 |
-| GET | `/api/execution/submissions/:id` | Owner | – | Poll a submission |
-| GET | `/api/execution/submissions/:id/complexity` | Owner | – | Empirical complexity profile |
+| GET | `/api/execution/submissions/:id` | Owner | poll | Poll a submission |
+| GET | `/api/execution/submissions/:id/complexity` | Owner | poll | Empirical complexity profile |
 | POST | `/api/execution/analyze-complexity` | Protected | analyze | Static complexity analysis of code (≤ 64 KB, worker thread, 2 s budget) |
 | GET | `/api/daily-problem` | Optional | – | Today's daily problem + user status |
 | GET | `/api/daily-problem/history` | Optional | – | Past daily problems (up to today) |
@@ -96,18 +98,18 @@
 | GET | `/api/coins/history` | Protected | – | Coin transaction log |
 | GET | `/api/themes` | Protected | – | Theme catalogue with ownership |
 | GET | `/api/themes/me` | Protected | – | Active and owned themes |
-| POST | `/api/themes/:slug/buy` | Protected | – | Buy a theme (also applies it) |
-| PUT | `/api/themes/apply` | Protected | – | Apply an owned theme |
+| POST | `/api/themes/:slug/buy` | Protected | session | Buy a theme (also applies it) |
+| PUT | `/api/themes/apply` | Protected | session | Apply an owned theme |
 | GET | `/api/rankings` | Optional | 60/min | Leaderboard; regional fields and scopes need a token |
 | GET | `/api/study/subjects` | Public | – | Study subjects |
 | GET | `/api/study/subjects/:subjectSlug` (alias `/chapters`) | Public | – | Subject with chapters |
 | GET | `/api/study/chapters/:chapterId/topics` | Public | – | Topics of a chapter |
 | GET | `/api/study/topics/:topicSlug` | Public | – | Topic content + MCQs |
-| POST | `/api/study/topics/:topicSlug/submit` | Protected | – | Grade MCQ answers |
-| GET | `/api/social/:provider/link-url` | Protected | – | GitHub OAuth authorize URL |
-| GET | `/api/social/:provider/callback` | Public | – | OAuth redirect target (browser); redirects with a one-time `link_code` |
+| POST | `/api/study/topics/:topicSlug/submit` | Protected | submit | Grade MCQ answers |
+| GET | `/api/social/:provider/link-url` | Protected | session | GitHub OAuth authorize URL |
+| GET | `/api/social/:provider/callback` | Public | oauth-cb | OAuth redirect target (browser) for linking and sign-in; redirects with a one-time `link_code` or `auth_code` |
 | POST | `/api/social/:provider/complete` | Protected | session | Link the provider using the `link_code` (must be the user who started) |
-| DELETE | `/api/social/:provider` | Protected | – | Unlink provider |
+| DELETE | `/api/social/:provider` | Protected | session | Unlink provider |
 
 Every route in the execution router is mounted twice, so **every `/api/execution/...` path also works as `/api/execute/...`** (for example `/api/execute/run` and `/api/execute/submissions/:id`).
 
@@ -122,9 +124,9 @@ Every route in the execution router is mounted twice, so **every `/api/execution
 | Runtime | Node.js, ES modules (`"type": "module"`) |
 | HTTP | Express 5 ([src/app.js](src/app.js), [src/server.js](src/server.js)) |
 | Database | PostgreSQL via Prisma 6 ([prisma/schema.prisma](prisma/schema.prisma)). [src/config/db.js](src/config/db.js) uses the Neon serverless adapter when `DATABASE_URL` contains `neon.tech`, otherwise the `pg` adapter. |
-| Auth | JWT (`jsonwebtoken`), bcrypt (`bcryptjs`, 10 rounds) |
-| Scheduling | `node-cron` (daily-problem assignment hourly, streak decay 00:05 Asia/Kolkata) |
-| Code execution | External CodeBox VPS (Judge0-compatible). See [code exec system.md](code%20exec%20system.md). |
+| Auth | JWT (`jsonwebtoken`), bcrypt (`bcryptjs`, cost 12, run in a bounded worker-thread pool: [src/services/passwordPool.js](src/services/passwordPool.js)); OAuth sign-in with Google and GitHub ([§8.10](#810-continue-with-google--github)) |
+| Scheduling | `node-cron` (daily-problem assignment hourly, streak decay 00:05 Asia/Kolkata; off when `ENABLE_CRON_JOBS=false`) |
+| Code execution | External CodeBox service (Judge0-compatible API plus `/batches`). See [code exec system.md](code%20exec%20system.md). |
 | Pattern | `routers/*.router.js` → middlewares → `controllers/*.controller.js` → `services/` and `utils/` → Prisma |
 
 The server listens on `0.0.0.0:${PORT}` (default **3000**).
@@ -148,23 +150,25 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 
 ### 2.3 Global pipeline (order matters, from [src/app.js](src/app.js))
 
-1. **`trust proxy`**: from `TRUST_PROXY` (a hop count, `true`/`false`, or an Express trust string). The default is `1` in production and off elsewhere. This decides `req.ip`, which keys the IP-based rate limits. It must equal the number of proxies in front of the app.
+1. **`trust proxy`**: from `TRUST_PROXY` (a hop count, `true`/`false`, or an Express trust string). The default is `1` in production and off elsewhere. This decides `req.ip`, which keys the IP-based rate limits. It must equal the number of proxies in front of the app; `TRUST_PROXY=true` is refused at startup in production.
 2. **Request id**: every response carries `X-Request-Id` (a valid incoming one is reused). Error logs include it.
-3. **Security headers** on every response (`X-Powered-By` is disabled):
-   - `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' https:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
+3. **Logging**: `morgan` logs `:method :path :status :response-time ms :code :id` **only for responses with status ≥ 400**, within a per-minute budget per status class (`LOG_HTTP_4XX_MAX_PER_MINUTE`, `LOG_HTTP_5XX_MAX_PER_MINUTE`; the rest is summarised once a minute). `:code` is the error code set by the error handler. Request bodies (submitted code) are never logged.
+4. **Security headers** on every response (`X-Powered-By` is disabled):
+   - `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`
    - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin`
    - `Referrer-Policy: strict-origin-when-cross-origin`
+   - While the API console is served (step 7), `frame-ancestors 'self'` replaces `'none'` and `X-Frame-Options` is not sent.
    - In production: `Strict-Transport-Security: max-age=31536000; includeSubDomains`
-3. **CORS** (`cors` package, `credentials: true`):
-   - Allowed origins are every comma-separated entry of `FRONTEND_URL`, each normalised to its origin. Outside production, `http://localhost:5173` and `http://127.0.0.1:5173` are also allowed.
+5. **CORS** (`cors` package, `credentials: true`, exposed headers `X-Request-Id` and `Retry-After`):
+   - Allowed origins are every comma-separated entry of `FRONTEND_URL`, each normalised to its origin. When `NODE_ENV` is `development` or `test`, `http://localhost:5173` and `http://127.0.0.1:5173` are also allowed.
    - Requests without an `Origin` header (curl, server-to-server) are allowed.
    - A disallowed origin gets no CORS headers, so the browser blocks the response. The server still runs the handler.
-4. **Body parsing**: `express.json({ limit: "1mb" })` and `express.urlencoded({ extended: false, limit: "1mb" })`.
-5. **Logging**: `morgan` logs `:method :path :status :response-time ms :request-id` **only for responses with status ≥ 400**. Request bodies (submitted code) are never logged.
-6. **Static files**: the API explorer in `public/` is served (with `index: false`) only outside production, or when `SERVE_API_CONSOLE=true`.
-7. **Routers** (above).
-8. **Error handler**: [src/middlewares/error.middleware.js](src/middlewares/error.middleware.js) (see [§4](#4-response-and-error-conventions)).
-9. **Unknown routes**: there is no JSON catch-all. Express's default handler answers with **404 and an HTML body** (`Cannot GET /x`), not the JSON error shape.
+6. **Global API limit** on every `/api` request, before body parsing (`apiLimiter`, [§5](#5-rate-limiting-and-execution-concurrency)).
+7. **Body parsing**: `express.json({ limit: "1mb" })` and `express.urlencoded({ extended: false, limit: "1mb" })`.
+8. **Static files**: the API console in `public/` is served (with `index: false`) when `NODE_ENV` is `development` or `test` (unless `SERVE_API_CONSOLE=false`), or in any environment when `SERVE_API_CONSOLE=true`.
+9. **Routers** (above).
+10. **Error handler**: [src/middlewares/error.middleware.js](src/middlewares/error.middleware.js) (see [§4](#4-response-and-error-conventions)).
+11. **Unknown routes**: there is no JSON catch-all. Express's default handler answers with **404 and an HTML body** (`Cannot GET /x`), not the JSON error shape.
 
 ---
 
@@ -175,22 +179,22 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 | Property | Value |
 |---|---|
 | Transport | `Authorization: Bearer <token>` header. No cookies are set or read. |
-| Algorithm | HS256 only (pinned on sign and verify), signed with `JWT_SECRET` |
-| Payload | `{ id: <userId>, tv: <tokenVersion>, auth_time: <login time, s>, jti: <random UUID>, iat, exp }`. No email. |
-| Lifetime | `JWT_EXPIRES_IN`, default `"1d"`. A session can be refreshed for at most `SESSION_MAX_AGE_DAYS` (default 30) after login. |
-| Issued by | `register`, `login`, `refresh`, `change-password` |
+| Algorithm | HS256 only (pinned on sign and verify), signed with `JWT_SECRET`. Issuer `calibr8` and audience `calibr8-api` are set on sign and required on verify; a token without `exp` is rejected. |
+| Payload | `{ id: <userId>, tv: <tokenVersion>, auth_time: <login time, s>, jti: <random UUID>, iat, exp, iss, aud }`. No email. |
+| Lifetime | `JWT_EXPIRES_IN`, default `"1d"` (in production, an unparsable value or more than 7 days stops startup). A session can be refreshed for at most `SESSION_MAX_AGE_DAYS` (default 30) after login. |
+| Issued by | `register`, `login`, `oauth/complete`, `refresh`, `change-password` |
 | Revoked by | `logout`, `refresh` (the old token); **all** tokens of a user by `change-password`, `logout-all` and account deletion (`users.tokenVersion` is incremented) |
 
 **Secret handling** ([src/config/jwt.js](src/config/jwt.js)):
 
 - In production `JWT_SECRET` must be at least 32 characters. If it is not, **the server refuses to start**.
-- Outside production the minimum is 24 characters, otherwise a built-in development fallback is used.
+- Outside production the minimum is 24 characters. A missing or shorter value is replaced by a random secret for the life of the process, so every token stops working after a restart.
 - `OAUTH_STATE_SECRET` follows the same rules and **must differ from `JWT_SECRET`**. The process throws at startup if they are equal.
 
 ### 3.2 `protect` middleware ([src/middlewares/auth.middleware.js](src/middlewares/auth.middleware.js))
 
 1. Reads `Authorization`. It must start with `Bearer ` and contain a token, otherwise **401 `UNAUTHORIZED`** "No token provided. Please log in."
-2. `jwt.verify`. An expired token gives **401 `TOKEN_EXPIRED`**. A malformed, badly signed or not-yet-valid token gives **401 `INVALID_TOKEN`**.
+2. `jwt.verify` (HS256, issuer and audience pinned, `exp` required). An expired token gives **401 `TOKEN_EXPIRED`**. A malformed, badly signed, wrong-issuer/audience, `exp`-less or not-yet-valid token gives **401 `INVALID_TOKEN`**.
 3. In parallel, it runs the revocation check and the user lookup.
 4. A revoked token gives **401 `TOKEN_REVOKED`**. A deleted user gives **401 `UNAUTHORIZED`** "Account no longer exists. Please log in again." Accounts are never recreated from token claims.
 5. A token whose `tv` claim (missing = 0) differs from the user's current `tokenVersion` gives **401 `TOKEN_REVOKED`** "Your session was ended. Please log in again."
@@ -216,15 +220,19 @@ Same checks, but **never fails**. If anything is wrong (no header, bad or expire
 
 ### 3.5 Password rules (register and change-password)
 
+Checked in this order:
+
 | Rule | Error |
 |---|---|
 | A string with at least 8 characters | 400 `WEAK_PASSWORD` "Password must be at least 8 characters long." |
 | At most 72 **bytes** in UTF-8 (bcrypt limit) | 400 `PASSWORD_TOO_LONG` "Password cannot exceed 72 bytes." |
 | Not equal to the email (case-insensitive, trimmed) | 400 `PASSWORD_EQUALS_EMAIL` "Password must differ from the email address." |
+| Not equal to the account name (case-insensitive, trimmed) | 400 `WEAK_PASSWORD` "Password cannot be identical to your account name." |
+| Not one repeated character (`aaaaaaaa`), and not on the built-in list of common passwords (`12345678`, `password`, `password123`, `qwerty123`, `calibr8123`, …) | 400 `WEAK_PASSWORD` "Please choose a stronger, less predictable password." |
 
 ### 3.6 Daily-login side effect
 
-`register`, `login`, `refresh`, `GET /api/auth/me` and `GET /api/auth/verify` all call `grantDailyLoginReward`. It grants **+1 coin the first time per IST calendar day** (idempotent, race-safe). It never changes the streak, and it never fails the request. `refresh`, `me` and `verify` skip the database write when today's login is already recorded.
+`register`, `login`, `oauth/complete`, `refresh`, `GET /api/auth/me` and `GET /api/auth/verify` all call `grantDailyLoginReward`. It grants **+1 coin the first time per IST calendar day** (idempotent, race-safe). It never changes the streak, and it never fails the request. `refresh`, `me` and `verify` skip the database write when today's login is already recorded.
 
 ---
 
@@ -266,16 +274,17 @@ Most JSON success bodies contain `"success": true`. **These do not:**
 | Case | Status | `code` | `message` |
 |---|---|---|---|
 | `ApiError` thrown by app code | `err.status` | `err.code` | `err.message` (shown even for 5xx) |
+| URL-encoded body with too many parameters | 413 | `TOO_MANY_PARAMETERS` | "Request has too many parameters." |
 | Body larger than 1 MB | 413 | `PAYLOAD_TOO_LARGE` | "Request body is too large." |
 | Malformed JSON body | 400 | `INVALID_JSON` | "Request body is not valid JSON." |
 | Prisma unique violation `P2002` | 409 | `CONFLICT` | "A record with these details already exists." |
 | Prisma validation error (malformed query input) | 400 | `BAD_REQUEST` | "Invalid request parameters." |
-| Prisma init error, `P1000`–`P1003`, or a message containing "No database host" / "connection string" / "DATABASE_URL" | 503 | `DATABASE_UNAVAILABLE` | "Database service is unavailable." |
+| Prisma init error, `P1000`–`P1003`, `P1008`, `P1017`, `P2024`, or a message containing "No database host" / "connection string" / "DATABASE_URL" | 503 | `DATABASE_UNAVAILABLE` | "Database service is unavailable." |
 | Anything else | `err.status`, or 400 for `ValidationError`, else 500 | `err.code` or the status default | for ≥ 500: "Internal server error."; otherwise `err.message` |
 
 Consequences:
 
-- Unexpected 5xx errors always use the status default code and a hidden message. They are logged server-side with the request id (Prisma errors by class and code only, because their messages embed query arguments).
+- Unexpected 5xx errors always use the status default code and a hidden message. They are logged server-side with the request id, within the per-minute 5xx log budget (Prisma errors by class and code only, because their messages embed query arguments). 4xx errors are not logged by the handler; the request log line carries their code.
 
 Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 
@@ -299,25 +308,43 @@ Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 | `UNAUTHORIZED` | 401 | `protect` (no token, deleted account), study submit |
 | `TOKEN_EXPIRED` / `INVALID_TOKEN` / `TOKEN_REVOKED` | 401 | `protect` (`TOKEN_REVOKED` also after password change / logout-all) |
 | `SESSION_EXPIRED` | 401 | refresh more than `SESSION_MAX_AGE_DAYS` after login |
-| `AUTH_RATE_LIMITED` | 429 | register, login |
-| `ACCOUNT_LOGIN_LOCKED` | 429 | login after 10 failed attempts for the account within 15 min |
-| `RATE_LIMITED` | 429 | run / submit / analyze / session / rankings / in-flight limiters |
+| `AUTH_RATE_LIMITED` | 429 | register, login, `oauth/complete` (one shared counter per IP) |
+| `REGISTER_RATE_LIMITED` | 429 | register, or an `oauth/complete` that would create an account, beyond the per-IP account-creation limit |
+| `ACCOUNT_LOGIN_LOCKED` | 429 | login after 10 failed attempts for the account from the same IP within 15 min (`details.retryAfterSeconds`) |
+| `INVALID_CREDENTIALS_FORMAT` | 400 | login with an email over 254 characters or a password over 1024 bytes (rejected before any lookup) |
+| `AUTH_BUSY` | 503 | register / login / change-password / account deletion when the password-hashing pool is saturated (`details.retryAfterSeconds`) |
+| `RATE_LIMITED` | 429 | run / submit / analyze / session / rankings / poll / health / OAuth-callback / global API / in-flight limiters |
 | `JUDGE_BUSY` | 503 | run / submit when the backend-wide judge queue is full or the wait exceeds `JUDGE_QUEUE_TIMEOUT_MS` (`details.retryAfterSeconds`) |
+| `JUDGE_USER_BUSY` | 429 | run / submit when the user already has `JUDGE_MAX_SESSIONS_PER_USER` (2) runs or submits being judged (`details.retryAfterSeconds`) |
+| `EXECUTION_BUDGET_EXHAUSTED` | 429 | run / submit after the user used their sandbox-time budget for the current window (`details.retryAfterSeconds`) |
+| `SUBMISSION_IN_PROGRESS` | 429 | submit while the user already has `JUDGE_MAX_PROCESSING_PER_USER` (2) submissions `PROCESSING` (database count, all instances) |
 | `STDIN_TOO_LARGE` | 413 | custom-input run with `stdin` over 64 KB |
 | `INVALID_STDIN` | 400 | custom-input run with non-string `stdin` |
 | `PAYLOAD_TOO_LARGE`, `INVALID_JSON` | 413, 400 | body parser |
-| `OAUTH_NOT_CONFIGURED` | 503 | social link-url without GitHub client id/secret or `BACKEND_URL` (production) |
-| `LINK_CODE_INVALID` | 400 | social complete: invalid, expired or reused `link_code` |
+| `TOO_MANY_PARAMETERS` | 413 | URL-encoded body with too many parameters |
+| `OAUTH_NOT_CONFIGURED` | 503 | social link-url or `oauth/:provider/start` without that provider's client id/secret, or without `BACKEND_URL` in production |
+| `UNKNOWN_PROVIDER` | 404 | social link-url for a provider other than `github`; `oauth/:provider/start` for a provider other than `google` / `github` |
+| `OAUTH_CODE_INVALID` | 400 | `oauth/complete`: tampered, expired or already used `auth_code`, or wrong `verifier` |
+| `OAUTH_EMAIL_UNVERIFIED` | 400 | `oauth/complete`: the provider gave no verified email |
+| `OAUTH_EMAIL_IN_USE` | 409 | `oauth/complete`: the verified email belongs to an account with a password |
+| `OAUTH_ACCOUNT_MISMATCH` | 409 | `oauth/complete`: the matching account is already linked to a different account at this provider |
+| `OAUTH_CONFLICT` | 409 | `oauth/complete`: lost a race with a concurrent sign-up for the same email or provider account |
+| `LINK_CODE_INVALID` | 400 | social complete: invalid, expired or reused `link_code`, a sign-in code, or a provider mismatch |
 | `LINK_ACCOUNT_MISMATCH` | 403 | social complete by a different user than the one who started the flow |
 | `ALREADY_LINKED` | 409 | social complete: the GitHub account is linked to another user |
+| `LAST_SIGN_IN_METHOD` | 400 | social unlink of the last sign-in provider of an account without a password |
+| `NO_PASSWORD_SET` | 400 | change-password on an account without a password |
+| `REAUTH_REQUIRED` | 403 | account deletion without a password more than 15 minutes after signing in |
 | `CONFIRMATION_REQUIRED` | 400 | account deletion without `confirm: "DELETE"` |
+| `TOO_MANY_TOPICS` | 400 | onboarding with more than 100 entries in `topicSelections`, `topicLevels` or `topicIds` |
+| `INVALID_PARAMETER` | 400 | `GET /api/topics/:identifier` and `GET /api/topics/dsa/:slug/problems` with an identifier that is not 1–100 of `A–Z a–z 0–9 _ -` |
 | `INVALID_SCOPE` | 400 | rankings with an unknown `scope` |
-| `INVALID_ANSWERS`, `NO_ANSWERS` | 400 | study submit with a non-object or empty answer sheet |
-| `VALIDATION_ERROR` | 400 | register (missing fields), name/profile fields that are not strings or too long |
-| `INVALID_EMAIL` | 400 | register |
+| `INVALID_ANSWERS`, `NO_ANSWERS` | 400 | study submit with a non-object answer sheet or an answer that is not a valid option index / with no answered question |
+| `VALIDATION_ERROR` | 400 | register (missing fields), name/profile fields that are not strings or too long, `oauth/:provider/start` without a valid `challenge` |
+| `INVALID_EMAIL` | 400 | register (also an email over 254 characters) |
 | `WEAK_PASSWORD`, `PASSWORD_TOO_LONG`, `PASSWORD_EQUALS_EMAIL` | 400 | register, change-password |
 | `EMAIL_ALREADY_EXISTS` | 409 | register |
-| `MISSING_CREDENTIALS` | 400 | login |
+| `MISSING_CREDENTIALS` | 400 | login (missing or non-string `email` / `password`) |
 | `INVALID_CREDENTIALS` | 401 | login |
 | `MISSING_FIELDS`, `INVALID_CURRENT_PASSWORD` | 400 | change-password |
 | `CONFLICT` | 409 | any Prisma unique violation |
@@ -325,7 +352,7 @@ Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 | `BAD_REQUEST` | 400 | default for many validations (onboarding, profile, theme apply, …) |
 | `NOT_FOUND` | 404 | problem, topic, subject, theme, template not found |
 | `INVALID_STATUS` | 400 | `GET /api/problems?status=` other than `solved`/`todo` |
-| `UNSUPPORTED_LANGUAGE` | 422 | run / submit |
+| `UNSUPPORTED_LANGUAGE` | 422 | run / submit / analyze-complexity |
 | `MISSING_CODE` | 400 | run / submit / analyze-complexity |
 | `CODE_TOO_LARGE` | 413 | run / submit (> 64 KB), body > 1 MB |
 | `FUNCTION_ONLY_REQUIRED` | 400 | run / submit (code contains `main`) |
@@ -335,10 +362,9 @@ Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 | `SUBMISSION_STORAGE_UNAVAILABLE` | 503 | submission row or verdict could not be saved (logged-in users) |
 | `SUBMISSION_NOT_FOUND` | 404 | poll / complexity of a missing or someone else's submission |
 | `NO_ELIGIBLE_PROBLEMS` | 503 | daily problem when no problem has testcases |
-| `ALREADY_OWNED`, `INSUFFICIENT_COINS` | 400 | theme buy |
+| `ALREADY_OWNED`, `INSUFFICIENT_COINS` | 400 | theme buy (`ALREADY_OWNED` also for the default or a free theme) |
 | `USER_NOT_FOUND` | 404 | theme buy |
 | `FORBIDDEN` | 403 | theme apply when the theme is not owned |
-| `UNKNOWN_PROVIDER` | 404 | social link-url when provider ≠ `github` |
 
 ---
 
@@ -348,13 +374,18 @@ Source: [src/middlewares/rateLimit.middleware.js](src/middlewares/rateLimit.midd
 
 | Limiter | Applied to | Key | Window | Max | On exceed |
 |---|---|---|---|---|---|
-| `authLimiter` | register **and** login (one shared counter) | `auth:<ip or IPv6 /64>` | 15 min | 30 | 429 `AUTH_RATE_LIMITED` "Too many login or registration attempts. Please try again in a few minutes." |
-| per-account login throttle | login (failed attempts only) | normalized email | 15 min | 10 | 429 `ACCOUNT_LOGIN_LOCKED` |
-| `sessionLimiter` | refresh, logout-all, change-password, account deletion, social complete | `session:<userId>` | 15 min | 20 | 429 `RATE_LIMITED` |
+| `apiLimiter` (global) | every `/api` request, before body parsing | requests with a validly signed, unexpired session token (signature check only, no database): `apiuser:<userId>` **and** `apiip:<ip>`; all others: `api:<ip>` | `API_RATE_LIMIT_WINDOW_MS` (60 s) | per user `API_USER_RATE_LIMIT_MAX` (900) plus a per-IP ceiling `API_AUTHENTICATED_IP_RATE_LIMIT_MAX` (30,000); unauthenticated per IP `API_RATE_LIMIT_MAX` (1,200) | 429 `RATE_LIMITED` |
+| `authLimiter` | register, login **and** `oauth/complete` (one shared counter) | `auth:<ip or IPv6 /64>` | 15 min | 30 | 429 `AUTH_RATE_LIMITED` "Too many login or registration attempts. Please try again in a few minutes." |
+| `registerLimiter` | register, and `oauth/complete` when it creates an account | `register:<ip>` | `REGISTER_RATE_LIMIT_WINDOW_MS` (1 h) | `REGISTER_RATE_LIMIT_MAX` (30) | 429 `REGISTER_RATE_LIMITED` "Too many accounts were created from this network. Please try again later." |
+| per-account login throttle | login (failed attempts only) | hash of the normalized email **plus** the client IP | 15 min | 10 | 429 `ACCOUNT_LOGIN_LOCKED` (`details.retryAfterSeconds`) |
+| `sessionLimiter` | refresh, logout-all, change-password, account deletion, theme buy and apply, social link-url, complete and unlink | `session:<userId>` | 15 min | 20 | 429 `RATE_LIMITED` |
 | `runLimiter` | every run route | `run:<userId>` | 60 s | 10 | 429 `RATE_LIMITED` "Run rate limit exceeded. You can perform at most 10 runs per minute." |
 | `analyzeLimiter` | `analyze-complexity` | `analyze:<userId>` | 60 s | 20 | 429 `RATE_LIMITED` |
 | rankings limiter | `GET /api/rankings` | `rankings:<userId or ip>` | 60 s | 60 | 429 `RATE_LIMITED` |
-| `submitLimiter` | every submit route (one shared counter) | `submit:<userId or ip>` | 60 s | 6 | 429 `RATE_LIMITED` "Submission rate limit exceeded. You can submit at most 6 times per minute." |
+| `submitLimiter` | every code submit route **and** study MCQ submit (one shared counter) | `submit:<userId or ip>` | 60 s | 6 | 429 `RATE_LIMITED` "Submission rate limit exceeded. You can submit at most 6 times per minute." |
+| `pollLimiter` | `GET /api/execution/submissions/:id` and `…/complexity` | `poll:<userId>` | 60 s | `POLL_RATE_LIMIT_MAX` (240) | 429 `RATE_LIMITED` |
+| `healthLimiter` | `/health/ready`, `/api/health/ready` | `health:<ip>` | 60 s | `HEALTH_RATE_LIMIT_MAX` (120) | 429 `RATE_LIMITED` |
+| `oauthCallbackLimiter` | `GET /api/social/:provider/callback` | `oauth-callback:<ip>` | 15 min | `OAUTH_CALLBACK_RATE_LIMIT_MAX` (20) | 429 `RATE_LIMITED` |
 | `inFlightLimiter` | every run **and** submit route (not analyze) | `user:<id>` or `ip:<ip>` | concurrent | 2 | 429 `RATE_LIMITED` "Maximum 2 code execution jobs in flight simultaneously." |
 
 Behaviour details:
@@ -364,7 +395,13 @@ Behaviour details:
 - **Order** on run and submit routes is auth → rate limiter → in-flight limiter. A request rejected by the in-flight limiter has already used one rate-limit unit.
 - **In-flight slot lifetime**: released when the HTTP response finishes or the connection closes. Asynchronous submissions (202) **keep the slot until background judging completes**, so two queued submissions block a third run or submit from the same user.
 - Every execution route requires a token, so execution limits are always per user.
-- **Judge admission** ([src/utils/judgeAdmission.js](src/utils/judgeAdmission.js)): besides the per-user limits, at most `JUDGE_MAX_CONCURRENT` (default 4) run/submit jobs execute against CodeBox at once per instance. Up to `JUDGE_MAX_QUEUE` (default 20) more wait, each for at most `JUDGE_QUEUE_TIMEOUT_MS` (default 30 s); beyond that the request gets 503 `JUDGE_BUSY`.
+- **Judge admission** ([src/utils/judgeAdmission.js](src/utils/judgeAdmission.js)). Each Run or Submit opens one judge session:
+  - Opening it checks the user's concurrent sessions (`JUDGE_MAX_SESSIONS_PER_USER`, default 2; 429 `JUDGE_USER_BUSY`) and the user's sandbox-time budget on this instance (`JUDGE_USER_BUDGET_MS`, default 15 min per `JUDGE_USER_BUDGET_WINDOW_MS` of 1 h; accounts younger than `JUDGE_NEW_ACCOUNT_AGE_MS` (1 day) get `JUDGE_NEW_ACCOUNT_BUDGET_MS` (5 min); 429 `EXECUTION_BUDGET_EXHAUSTED`).
+  - A slot covers **one CodeBox request** (one chunk of testcases), not a whole evaluation. At most `JUDGE_MAX_CONCURRENT` (default 4) requests run against CodeBox at once per instance. Waiting requests are served lightest user first (fewest running requests, then least recent sandbox time).
+  - A session's first request waits at most `JUDGE_QUEUE_TIMEOUT_MS` (default 30 s), and at most `JUDGE_MAX_QUEUE` (default 40) first requests may wait; otherwise 503 `JUDGE_BUSY`. A user may have at most `JUDGE_MAX_QUEUED_PER_USER` (default 2) first requests waiting (429 `JUDGE_USER_BUSY`).
+  - One evaluation may use at most `JUDGE_EVALUATION_BUDGET_MS` (default 120 s) of sandbox time (per case: max(CPU, wall)). Cases that never ran because the budget or CodeBox's duration cap ran out make the tier fail as Time Limit Exceeded (`firstFailure.budgetExceeded` tells which).
+  - Submit also checks the user's `PROCESSING` submissions in the database (all instances): at `JUDGE_MAX_PROCESSING_PER_USER` (default 2) it answers 429 `SUBMISSION_IN_PROGRESS`.
+  - Every CodeBox request carries `X-Codebox-Tenant` (an HMAC of the user id), so CodeBox also applies its own per-user cap and budget across all backend instances.
 - **Byte budgets**: code ≤ 64 KB, custom `stdin` ≤ 64 KB, program output/error text kept per testcase ≤ 4 KB after comparison. Large C/C++ harness requests are deleted from CodeBox right after their results are read.
 - With several backend instances, each instance has its own counters: put an edge/WAF rate limit in front of the API as well.
 
@@ -394,16 +431,17 @@ interface Topic { id: string; slug: string; name: string; category: "DSA" | "COR
 /** User's calibrated topic (table `user_topics`) */
 interface UserTopic { id: string; userId: string; topicId: string; level: string; topic: Topic; }
 
-/** Linked social account (table `social_accounts`) */
+/** Linked social account (table `social_accounts`). Google accounts (from sign-in) have
+ *  username, profileUrl, bio and stats null. */
 interface SocialAccount {
-  id: string; userId: string; provider: "github";
+  id: string; userId: string; provider: "github" | "google";
   providerUserId: string; username: string | null; name: string | null; email: string | null;
   avatarUrl: string | null; profileUrl: string | null; bio: string | null; headline: null;
   stats: { publicRepos: number; followers: number; following: number } | null;
   connectedAt: ISODate;
 }
 
-/** Full user row minus passwordHash (returned by register and login only) */
+/** Full user row minus passwordHash and tokenVersion (returned by register, login and oauth/complete only) */
 interface SafeUser {
   id: string; email: string; phone: string | null; name: string;
   difficulty: "easy" | "medium" | "hard" | null; rating: number; score: number;
@@ -449,7 +487,7 @@ type SubmissionVerdict =
 
 type TierReached = "Tier 0 (Failed)" | "Tier 1 (Brute Force)" | "Tier 2 (Better)" | "Tier 3 (Optimal)";
 
-/** Reward for an accepted submission (null when anonymous or not accepted) */
+/** Reward for an accepted submission (null when not accepted) */
 interface SolveReward {
   awarded: boolean;          // false = problem was already solved before
   points: 0 | 10 | 25 | 50;  // easy / medium / hard (0 when not awarded)
@@ -469,7 +507,7 @@ interface DailyProblemReward { granted: boolean; coins: 0 | 2; }
 
 The response is content-negotiated with `req.accepts(["html","json"])`:
 
-- **HTML preferred** (browsers): sends `public/index.html`.
+- **HTML preferred** (browsers) **and the API console is enabled** (same rule as [§2.3](#23-global-pipeline-order-matters-from-srcappjs) step 8): sends `public/index.html`.
 - **Otherwise**: 200 JSON `{ service: "Calibr8 Backend API", status: "online", version: "1.2.0", architecture, features[], apiGroups{}, endpoints[] }`.
 
 The `endpoints` list there is hard-coded and **partly out of date**. For example, it marks `/api/execution/languages` as protected and omits several routes. Use this document instead.
@@ -481,6 +519,18 @@ The `endpoints` list there is hard-coded and **partly out of date**. For example
 ```
 
 This does **not** check the database or CodeBox.
+
+### `GET /health/ready` · `GET /api/health/ready` — Public · `healthLimiter` (120 per minute per IP)
+
+Readiness: checks the database (`SELECT 1`, 2 s timeout) and CodeBox (`GET <CODEBOX_URL>/health`, 3 s timeout, its result reused for 30 s).
+
+```json
+{ "status": "ready", "checks": { "database": true, "codebox": true }, "checkedAt": "2026-12-02T10:15:29.900Z", "timestamp": "2026-12-02T10:15:30.123Z" }
+```
+
+- **200** `status: "ready"` when the database is reachable and CodeBox is not known to be down. `checks.codebox` is `null` when no usable `CODEBOX_URL` is configured; that still counts as ready.
+- **503** `status: "degraded"` otherwise.
+- One check runs at a time and its result is reused for `READINESS_CACHE_MS` (default 5 s), so `checkedAt` can be a few seconds older than `timestamp`.
 
 ### `GET /ping` · `GET /api/ping` — Public
 
@@ -497,23 +547,23 @@ Controller: [src/controllers/auth.controller.js](src/controllers/auth.controller
 | | |
 |---|---|
 | Auth | Public |
-| Middleware | `authLimiter` |
+| Middleware | `authLimiter` → `registerLimiter` |
 
 **Body**
 
 | Field | Type | Rules |
 |---|---|---|
-| `email` | string | required; trimmed and lowercased; must match `^[^\s@]+@[^\s@]+\.[^\s@]+$` |
+| `email` | string | required; trimmed and lowercased; at most 254 characters; must match `^[^\s@]+@[^\s@]+\.[^\s@]+$` |
 | `password` | string | required; see [§3.5](#35-password-rules-register-and-change-password) |
-| `name` | string | required; trimmed before saving |
+| `name` | string | required; Unicode-normalised, control characters removed, whitespace collapsed and trimmed; 1–60 characters |
 
 **What the backend does**
 
 1. Checks that all 3 fields are present, otherwise 400 `VALIDATION_ERROR` "email, password, and name are required."
-2. Normalises the email and checks the regex, otherwise 400 `INVALID_EMAIL`.
-3. Validates the password, otherwise `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`.
+2. Normalises the email and checks its length and the regex, otherwise 400 `INVALID_EMAIL`. Validates the name, otherwise 400 `VALIDATION_ERROR` (`details.field: "name"`).
+3. Validates the password ([§3.5](#35-password-rules-register-and-change-password)), otherwise `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`.
 4. Looks up the email. If it exists: 409 `EMAIL_ALREADY_EXISTS`. A concurrent duplicate insert instead gives 409 `CONFLICT`.
-5. Hashes the password with bcrypt (10 rounds) and inserts into `users`. All defaults apply: rating 800, coins 100, tier "Prism I", country "India", preferredLanguage "cpp".
+5. Hashes the password with bcrypt (cost 12, in the password worker pool; 503 `AUTH_BUSY` when the pool is saturated) and inserts into `users`. All defaults apply: rating 800, coins 100, tier "Prism I", country "India", preferredLanguage "cpp".
 6. Signs a JWT.
 7. Grants the daily login reward: +1 coin, writes `coin_transactions` (`DAILY_LOGIN`), sets `lastLoginISTDate`.
 8. Removes `passwordHash` and responds.
@@ -539,27 +589,27 @@ Controller: [src/controllers/auth.controller.js](src/controllers/auth.controller
 }
 ```
 
-**Errors**: 400 (validation codes above), 409, 429 `AUTH_RATE_LIMITED`, 503.
+**Errors**: 400 (validation codes above), 409, 429 `AUTH_RATE_LIMITED` / `REGISTER_RATE_LIMITED`, 503 (`AUTH_BUSY`, `DATABASE_UNAVAILABLE`).
 
 ### 8.2 `POST /api/auth/login`
 
 | | |
 |---|---|
 | Auth | Public |
-| Middleware | `authLimiter` (shares its counter with register) |
+| Middleware | `authLimiter` (shares its counter with register and `oauth/complete`) |
 
 **Body**: `{ "email": string, "password": string }`. The email is trimmed and lowercased.
 
 **What the backend does**
 
-1. If either field is missing: 400 `MISSING_CREDENTIALS` "email and password are required."
-2. Loads the user with `socialAccounts` and `topics.topic`. Unknown email or wrong password both give **401 `INVALID_CREDENTIALS`** "Invalid email or password."
-3. Signs a new JWT. Old tokens stay valid; login does not revoke them.
-4. Grants the daily login reward (+1 coin the first time per IST day). Reward failures are swallowed and reported as zeros.
+1. If either field is missing or not a string: 400 `MISSING_CREDENTIALS` ("email and password are required." / "email and password must be strings.").
+2. An email over 254 characters or a password over 1024 bytes: 400 `INVALID_CREDENTIALS_FORMAT` "Invalid email or password.", before any database or bcrypt work.
+3. Checks the per-account-and-IP lockout ([§8.9](#89-login-hardening)), otherwise 429 `ACCOUNT_LOGIN_LOCKED`.
+4. Loads the user with `socialAccounts` and `topics.topic`. Unknown email or wrong password both give **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
+5. Signs a new JWT. Old tokens stay valid; login does not revoke them.
+6. Grants the daily login reward (+1 coin the first time per IST day). Reward failures are swallowed and reported as zeros.
 
 **200 response**: same shape as register, but with `"isNewUser": false`. `rewards` contains `{ coinsEarnedToday, loginCoins, streak, longestStreak, isNewDay }`. On the second login of a day, `coinsEarnedToday: 0, loginCoins: 0, isNewDay: false`.
-
-Note: a non-string `email` makes `.trim()` throw, which returns 500.
 
 ### 8.3 `POST /api/auth/logout`
 
@@ -635,7 +685,7 @@ Because the route uses `protect`, an already expired token gets 401 `TOKEN_EXPIR
 
 | | |
 |---|---|
-| Auth | Protected |
+| Auth | Protected · `sessionLimiter` |
 
 **Body**: `{ "currentPassword": string, "newPassword": string }` (`oldPassword` is accepted as an alias of `currentPassword`)
 
@@ -643,9 +693,10 @@ Because the route uses `protect`, an already expired token gets 401 `TOKEN_EXPIR
 
 1. Both fields present, otherwise 400 `MISSING_FIELDS`.
 2. User exists, otherwise 404 `NOT_FOUND`.
-3. `newPassword` rules, otherwise 400 `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`. These are checked **before** the current password.
-4. `currentPassword` matches, otherwise 400 `INVALID_CURRENT_PASSWORD` "Current password is incorrect."
-5. Saves the new bcrypt hash (cost 12) and increments `tokenVersion`.
+3. The account has a password, otherwise 400 `NO_PASSWORD_SET` (accounts created with Continue with Google / GitHub, [§8.10](#810-continue-with-google--github)).
+4. `newPassword` rules ([§3.5](#35-password-rules-register-and-change-password), compared with the account's email and name), otherwise 400 `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`. These are checked **before** the current password.
+5. `currentPassword` matches, otherwise 400 `INVALID_CURRENT_PASSWORD` "Current password is incorrect."
+6. Saves the new bcrypt hash (cost 12) and increments `tokenVersion`.
 
 **200**: `{ "success": true, "message": "Password updated successfully. Other sessions have been signed out.", "token": "eyJ…" }`
 
@@ -667,14 +718,61 @@ Increments the user's `tokenVersion`, which revokes every token of the account, 
 
 **Body**: `{ "password": string, "confirm": "DELETE" }`. Without `confirm` → 400 `CONFIRMATION_REQUIRED`; wrong password → 400 `INVALID_CURRENT_PASSWORD`.
 
+Accounts without a password (created with Continue with Google / GitHub) send only `{ "confirm": "DELETE" }`; instead of the password, the session must have been signed in within the last **15 minutes**, otherwise 403 `REAUTH_REQUIRED` (sign in again with the provider, then retry).
+
 Permanently deletes the account. Submissions, solve progress, coin transactions, owned themes, daily-problem completions, social accounts and complexity profiles are removed by `ON DELETE CASCADE`. **200**: `{ "success": true, "message": "Your account has been deleted." }`
 
 ### 8.9 Login hardening
 
-- Unknown emails still cost one bcrypt comparison, so response time does not reveal whether an account exists.
-- 10 failed logins for one account within 15 minutes lock that account's logins for the rest of the window (429 `ACCOUNT_LOGIN_LOCKED`), independent of the IP.
+- Unknown emails, and accounts without a password, still cost one bcrypt comparison, so response time does not reveal whether an account exists.
+- 10 failed logins for one account **from one IP** (IPv6: per /64) within 15 minutes lock that account's logins from that IP for the rest of the window (429 `ACCOUNT_LOGIN_LOCKED`, `details.retryAfterSeconds`). Other IPs can still sign in to the account, so a third party cannot lock the owner out. A successful login clears the counter for that IP; a password change clears it for every IP.
 - Hashes created with a lower bcrypt cost are upgraded to cost 12 on the next successful login.
-- `email` and `password` must be strings (400 otherwise).
+- `email` and `password` must be strings (400 `MISSING_CREDENTIALS`). Oversized values get 400 `INVALID_CREDENTIALS_FORMAT` before any work.
+- bcrypt runs in a bounded worker pool (`PASSWORD_HASH_*` limits). When it is saturated, password endpoints answer 503 `AUTH_BUSY` instead of queueing without bound.
+- Failed logins, lockouts, rejected tokens and session revocations are written to the security log without emails, passwords or tokens.
+
+### 8.10 Continue with Google / GitHub
+
+Controller: [src/controllers/oauthLogin.controller.js](src/controllers/oauthLogin.controller.js), providers in [src/services/oauthProviders.js](src/services/oauthProviders.js). Providers: `google`, `github`. Needs `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`; the redirect URI to register with each provider is `<BACKEND_URL>/api/social/<provider>/callback` (shared with GitHub linking, §19.2).
+
+| Route | Auth | Middleware |
+|---|---|---|
+| `POST /api/auth/oauth/:provider/start` | Public | none besides the global API limit (it only signs a state) |
+| `POST /api/auth/oauth/complete` | Public | `authLimiter` (shared with register and login); `registerLimiter` too when it creates an account |
+
+The provider pages request: Google `openid email profile` (with `prompt=select_account`), GitHub `read:user user:email`. Provider access tokens are never stored.
+
+**Flow** (no cookies; the browser tab holds a PKCE-style verifier):
+
+1. The frontend generates a random `verifier` (43–128 base64url characters), stores it in `sessionStorage`, and calls `POST /api/auth/oauth/:provider/start` with `{ "challenge": base64url(SHA-256(verifier)) }`. **200**: `{ "url": "<provider sign-in page>" }`. The frontend navigates the browser there.
+2. The provider redirects to `GET /api/social/:provider/callback` (§19.2), which redirects to `<frontend>/?auth_code=<code>&provider=<name>` or `<frontend>/?auth_error=<CODE>` (same codes as `link_error`). The code is sealed (AES-256-GCM), bound to the challenge, valid for 2 minutes and single use.
+3. The frontend calls `POST /api/auth/oauth/complete` with `{ "code": "<auth_code>", "verifier": "<verifier>" }`. The response has the same shape as login (§8.2); status **201** with `isNewUser: true` when an account was created, else **200**.
+
+Because step 3 needs the verifier of the tab that started step 1, sending someone a provider URL or an `?auth_code` link cannot sign them in to another account (login CSRF).
+
+**Which account**
+
+| Situation | Result |
+|---|---|
+| This provider account is already linked to a Calibr8 account | signs in to that account (and refreshes the stored provider profile) |
+| The provider's **verified** email matches no account | creates an account with no password (counts against the register limit). Its name is the provider's display name, else the email's local part, else "Calibr8 Learner" (at most 60 characters). |
+| The verified email belongs to an account without a password (created with the other provider) | links this provider to it and signs in |
+| The verified email belongs to an account **with a password** | 409 `OAUTH_EMAIL_IN_USE`: sign in with the password (GitHub can then be linked from the profile, §19). Registration does not verify emails, so linking here would let whoever pre-registered the email keep access. |
+| No verified email from the provider (and the provider account is not linked yet) | 400 `OAUTH_EMAIL_UNVERIFIED` |
+
+A verified email means: GitHub's primary email marked verified; Google's `email` with `email_verified: true`.
+
+| Error | Meaning |
+|---|---|
+| 400 `VALIDATION_ERROR` (start) | missing or malformed `challenge` |
+| 404 `UNKNOWN_PROVIDER` (start) | provider is not `google` or `github` |
+| 503 `OAUTH_NOT_CONFIGURED` (start) | that provider's client id/secret (or, in production, `BACKEND_URL`) is unset |
+| 400 `OAUTH_CODE_INVALID` | tampered, expired or already used code, or wrong verifier |
+| 409 `OAUTH_ACCOUNT_MISMATCH` | the matching account is linked to a different account at this provider |
+| 409 `OAUTH_CONFLICT` | lost a race with a concurrent sign-up for the same email; retry |
+| 429 `AUTH_RATE_LIMITED` / `REGISTER_RATE_LIMITED` (complete) | the shared sign-in limit, or the account-creation limit when a new account would be created |
+
+Accounts created this way store a non-bcrypt marker as `passwordHash`: password login fails like a wrong password, change-password returns `NO_PASSWORD_SET`, account deletion needs a recent sign-in (§8.8), and their last provider cannot be unlinked (§19.4).
 
 ---
 
@@ -716,7 +814,7 @@ Runs the profile read and the activity aggregation in parallel.
 
 ### 9.4 `PUT /api/users/me` · alias `PUT /api/users`
 
-**Body**: `{ "name": string }`. It must be non-empty after trimming, otherwise 400 "Name cannot be empty." (code `BAD_REQUEST`).
+**Body**: `{ "name": string }`. The name is Unicode-normalised, control characters are removed, whitespace is collapsed and trimmed. It must be a string of 1–60 characters, otherwise 400 `VALIDATION_ERROR` ("name must be a string." / "name cannot be empty." / "name must be at most 60 characters.", with `details.field`).
 
 **200**: `{ "success": true, "user": ProfileUser }`, but **without** `socialAccounts`.
 
@@ -726,10 +824,10 @@ Updates any subset of the profile fields in one request.
 
 | Field | Type | Rule |
 |---|---|---|
-| `name` | string | if present, must be a non-empty string after trimming, otherwise 400 "Name cannot be empty." |
-| `college`, `branch`, `batch`, `state`, `country` | any | if present, saved as `String(value ?? "").trim()`, so `null` becomes `""` |
+| `name` | string | if present, same rules as 9.4 |
+| `college`, `branch`, `batch`, `state`, `country` | string or number | if present, cleaned like `name` and limited to 120 / 80 / 20 / 60 / 60 characters (400 `VALIDATION_ERROR` otherwise). `null` or `""` clears the field (saved as `""`). Other types give 400 `VALIDATION_ERROR`. |
 
-At least one field is required, otherwise 400 "At least one profile field must be provided."
+At least one field is required, otherwise 400 `BAD_REQUEST` "At least one profile field must be provided."
 
 **200**: `{ "success": true, "user": ProfileUser }` (with `socialAccounts`).
 
@@ -743,9 +841,9 @@ At least one field is required, otherwise 400 "At least one profile field must b
 
 ### 9.7 `PATCH /api/users/me/academic` · alias `PATCH /api/users/academic`
 
-**Body**: any of `college`, `branch`, `batch`, `state`, `country`. Each present field is saved as `String(value).trim()`. Note that `null` becomes the string `"null"` here, unlike 9.5.
+**Body**: any of `college`, `branch`, `batch`, `state`, `country`, with the same rules as in 9.5 (`null` or `""` clears a field).
 
-At least one field is required, otherwise 400 "At least one academic field (college, branch, batch, state, country) must be provided."
+At least one field is required, otherwise 400 `BAD_REQUEST` "At least one academic field (college, branch, batch, state, country) must be provided."
 
 **200**
 
@@ -838,7 +936,7 @@ Returns DSA problem categories with problem counts as a **bare array**:
 }
 ```
 
-An unknown slug **never returns 404**. A topic object is synthesised from the slug (for example `two-pointers` becomes "Two Pointers") and the problem list is usually empty.
+An unknown slug **never returns 404**. A topic object is synthesised from the slug (for example `two-pointers` becomes "Two Pointers") and the problem list is usually empty. A slug that is not 1–100 characters of `A–Z a–z 0–9 _ -` gives 400 `INVALID_PARAMETER` "Invalid topic slug."
 
 ### 10.5 `GET /api/topics/:identifier` — Protected
 
@@ -846,6 +944,7 @@ Looks up a calibration topic by `id` first, then by `slug`.
 
 - **200**: `{ "success": true, "topic": Topic }`
 - **404**: "Topic '<identifier>' not found." (code `NOT_FOUND`)
+- **400** `INVALID_PARAMETER` "Invalid topic identifier." when the identifier is not 1–100 characters of `A–Z a–z 0–9 _ -`.
 
 ---
 
@@ -870,16 +969,16 @@ Saves the user's calibration: which DSA topics, at which level. It also computes
 **What the backend does**
 
 1. If `beginner === true`, it forces `difficulty = "easy"` and `topicIds = "all"`.
-2. It builds the list of topic identifiers from `topicSelections` (or `topicLevels`), else from `topicIds`.
+2. It builds the list of topic identifiers from `topicSelections` (or `topicLevels`), else from `topicIds`. More than 100 entries in any of these arrays gives 400 `TOO_MANY_TOPICS`. An identifier that is not a non-empty string of at most 100 characters gives 400 "One or more topic IDs are invalid."
 3. If `topicIds === "all"`, **or** a `difficulty` was given with no topics, it selects every DSA topic.
 4. An empty list gives 400 "Please select at least 1 topic."
 5. It resolves identifiers against **DSA topics only** (by id or slug). Any unknown or CORE topic gives 400 "One or more topic IDs are invalid."
 6. It normalises the base difficulty. An invalid value gives 400 "difficulty must be one of: easy (beginner), medium (mid), hard (advanced)."
 7. Topics without an explicit level inherit the base difficulty.
-8. **Rating** is the average of the per-topic level scores, where easy = 800, medium = 1200, hard = 1600. The result is rounded. Per-topic levels must be one of the accepted level names (400 otherwise) and are stored normalized (`easy` / `medium` / `hard`).
-   **The rating (and `tier`) is only written while the user has not solved any problem yet.** After the first solve the rating is earned; recalibrating then only updates topic levels and `difficulty`.
+8. **Rating** is the average of the per-topic level scores, where easy = 800, medium = 1200, hard = 1600. The result is rounded. Per-topic levels must be one of the accepted level names (400 "Topic level must be one of: easy, medium, hard." otherwise) and are stored normalized (`easy` / `medium` / `hard`).
+   **The rating (and the stored `tier`, computed from it) is only written while the user has not solved any problem yet.** After the first solve the rating is earned; recalibrating then only updates topic levels and `difficulty`.
 9. **Difficulty** is `hard` if the rating is at least 1400, `medium` if at least 1000, otherwise `easy`.
-10. In one transaction: update `users` (`difficulty`, `rating`, `onboarded = true`), delete **all** existing `user_topics` of the user, insert the new ones, and re-read the user.
+10. In one transaction: update `users` (`difficulty`, `onboarded = true`, and before the first solve `rating` and `tier`), delete **all** existing `user_topics` of the user, insert the new ones, and re-read the user.
 
 **200**
 
@@ -889,17 +988,17 @@ Saves the user's calibration: which DSA topics, at which level. It also computes
   "user": {
     "id": "…", "email": "…", "name": "…", "difficulty": "medium", "rating": 1067,
     "onboarded": true, "preferredLanguage": "cpp", "createdAt": "…", "updatedAt": "…",
-    "topics": [ { "id": "…", "userId": "…", "topicId": "…", "level": "mid", "topic": { "id": "…", "slug": "dsa-arrays", "name": "DSA - Arrays", "category": "DSA" } } ]
+    "topics": [ { "id": "…", "userId": "…", "topicId": "…", "level": "medium", "topic": { "id": "…", "slug": "dsa-arrays", "name": "DSA - Arrays", "category": "DSA" } } ]
   }
 }
 ```
 
 Notes:
 
-- `user_topics.level` stores the **raw** per-topic string you sent, for example `"mid"` or `"advanced"`. Only inherited levels are normalised.
-- Onboarding overwrites `rating`, including rating already earned by solving. It does **not** update the stored `users.tier`.
+- `user_topics.level` is always one of `easy`, `medium`, `hard`: a level sent as `"mid"` is stored as `"medium"`, `"advanced"` as `"hard"`.
+- Once the user has solved a problem, onboarding no longer changes `rating` or `tier` (the response then shows the earned rating).
 
-Errors: 400 (codes default to `BAD_REQUEST`), 401, 503.
+Errors: 400 (`TOO_MANY_TOPICS`; other codes default to `BAD_REQUEST`), 401, 503.
 
 ### 11.2 `GET /api/onboarding/status`
 
@@ -986,15 +1085,15 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
     "testcases": [ { "testIndex": 0, "isVisible": true, "input": "4 9\n2 7 11 15", "output": "0 1", "stdinSmall": "4 9\n2 7 11 15", "expectedSmall": "0 1" } ],
     "templates":     { "cpp": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n …", "python": "…", "java": "…", "c": "…", "javascript": "…" },
     "userTemplates": { "…": "same as templates" },
-    "templatesArray": [ { "id": "cm…", "problemId": "cm…", "language": "cpp", "code": "{\"userTemplate\":\"…\",\"header\":\"…\",\"footer\":\"…\"}" } ]
+    "templatesArray": [ { "language": "cpp", "code": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n …" } ]
   }
 }
 ```
 
 - `testcases` contains **visible testcases only**. Hidden ones are never returned. `input`/`stdinSmall` are raw stdin and `output`/`expectedSmall` are the expected stdout.
 - `examples` are display examples for the statement, sorted by `order`. They are **not** what Run executes.
-- `templates` and `userTemplates` map each language to the starter code for the editor (the `userTemplate` only, without header or footer). A language with no stored template falls back to a generic default.
-- `templatesArray` holds the raw `code_templates` rows. Their `code` is a JSON string that **includes the judge header and footer** (the driver `main()`).
+- `templates` and `userTemplates` are identical. They map each language that has a stored template to the starter code for the editor (the `userTemplate` only, without header or footer). A stored template without starter code falls back to a generic default.
+- `templatesArray` lists the same starter code as `[{ language, code }]`. The judge header and footer (the driver `main()`) are **never** returned.
 
 **404**: "Problem '<slug>' not found." (code `NOT_FOUND`)
 
@@ -1018,8 +1117,7 @@ Same as [§13.2](#132-run--post-apiexecutionrun), with the problem taken from th
 Same as [§13.3](#133-submit), with the problem taken from the URL.
 
 - **Asynchronous by default**: returns 202 with a `pollUrl`. Send `"wait": true` in the body, or `?wait=true`, to get the full verdict synchronously.
-- Requires a token (401 otherwise).
-- Anonymous accepted submissions earn no rewards.
+- Requires a token (401 otherwise). There are no anonymous submissions.
 
 ---
 
@@ -1053,7 +1151,7 @@ The list is static. `judge0Id` is the `language_id` the backend sends to CodeBox
 | Route | Auth | Middleware |
 |---|---|---|
 | `POST /api/execution/run`, `/api/execution/runs`, `/api/execute/run`, `/api/execute/runs` | **Protected** | `protect` → `runLimiter` → `inFlightLimiter` |
-| `POST /api/problems/:slug/run` | Optional | `optionalAuth` → `runLimiter` → `inFlightLimiter` |
+| `POST /api/problems/:slug/run` | **Protected** | `protect` → `runLimiter` → `inFlightLimiter` |
 
 **Body**
 
@@ -1073,10 +1171,9 @@ The list is static. `judge0Id` is the `language_id` the backend sends to CodeBox
 3. Resolves the problem (cached), otherwise 404 `NOT_FOUND`. A problem with no testcases at all gives 422 `NO_TESTCASES`.
 4. Builds the executable program (header + your code + driver footer), otherwise 400 `FUNCTION_ONLY_REQUIRED`.
 5. Selects the **visible** testcases. None gives 400 `NO_TESTCASES` "No sample test cases configured for this problem."
-6. Executes them on CodeBox (time limit = `problem.timeLimit` ms, memory = `problem.memoryLimit` MB).
-7. Compares each output with the expected output using a tolerant comparator (whitespace, `[0,1]` vs `0 1`, `true`/`yes`, and so on).
-8. Runs static complexity analysis of your code.
-9. Responds. **Nothing is saved to the database**, and Run gives no rewards.
+6. Opens a judge session ([§5](#5-rate-limiting-and-execution-concurrency): 429 `JUDGE_USER_BUSY` / `EXECUTION_BUDGET_EXHAUSTED`, 503 `JUDGE_BUSY`) and executes the cases on CodeBox (time limit = `problem.timeLimit` ms, default 2000; memory = `problem.memoryLimit` MB, default 256).
+7. Compares each output with the expected output ([src/utils/outputComparator.js](src/utils/outputComparator.js)): whitespace-tolerant; JSON arrays and space- or comma-separated number lists compare by value (`[0,1]` equals `0 1`); a one-element list equals its element; integers compare exactly at any size; `true`/`false` are case-insensitive, but `yes`/`no` are **not** booleans. An output longer than max(`JUDGE_MAX_OUTPUT_CHARS` (65,536), 2 × expected length + 1,024) characters is Output Limit Exceeded without being compared.
+8. Responds. **Nothing is saved to the database**, Run gives no rewards, and Run does **not** run complexity analysis.
 
 **200 response** (problem mode)
 
@@ -1102,12 +1199,7 @@ The list is static. `judge0Id` is the `language_id` the backend sends to CodeBox
       "timeMs": 2, "cpuTimeMs": 2, "wallTimeMs": 3, "memoryKb": 3480, "inputBytes": 9,
       "errorText": null
     }
-  ],
-  "complexity": {
-    "time":  { "bestEstimate": "O(n^2)", "confidence": "high" },
-    "space": { "bestEstimate": "O(1)",   "confidence": "high" },
-    "summary": "Time: O(n^2), Space: O(1) auxiliary, O(1) output (O(1) total)"
-  }
+  ]
 }
 ```
 
@@ -1119,9 +1211,10 @@ Field notes:
 - `errorText` holds stderr, compiler output or a sandbox message, for example the compiler errors on a Compilation Error.
 - `studentStdout` is always `""` (reserved).
 - `timeMs` and `cpuTimeMs` are CPU time; `wallTimeMs` is wall-clock time; `memoryKb` is peak memory.
-- `complexity` is `null` if the analyzer throws. When the analyzer cannot parse the code, `time` and `space` are `null` and `summary` is `"Complexity analysis unavailable"`.
+- `actual` and `errorText` are clipped to 4 KB.
+- There is no `complexity` field: complexity is only analysed for accepted submissions (§13.3) or on request (§13.6).
 
-**Custom-input mode** (`/api/execution/run` with `stdin` and no problem identifier): the code is wrapped by a generic driver and run once with your `stdin` (3 s time limit, 256 MB). There is no expected output.
+**Custom-input mode** (`/api/execution/run` with `stdin` and no problem identifier): `stdin` must be a string (400 `INVALID_STDIN`) of at most 64 KB (413 `STDIN_TOO_LARGE`). The code is wrapped by a generic driver and run once with your `stdin` (3 s time limit, 256 MB), inside a judge session like any Run. There is no expected output.
 
 ```json
 {
@@ -1139,13 +1232,17 @@ In this mode, code-building errors (including `main()` present or an unsupported
 |---|---|---|
 | 400 | `MISSING_CODE` | no or empty code |
 | 400 | `FUNCTION_ONLY_REQUIRED` | code contains `main` |
+| 400 | `INVALID_STDIN` | custom-input mode with a non-string `stdin` |
 | 400 / 422 | `NO_TESTCASES` | no visible testcases (400) / no testcases at all (422) |
-| 401 | `UNAUTHORIZED` etc. | Protected routes only |
+| 401 | `UNAUTHORIZED` etc. | no or invalid token (every Run route is Protected) |
 | 404 | `NOT_FOUND` | unknown problem (also "Problem 'undefined' not found." when no identifier and no `stdin` are sent) |
 | 413 | `CODE_TOO_LARGE` | code over 64 KB (or body over 1 MB) |
+| 413 | `STDIN_TOO_LARGE` | custom-input `stdin` over 64 KB |
 | 422 | `UNSUPPORTED_LANGUAGE` | unknown language |
 | 429 | `RATE_LIMITED` | more than 10 runs per minute, or 2 jobs already in flight |
+| 429 | `JUDGE_USER_BUSY` / `EXECUTION_BUDGET_EXHAUSTED` | too many of your runs/submits being judged, or your sandbox-time budget is used up ([§5](#5-rate-limiting-and-execution-concurrency)) |
 | 500 | `EXECUTION_AUTH_FAILED` | CodeBox rejected the backend token |
+| 503 | `JUDGE_BUSY` | the judge queue is full, or the wait for a slot timed out |
 | 503 | `EXECUTION_UNAVAILABLE` | CodeBox not configured, down, timed out or erroring |
 
 ### 13.3 Submit
@@ -1158,7 +1255,7 @@ In this mode, code-building errors (including `main()` present or an unsupported
 | `POST /api/execute/submit` | Protected | synchronous |
 | `POST /api/execute/submissions` | Protected | synchronous (its URL contains `/execute/submit`) |
 | `POST /api/execution/submissions` | Protected | **asynchronous** (202, then poll) |
-| `POST /api/problems/:slug/submit` | Optional | asynchronous |
+| `POST /api/problems/:slug/submit` | Protected | asynchronous |
 
 On any route, body `"wait": true` (a boolean) or query `?wait=true` forces synchronous mode. Middleware on all routes: auth → `submitLimiter` (6 per minute) → `inFlightLimiter` (2).
 
@@ -1166,24 +1263,23 @@ On any route, body `"wait": true` (a boolean) or query `?wait=true` forces synch
 
 **What the backend does**
 
-1. Runs the same validation as Run (language, code, problem, testcases, function-only build).
-2. Creates a `submissions` row with `status: "PROCESSING"` and `totalCount` = the number of **all** testcases.
-   - Asynchronous mode awaits the insert before replying.
-   - Synchronous mode inserts while the code runs.
-   - If the insert fails, a logged-in caller gets 503 `SUBMISSION_STORAGE_UNAVAILABLE`. Anonymous callers continue with a temporary id `sub_<timestamp>_<random>`.
-3. In parallel with execution, checks whether the user already solved this problem and prefetches the data the reward needs.
-4. **Tiered judging** over all testcases in `testIndex` order:
+1. Runs the same validation as Run (language, code, problem, testcases, function-only build). A request without a user gives 401 `UNAUTHORIZED`.
+2. **Asynchronous mode only**: if the same user is already having the same code (same problem and language) judged in the background on this instance, it returns that submission's 202 response again with `"deduplicated": true` and judges nothing.
+3. Checks the user's `PROCESSING` submissions in the database (429 `SUBMISSION_IN_PROGRESS` at `JUDGE_MAX_PROCESSING_PER_USER`, default 2), then opens a judge session and waits for its first slot (429 `JUDGE_USER_BUSY` / `EXECUTION_BUDGET_EXHAUSTED`, 503 `JUDGE_BUSY`; [§5](#5-rate-limiting-and-execution-concurrency)). Nothing is stored before this point.
+4. Creates a `submissions` row with `status: "PROCESSING"` and `totalCount` = the number of **all** testcases, in both modes before any code runs. If the insert fails: 503 `SUBMISSION_STORAGE_UNAVAILABLE`.
+5. In parallel with execution, checks whether the user already solved this problem and prefetches the data the reward needs.
+6. **Tiered judging** over all testcases in `testIndex` order:
    - **Tier 1** is the first 35%: `max(1, floor(n × 0.35))` cases.
    - **Tier 2** runs up to the 70% mark: `max(tier1 + 1, floor(n × 0.7))`.
    - **Tier 3** is the rest.
    - A tier runs only if every earlier tier fully passed. The first failing case decides the verdict.
-5. **Verdict mapping** from the first failure: `Time Limit Exceeded` → `TIME_LIMIT_EXCEEDED`; `Memory Limit Exceeded` → `MEMORY_LIMIT_EXCEEDED`; `Compilation Error` → `COMPILATION_ERROR`; `Runtime Error` and `Output Limit Exceeded` → `RUNTIME_ERROR`; anything else (`Wrong Answer`, `Cancelled`) → `WRONG_ANSWER`. No failure gives `ACCEPTED`.
-6. The following steps run in parallel:
-   - **Verdict chain**: update the submission row (`status`, `passedCount`, `totalCount`, `time` = `"<maxCpuMs>ms"`, `memory` = max KB). On a **first** accepted solve it then recomputes `problems.solvedCount`.
-   - **Rewards chain** (logged-in and accepted only): on a first solve, insert `user_problem_progress` and raise score, rating and tier ([§20](#20-gamification-rules)). Then try the daily-problem reward: +2 coins and the streak, if this problem is today's daily problem and it is the first completion today.
-   - **Static complexity analysis.**
-7. If the submission is accepted, saved, and profiling is enabled for the problem and language, it queues an empirical complexity profile (background job).
-8. Caches the full result in memory for 30 minutes so polling can return per-testcase results.
+   - The whole evaluation has a sandbox-time budget (`JUDGE_EVALUATION_BUDGET_MS`, default 120 s). A tier with cases that never ran (budget used up, or CodeBox's per-request duration cap reached) never passes: the verdict is Time Limit Exceeded, with `firstFailure.testIndex: null` and `firstFailure.budgetExceeded` telling whether the budget was the reason.
+7. **Verdict mapping** from the first failure: `Time Limit Exceeded` → `TIME_LIMIT_EXCEEDED`; `Memory Limit Exceeded` → `MEMORY_LIMIT_EXCEEDED`; `Compilation Error` → `COMPILATION_ERROR`; `Runtime Error` and `Output Limit Exceeded` → `RUNTIME_ERROR`; anything else (`Wrong Answer`, `Cancelled`) → `WRONG_ANSWER`. No failure gives `ACCEPTED`.
+8. For an accepted submission, **static complexity analysis** starts as soon as judging ends (other verdicts are not analysed). Meanwhile the verdict is saved on the submission row first (`status`, `passedCount`, `totalCount`, `time` = `"<maxCpuMs>ms"`, `memory` = max KB); a failure there is 503 `SUBMISSION_STORAGE_UNAVAILABLE`. Then, for an accepted submission only, these run in parallel:
+   - **Rewards chain**: on a first solve, insert `user_problem_progress` and raise score, rating and tier ([§20](#20-gamification-rules)). Then, first solve or not, try the daily-problem reward: +2 coins and the streak, if this problem is today's daily problem and it is the user's first completion of it.
+   - **Solved count**: on a **first** solve, recomputes `problems.solvedCount`.
+9. If the submission is accepted and profiling is enabled for the problem and language, it queues an empirical complexity profile (background job).
+10. Caches the full result in memory for 30 minutes so polling can return per-testcase results.
 
 **Synchronous 200 response**
 
@@ -1221,17 +1317,17 @@ On any route, body `"wait": true` (a boolean) or query `?wait=true` forces synch
 
 | Field | Meaning |
 |---|---|
-| `submissionId` | `submissions.id` (cuid), or a temporary `sub_…` id for an anonymous submission whose insert failed |
+| `submissionId` | `submissions.id` (cuid) |
 | `verdict` / `status` | `SubmissionVerdict` |
 | `tierReached` | Highest fully passed tier: `Tier 0 (Failed)` → `Tier 1 (Brute Force)` → `Tier 2 (Better)` → `Tier 3 (Optimal)`. Small problems have empty tiers: with 1 testcase an accepted submission shows `Tier 1 (Brute Force)`, and with 2 it shows `Tier 2 (Better)`. |
 | `passedCount` / `totalCount` | Passed cases / **all** testcases. Cases in tiers that never ran count as not passed. |
 | `time` | String `"<n>ms"`: the maximum CPU time over the executed cases |
 | `memory` | Number: the maximum KB over the executed cases |
-| `results` | **Only the executed cases**, in order. The failing tier is included in full; later tiers are omitted, as are cases skipped after a definitive TLE. **Hidden cases are redacted** to `{ testIndex, isVisible: false, passed, status, time, memory }`. Visible cases carry everything. |
-| `firstFailure` | `null` when accepted. Otherwise `{ testIndex, status, errorText, input?, expected?, actual?, message }`. For a hidden case, `input`, `expected` and `actual` are omitted, `errorText` is `null`, and `message` is `"Failed on hidden evaluation test case #<k>."`, where `k` is the 1-based position among executed results. For a visible case, `message` is `"Failed sample test <k>: expected '<e>', got '<a>'"`. |
-| `complexity` | `ComplexitySummary` (static analysis) or `null` |
+| `results` | **Only the executed cases**, in order. The failing tier is included in full; later tiers are omitted, as are cases that never ran (skipped after a definitive TLE, or after the evaluation budget ran out). **Hidden cases are redacted** to `{ testIndex, isVisible: false, passed, status, time, memory }`. Visible cases carry everything. |
+| `firstFailure` | `null` when accepted. Otherwise `{ testIndex, status, errorText, input?, expected?, actual?, message }`. For a hidden case, `input`, `expected` and `actual` are omitted, `errorText` is `null`, and `message` is `"Failed on hidden evaluation test case #<k>."`, where `k` is the 1-based position among executed results. For a visible case, `message` is `"Failed sample test <k>: expected '<e>', got '<a>'"`. When the tier failed only because cases never ran: `{ testIndex: null, status: "Time Limit Exceeded", budgetExceeded: boolean, errorText: null, message }`. |
+| `complexity` | `ComplexitySummary` (static analysis). **Present only when the verdict is `ACCEPTED`** (and the analysis produced a result); the key is absent otherwise. |
 | `complexityProfile` | `null`, or `{ "status": "PENDING", "url": "/api/execution/submissions/<id>/complexity" }` when an empirical profile was queued |
-| `reward` | `SolveReward`, or `null` (anonymous, or not accepted). On a re-solve: `{ awarded: false, points: 0, scoreDelta: 0, coinsEarned: 0, stats }`. When the daily-problem reward was granted too, `coinsEarned` includes the +2, and `stats.coins`, `stats.streak` and `stats.longestStreak` are the new values. |
+| `reward` | `SolveReward`, or `null` when not accepted. On a re-solve: `{ awarded: false, points: 0, scoreDelta: 0, coinsEarned: 0, stats }`. When the daily-problem reward was granted too, `coinsEarned` includes the +2, and `stats.coins`, `stats.streak` and `stats.longestStreak` are the new values. |
 | `rewardError` | `true` if saving the reward failed. The verdict itself is still valid. |
 | `dailyProblemReward` | `{ granted, coins }`. `granted: true, coins: 2` only on the first accepted submission of the daily problem of the IST day the code was **submitted** on (judging may finish after midnight). |
 
@@ -1245,7 +1341,7 @@ On any route, body `"wait": true` (a boolean) or query `?wait=true` forces synch
                { "testIndex": 1, "isVisible": true, "passed": true, "status": "Accepted", "…": "…" },
                { "testIndex": 2, "isVisible": false, "passed": false, "status": "Wrong Answer", "time": 2, "memory": 3480 } ],
   "firstFailure": { "testIndex": 2, "status": "Wrong Answer", "errorText": null, "message": "Failed on hidden evaluation test case #3." },
-  "complexity": { "…": "…" }, "complexityProfile": null,
+  "complexityProfile": null,
   "reward": null, "rewardError": false, "dailyProblemReward": { "granted": false, "coins": 0 },
   "problem": { "slug": "two-sum", "title": "Two Sum" }
 }
@@ -1265,13 +1361,15 @@ On any route, body `"wait": true` (a boolean) or query `?wait=true` forces synch
 }
 ```
 
-Judging continues in the same backend process; there is no external queue. If background judging crashes, the row becomes `status: "ERROR"`.
+A duplicate of a submission that is still being judged gets that submission's 202 body with `"deduplicated": true` added.
 
-**Errors**: everything listed for Run, plus 503 `SUBMISSION_STORAGE_UNAVAILABLE` (submission row or verdict could not be saved; logged-in callers only) and 429 for more than 6 submissions per minute. In synchronous mode, CodeBox failures surface as HTTP 503 or 500. The submission row then **stays `PROCESSING`**.
+Judging continues in the same backend process; there is no external queue. The request keeps its in-flight slot until background judging ends. If background judging crashes, the row becomes `status: "ERROR"`.
 
-### 13.4 `GET /api/execution/submissions/:id` — Owner
+**Errors**: everything listed for Run, plus 503 `SUBMISSION_STORAGE_UNAVAILABLE` (submission row or verdict could not be saved), 429 `RATE_LIMITED` for more than 6 submissions per minute, and 429 `SUBMISSION_IN_PROGRESS` when 2 of your submissions are already `PROCESSING`. In synchronous mode, CodeBox failures surface as HTTP 503 or 500 and the submission row is marked `ERROR`.
 
-Polls a submission. It returns **404 `SUBMISSION_NOT_FOUND`** "Submission not found." when the id does not exist **or** belongs to someone else. Anonymous submissions (`userId = null`) can never be polled.
+### 13.4 `GET /api/execution/submissions/:id` — Owner · `pollLimiter` (240 per minute per user)
+
+Polls a submission. It returns **404 `SUBMISSION_NOT_FOUND`** "Submission not found." when the id does not exist **or** belongs to someone else. Submissions without an owner (`userId = null`) can never be polled.
 
 **200**
 
@@ -1300,14 +1398,15 @@ Polls a submission. It returns **404 `SUBMISSION_NOT_FOUND`** "Submission not fo
 Data sources:
 
 - `id`, `status`, counts, `time`, `memory` and `createdAt` come from the **database**.
-- `results`, `firstFailure`, `tierReached`, `reward`, `dailyProblemReward` and `complexity` come from an **in-memory cache** (30 minutes, at most 2,000 entries, per backend instance). After it expires, after a restart, or on another instance:
-  - `results` is `[]`, `firstFailure` and `reward` are `null`, `complexity` is `null`;
+- `results`, `firstFailure`, `tierReached`, `reward`, `dailyProblemReward` and `complexity` come from an **in-memory cache** (30 minutes, at most 2,000 entries and 32 MB, per backend instance). After it expires, after a restart, or on another instance:
+  - `results` is `[]`, `firstFailure` and `reward` are `null`, and `complexity` is absent;
   - `tierReached` is re-derived from the counts: ACCEPTED → Tier 3; `passed ≥ floor(total × 0.7)` → Tier 2; `passed ≥ floor(total × 0.35)` → Tier 1; else Tier 0.
+- `complexity` is only ever present for `ACCEPTED` submissions.
 - `complexityProfile` comes from the cache, or for ACCEPTED submissions from the `complexity_profiles` table: `{ status, timeComplexity, spaceComplexity, confidence, url }`.
 - `rewardError` is currently always `false` in poll responses, because it is not copied from the cache.
 - `time` defaults to `"0ms"` and `memory` to `0` while the submission is processing.
 
-### 13.5 `GET /api/execution/submissions/:id/complexity` — Owner
+### 13.5 `GET /api/execution/submissions/:id/complexity` — Owner · `pollLimiter`
 
 Returns the **empirical** complexity profile of an accepted submission. The profile is measured by running the solution on growing generated inputs in the background. It is enabled only when `COMPLEXITY_PROFILING_ENABLED=true`, and currently only for problem `add-two-numbers` in `cpp`. Ownership rules are the same as 13.4.
 
@@ -1361,9 +1460,9 @@ The `reason` is one of:
 
 Static (no execution) time and space complexity estimate. It is **not** subject to the in-flight limit.
 
-The analyzer runs in a worker-thread pool ([src/services/complexityPool.js](src/services/complexityPool.js)) with a hard per-job budget (`COMPLEXITY_TIMEOUT_MS`, default 2000 ms). Inputs that would take longer return `status: "unknown"` with the limitation "Analysis exceeded … ms"; they never block the API. The same applies to the analysis attached to run and submit responses.
+The analyzer runs in a worker-thread pool ([src/services/complexityPool.js](src/services/complexityPool.js)) with a hard per-job budget (`COMPLEXITY_TIMEOUT_MS`, default 2000 ms). Inputs that would take longer return `status: "unknown"` with the limitation "Analysis exceeded … ms"; they never block the API. The same applies to the analysis attached to accepted submit responses.
 
-**Body**: `{ "code" | "userCode" | "source_code": string, "language" | "lang": string (default "python"), "slug" | "problemSlug": string (accepted but unused) }`. Code over 64 KB gives 413 `CODE_TOO_LARGE`. The language is not validated: JS/TS names, Python names, and everything else are treated as brace-style (C/C++/Java).
+**Body**: `{ "code" | "userCode" | "source_code": string, "language" | "lang": string (default "python"), "slug" | "problemSlug": string (accepted but unused) }`. Code over 64 KB gives 413 `CODE_TOO_LARGE`. The language accepts the same names as Run (§13.2); any other value gives 422 `UNSUPPORTED_LANGUAGE`.
 
 **200**
 
@@ -1479,7 +1578,7 @@ Entries are ordered newest first. The transaction types are `DAILY_LOGIN` (+1), 
 
 ## 16. Theme store — `/api/themes`
 
-Controller: [src/controllers/theme.controller.js](src/controllers/theme.controller.js). The catalogue is defined in [src/data/storeThemes.js](src/data/storeThemes.js) and upserted into the `themes` table once per process, on first use. All routes are **Protected**.
+Controller: [src/controllers/theme.controller.js](src/controllers/theme.controller.js). The catalogue is defined in [src/data/storeThemes.js](src/data/storeThemes.js) and upserted into the `themes` table once per process, on first use. All routes are **Protected**; buy and apply also use `sessionLimiter` (20 per 15 min).
 
 | slug | name | price | previewColor |
 |---|---|---|---|
@@ -1526,7 +1625,8 @@ Controller: [src/controllers/theme.controller.js](src/controllers/theme.controll
 **What the backend does**
 
 1. The slug must be in the static catalogue, otherwise 404 `NOT_FOUND` "Theme not found".
-2. In one transaction:
+2. The default theme and any free theme cannot be bought: 400 `ALREADY_OWNED` "Default or free themes cannot be purchased."
+3. In one transaction:
    - If the theme is already owned: 400 `ALREADY_OWNED` with `details: { owned: true }`.
    - An atomic conditional debit (`coins >= price`) **also sets `activeThemeId`**, so buying automatically applies the theme. Insufficient coins give 400 `INSUFFICIENT_COINS` with `details: { required, have }`.
    - Writes a `THEME_PURCHASE` coin transaction with `amount = −price`.
@@ -1586,7 +1686,7 @@ Controller: [src/controllers/ranking.controller.js](src/controllers/ranking.cont
 }
 ```
 
-**200 (with a token)**: each row also has `college`, `branch`, `batch`, `state`, `country`, and the caller's own row has `isCurrentUser: true`.
+**200 (with a token)**: the caller's own row has `isCurrentUser: true` and always shows its own `college`, `branch`, `batch`, `state`, `country`. Other users' rows show the regional fields chosen by `LEADERBOARD_REGIONAL_FIELDS`: `all` (default, all five), `none`, or a comma-separated subset such as `college,batch`.
 
 - Internal user ids and account creation dates are never returned.
 - Users are sorted by `score` descending (`score` is **scoreUnits**; divide by 10 for points), ties by account age. `rank` is the position in this list.
@@ -1621,7 +1721,7 @@ Controller: [src/controllers/study.controller.js](src/controllers/study.controll
 
 ### 18.3 `GET /api/study/chapters/:chapterId/topics` — Public
 
-**200** (bare array, ordered by `order`): `[ { "id": "cm…", "slug": "what-is-er-model", "name": "What is ER Model", "order": 1 } ]`
+**200** (bare array of **published** topics, ordered by `order`): `[ { "id": "cm…", "slug": "what-is-er-model", "name": "What is ER Model", "order": 1 } ]`
 
 An unknown chapter id returns `[]`, not 404.
 
@@ -1633,20 +1733,19 @@ An unknown chapter id returns `[]`, not 404.
 {
   "id": "cm…", "slug": "what-is-er-model", "name": "…", "chapterId": "cm…", "order": 1,
   "content": "# Markdown lesson …", "isPublished": true, "createdAt": "…",
-  "mcqs": [ { "id": "cm…", "question": "…", "options": ["A", "B", "C", "D"], "difficulty": "Easy", "order": 1, "explanation": "…" } ],
+  "mcqs": [ { "id": "cm…", "question": "…", "options": ["A", "B", "C", "D"], "difficulty": "Easy", "order": 1 } ],
   "chapter": { "id": "cm…", "slug": "…", "name": "…", "subjectId": "…", "order": 1,
                "subject": { "id": "…", "slug": "dbms", "name": "DBMS", "description": "…", "icon": "…", "order": 1, "createdAt": "…" } }
 }
 ```
 
-- `correctIndex` is **not** returned here, but `explanation` is.
+- Neither `correctIndex` nor `explanation` is returned here; both come back from submit (18.5) for the answered questions.
 - Topic slugs are unique only within a chapter, so the first match wins.
-- `isPublished` is not filtered.
-- **404**: "Topic not found."
+- Only published topics are returned. An unpublished or unknown slug gives **404** "Topic not found."
 
-### 18.5 `POST /api/study/topics/:topicSlug/submit` — Protected
+### 18.5 `POST /api/study/topics/:topicSlug/submit` — Protected · `submitLimiter`
 
-**Body**: `{ "answers": { "<mcqId>": <optionIndex: number> } }`. Answers are compared with `===`, so send integer **numbers**, not strings.
+**Body**: `{ "answers": { "<mcqId>": <optionIndex: number> } }`. Each answer must be an integer **number** from 0 to (number of options − 1); a string, a fraction or an out-of-range index gives 400 `INVALID_ANSWERS`. Keys that are not MCQ ids of the topic are ignored. The `submitLimiter` counter (6 per minute) is shared with code submissions.
 
 **200**
 
@@ -1659,47 +1758,48 @@ An unknown chapter id returns `[]`, not 404.
 
 `result` (and so `correctIndex`) covers **only the questions that were answered**; an empty answer sheet cannot read out the answer key. Grading only: **no progress is persisted**.
 
-**Errors**: 400 `INVALID_ANSWERS` (not an object), 400 `NO_ANSWERS` (no valid answer), 401 `UNAUTHORIZED`, 404 `NOT_FOUND` "Topic not found."
+**Errors**: 400 `INVALID_ANSWERS` (not an object, or an invalid option index), 400 `NO_ANSWERS` (no question of the topic answered), 401 `UNAUTHORIZED`, 404 `NOT_FOUND` "Topic not found." (also for unpublished topics), 429 `RATE_LIMITED`.
 
 ---
 
 ## 19. Social / GitHub OAuth — `/api/social`
 
-Controller: [src/controllers/social.controller.js](src/controllers/social.controller.js). Only provider `github` is supported.
+Controller: [src/controllers/social.controller.js](src/controllers/social.controller.js). Only provider `github` can be linked. The callback (§19.2) is shared with Continue with Google / GitHub sign-in ([§8.10](#810-continue-with-google--github)), which also uses `google`.
 
-### 19.1 `GET /api/social/:provider/link-url` — Protected
+### 19.1 `GET /api/social/:provider/link-url` — Protected · `sessionLimiter`
 
 **200**: `{ "url": "https://github.com/login/oauth/authorize?client_id=…&redirect_uri=<BACKEND_URL>/api/social/github/callback&scope=read%3Auser+user%3Aemail&state=<jwt>" }`
 
-- `state` is an HS256 JWT `{ userId, provider, nonce }` signed with `OAUTH_STATE_SECRET`, valid for **10 minutes**.
+- `state` is an HS256 JWT `{ purpose: "link", userId, provider, nonce }` signed with `OAUTH_STATE_SECRET`, valid for **10 minutes**.
 - **503 `OAUTH_NOT_CONFIGURED`** when `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` (or, in production, `BACKEND_URL`) is unset.
 - **404 `UNKNOWN_PROVIDER`** for any provider other than `github`.
 
 The frontend should navigate the browser to `url`.
 
-### 19.2 `GET /api/social/:provider/callback` — Public (GitHub redirects the browser here)
+### 19.2 `GET /api/social/:provider/callback` — Public · `oauthCallbackLimiter` (20 per 15 min per IP) (the provider redirects the browser here)
 
 **Query**: `code`, `state`, and optionally `error`.
 
 **What the backend does**
 
-1. The redirect target is the first `FRONTEND_URL` origin (outside production, `localhost:5173` is also allowed). No caller-supplied redirect is accepted.
-2. Validates `code` and `state`, verifies the state JWT, and checks the provider and configuration.
-3. Exchanges the code at `https://github.com/login/oauth/access_token`, then reads `/user` and, when no public email exists, `/user/emails` (the primary verified email). Each GitHub call has a 10 s timeout.
-4. **Does not link anything.** The callback is a plain browser navigation and cannot prove which Calibr8 session completed the GitHub step, so it seals the profile into an encrypted (AES-256-GCM), 5-minute, one-time `link_code`.
+1. The redirect target is the first `FRONTEND_URL` origin (outside production, `http://localhost:5173` when `FRONTEND_URL` is unset). No caller-supplied redirect is accepted. Responses carry `Referrer-Policy: no-referrer` and `Cache-Control: no-store`.
+2. Validates `code` and `state`, verifies the state JWT, and checks the provider and configuration. A state with `purpose: "login"` belongs to sign-in (§8.10, providers `google` and `github`); any other state is linking (`github` only).
+3. Exchanges the code with the provider and reads the profile. GitHub: `https://github.com/login/oauth/access_token`, then `/user` and `/user/emails` (the primary verified email). Google: `https://oauth2.googleapis.com/token`, then the OpenID `userinfo` endpoint (`email_verified` must be true for the email to count as verified). Each provider call has a 10 s timeout.
+4. **Does not link or sign in.** The callback is a plain browser navigation and cannot prove which Calibr8 session or tab completed the provider step, so it seals the profile into an encrypted (AES-256-GCM), 2-minute, one-time code.
 
 **Result**: always a **302 redirect**:
 
-- success: `<frontend>/?link_code=<code>&provider=github` → the frontend calls §19.3
-- failure: `<frontend>/?link_error=<CODE>`
+- linking success: `<frontend>/?link_code=<code>&provider=github` → the frontend calls §19.3
+- sign-in success: `<frontend>/?auth_code=<code>&provider=<name>` → the frontend calls `POST /api/auth/oauth/complete` (§8.10)
+- failure: `<frontend>/?link_error=<CODE>`, or `?auth_error=<CODE>` for a sign-in state
 
 | `link_error` | Meaning |
 |---|---|
 | `CANCELLED` | user denied, or `code`/`state` missing |
-| `EXPIRED` | state JWT invalid or older than 10 minutes |
-| `UNKNOWN_PROVIDER` | provider ≠ github |
-| `CONFIGURATION` | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` missing |
-| `AUTH_FAILED` | token exchange failed, or no GitHub user id |
+| `EXPIRED` | state JWT invalid, older than 10 minutes, or already used (each state is accepted once per instance) |
+| `UNKNOWN_PROVIDER` | provider not allowed for this flow (linking: github; sign-in: google, github) |
+| `CONFIGURATION` | that provider's client id / secret missing |
+| `AUTH_FAILED` | token exchange failed, or the provider returned no account id |
 | `SERVER_ERROR` | anything else (network) |
 
 ### 19.3 `POST /api/social/:provider/complete` — Protected · `sessionLimiter`
@@ -1712,13 +1812,13 @@ Links the GitHub account to the **signed-in** user, who must be the user that ca
 
 | Error | Meaning |
 |---|---|
-| 400 `LINK_CODE_INVALID` | tampered, expired (5 min) or already used code, or provider mismatch |
+| 400 `LINK_CODE_INVALID` | tampered, expired (2 min) or already used code, a sign-in code, or provider mismatch |
 | 403 `LINK_ACCOUNT_MISMATCH` | the code was issued for a different user |
 | 409 `ALREADY_LINKED` | this GitHub account belongs to another Calibr8 user |
 
-### 19.4 `DELETE /api/social/:provider` — Protected
+### 19.4 `DELETE /api/social/:provider` — Protected · `sessionLimiter`
 
-Deletes the caller's link for that provider (lowercased).
+Deletes the caller's link for that provider (lowercased). An account without a password (§8.10) must keep at least one sign-in provider: removing its last one is 400 `LAST_SIGN_IN_METHOD`.
 
 **200**: `{ "success": true, "count": { "count": 1 } }`. ⚠ `count` is the Prisma result object: read `count.count`. It is `0` when nothing was linked; that is not an error.
 
@@ -1751,7 +1851,7 @@ newRating     = max(0, round(userRating + K × (1 − expected)))
 
 Rating only goes up when solving. Examples starting from 800: Easy gives 830, Medium gives 855, Hard gives 859.
 
-Onboarding **overwrites** the rating with the calibration average ([§11.1](#111-post-apionboarding--alias-put-apionboardinglevels)).
+Before the first solve, onboarding sets the rating to the calibration average; after it, onboarding no longer changes the rating ([§11.1](#111-post-apionboarding--alias-put-apionboardinglevels)).
 
 ### 20.3 Tier labels (from rating)
 
@@ -1766,14 +1866,14 @@ Onboarding **overwrites** the rating with the calibration average ([§11.1](#111
 | 1500–1699 | Eclipse | same offsets |
 | ≥ 1700 | Zenith | I 1700–1766 · II 1767–1833 · III ≥ 1834 |
 
-`stats.tier` is always computed from the rating. `users.tier` is stored, defaults to `"Prism I"`, and is rewritten only on a first solve.
+`stats.tier` is always computed from the rating. `users.tier` is stored, defaults to `"Prism I"`, and is rewritten on a first solve and by onboarding before the first solve.
 
 ### 20.4 Coins
 
 | Event | Amount | Rule |
 |---|---|---|
 | New account | starts at **100** | DB default |
-| Daily login | **+1** | first register/login/refresh/me/verify of the IST day; atomic claim on `users.lastLoginISTDate` |
+| Daily login | **+1** | first register/login/OAuth sign-in/refresh/me/verify of the IST day; atomic claim on `users.lastLoginISTDate` |
 | Daily problem | **+2** | first ACCEPTED submission of today's daily problem; one `daily_problem_completions` row per user per day |
 | Theme purchase | **−price** | atomic conditional debit |
 | Solving a normal problem | 0 | `coinsAwarded` is always 0 |
@@ -1801,7 +1901,7 @@ Source: [prisma/schema.prisma](prisma/schema.prisma). Table names are in parenth
 
 | Model (table) | Key fields | Notes |
 |---|---|---|
-| `User` (`users`) | `id` uuid, `email` unique, `phone` unique?, `passwordHash`, `name`, `difficulty?`, `rating`=800, `score`=0, `streak`=0, `longestStreak`=0, `strictPercent`=0, `tier`="Prism I", `college?`, `branch?`, `batch?`, `state?`, `country?`="India", `onboarded`=false, `preferredLanguage`="cpp" (column `preferred_language`), `coins`=100, `activeThemeId?`, `lastStreakDate?`, `lastLoginISTDate?` | indexes on `(college,score)`, `(branch,score)`, `(batch,score)`, `(state,score)`, `(country,score)`, `(score)` |
+| `User` (`users`) | `id` uuid, `email` unique, `phone` unique?, `passwordHash` (bcrypt, or the marker `!oauth-only` for accounts created with Continue with Google / GitHub), `tokenVersion`, `name`, `difficulty?`, `rating`=800, `score`=0, `streak`=0, `longestStreak`=0, `strictPercent`=0, `tier`="Prism I", `college?`, `branch?`, `batch?`, `state?`, `country?`="India", `onboarded`=false, `preferredLanguage`="cpp" (column `preferred_language`), `coins`=100, `activeThemeId?`, `lastStreakDate?`, `lastLoginISTDate?` | indexes on `(college,score)`, `(branch,score)`, `(batch,score)`, `(state,score)`, `(country,score)`, `(score)` |
 | `Topic` (`topics`) | `id` uuid, `slug` unique, `name`, `category`="CORE" | calibration topics |
 | `UserTopic` (`user_topics`) | `userId`, `topicId`, `level`="easy" | unique `(userId, topicId)` |
 | `SocialAccount` (`social_accounts`) | `provider`, `providerUserId`, profile fields, `stats` Json, `connectedAt` | unique `(userId, provider)` and `(provider, providerUserId)` |
@@ -1816,7 +1916,7 @@ Source: [prisma/schema.prisma](prisma/schema.prisma). Table names are in parenth
 | `UserProblemProgress` (`user_problem_progress`) | PK `(userId, problemId)`, `points`, `scoreAwarded`, `coinsAwarded`=0, `solvedAt` | one row per solved problem |
 | `StudySubject` / `StudyChapter` / `StudyTopic` / `StudyMCQ` | slug/name/order hierarchy; `StudyMCQ.options` Json, `correctIndex` | default Prisma table names |
 | `CoinTransaction` (`coin_transactions`) | `userId`, `amount`, `type`, `referenceId?`, `istDate`, `balanceAfter`, `createdAt` | indexes `(userId,createdAt)`, `(userId,type,istDate)`; partial unique `(userId,istDate)` for `DAILY_LOGIN` and for `DAILY_PROBLEM` (SQL-managed) |
-| `RevokedToken` (`revoked_tokens`) | `jti` PK, `userId?`, `expiresAt` | |
+| `RevokedToken` (`revoked_tokens`) | `jti` PK, `userId?`, `expiresAt` | also records used one-time OAuth codes: `oauth-nonce:<uuid>` (linking) and `oauth-login:<uuid>` (sign-in) |
 | `DailyProblem` (`daily_problems`) | `istDate` unique, `problemId` (FK `ON DELETE RESTRICT`) | rows are never updated once created |
 | `DailyProblemCompletion` (`daily_problem_completions`) | PK `(userId, dailyProblemId)`, `submissionId?`, `completedAt` | |
 | `ComplexityProfile` (`complexity_profiles`) | `submissionId` unique, `status`, `language`, `problemSlug`, time/space complexity and confidence, `inputSizes`/`measurements`/`baseline`/`analysis` Json, `attempts`, `nextAttemptAt`, `failureReason?` | doubles as the profiling job queue |
@@ -1833,8 +1933,9 @@ From [src/server.js](src/server.js):
 
 | When | What |
 |---|---|
-| Boot, if `DATABASE_URL` is set | `prisma.$connect()` and upsert of the 14 calibration topics from `TOPIC_CATALOG` (warnings only, never fatal) |
-| After listen | `startDailyProblemScheduler()`: creates today's and tomorrow's daily problem now and at `0 * * * *` (hourly); resets broken streaks now (unless within 5 min after midnight) and at `5 0 * * *`. Both in `Asia/Kolkata`, idempotent, safe on several instances. |
+| Boot, first | `enforceEnvironment()` ([src/config/validateEnv.js](src/config/validateEnv.js)): unsafe production settings stop the process (for example `TRUST_PROXY=true`, `JWT_EXPIRES_IN` over 7 days or unparsable, `NODE_TLS_REJECT_UNAUTHORIZED=0`, out-of-range limits); other problems are logged. Secret values are never printed. |
+| Boot, if `DATABASE_URL` is set | `prisma.$connect()` and upsert of the 14 calibration topics from `TOPIC_CATALOG`. A failure is **fatal in production** (exit 1) and a warning elsewhere. |
+| After listen | `startDailyProblemScheduler()` (skipped when `ENABLE_CRON_JOBS=false`): creates today's and tomorrow's daily problem now and at `0 * * * *` (hourly); resets broken streaks now (unless within 5 min after midnight) and at `5 0 * * *`. Both in `Asia/Kolkata`, idempotent, safe on several instances. |
 | After listen | Every **1 hour**: delete expired `revoked_tokens` rows |
 | After listen | `startProfilingWorker()`: no-op unless `COMPLEXITY_PROFILING_ENABLED`. Recovers stale jobs, then processes the queue. |
 | After listen | CodeBox health check: `GET ${CODEBOX_URL}/health` with a 3 s timeout. **Log only.** |
@@ -1842,6 +1943,7 @@ From [src/server.js](src/server.js):
 | Process level | `unhandledRejection` is logged; `uncaughtException` is logged and exits 1 (let the process manager restart) |
 | `SIGINT` / `SIGTERM` | Stop the cron jobs and timers, stop accepting connections, wait up to **10 s** for in-flight requests, wait up to **25 s** for background (202) evaluations to store their verdicts, stop the analyzer workers, disconnect Prisma, exit 0. |
 | Boot warnings | `NODE_ENV` unset; CodeBox reached over plain HTTP |
+| HTTP server | `keepAliveTimeout` 65 s, `headersTimeout` 66 s, `requestTimeout` `REQUEST_TIMEOUT_MS` (default 120 s) |
 
 ---
 
@@ -1852,26 +1954,30 @@ See [.env.example](.env.example).
 | Variable | Default | Used for |
 |---|---|---|
 | `PORT` | 3000 | HTTP port |
-| `NODE_ENV` | – | `production` changes CORS (no localhost), the secret minimums (startup fails on weak/missing secrets), `trust proxy`, HSTS, the API console and OAuth fallbacks. Set it explicitly. |
+| `NODE_ENV` | – | `production` turns on the secret minimums (startup fails on weak/missing secrets), startup validation, `trust proxy`, HSTS, strict CodeBox TLS and the OAuth `BACKEND_URL` requirement. `development` / `test` add the localhost CORS origins and serve the API console. Set it explicitly. |
 | `DATABASE_URL` | – | PostgreSQL. Neon adapter if the URL contains `neon.tech`. |
-| `JWT_SECRET` | dev fallback | token signing (≥ 32 characters in production, else the server refuses to start) |
+| `JWT_SECRET` | random per process outside production | token signing (≥ 32 characters in production, else the server refuses to start; ≥ 24 elsewhere) |
 | `JWT_EXPIRES_IN` | `1d` | token lifetime |
 | `SESSION_MAX_AGE_DAYS` | 30 | absolute session lifetime across refreshes |
-| `OAUTH_STATE_SECRET` | dev fallback | GitHub OAuth state and link codes; must differ from `JWT_SECRET`; ≥ 32 characters in production |
+| `OAUTH_STATE_SECRET` | random per process outside production | OAuth state and one-time link / sign-in codes; must differ from `JWT_SECRET`; ≥ 32 characters in production |
 | `FRONTEND_URL` | – | comma-separated CORS origins and OAuth redirect allow-list |
-| `BACKEND_URL` | `http://localhost:3000` outside production; required in production for GitHub linking | OAuth `redirect_uri` base |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | – | GitHub OAuth |
-| `TRUST_PROXY` | 1 in production, else off | client IP for rate limits |
+| `BACKEND_URL` | `http://localhost:3000` outside production; required in production for OAuth linking and sign-in | OAuth `redirect_uri` base |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | – | GitHub OAuth (profile linking and Continue with GitHub) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Google OAuth (Continue with Google) |
+| `TRUST_PROXY` | 1 in production, else off | client IP for rate limits (`true` is refused in production) |
+| `ENABLE_CRON_JOBS` | on | `false` disables the daily-problem scheduler; set it on every replica but one |
+| `LEADERBOARD_REGIONAL_FIELDS` | `all` | regional fields shown in other users' leaderboard rows: `all`, `none`, or a comma-separated subset of `college,branch,batch,state,country` |
 | `PROBLEM_CACHE_TTL_MS` | 60000 | resolved-problem cache (0 disables) |
 | `CATALOG_CACHE_TTL_MS` | 30000 | problem catalogue cache (0 disables) |
 | `CATALOG_STATS_CACHE_TTL_MS` | 300000 | acceptance-rate stats (a scan of all submissions) |
 | `PROBLEM_CACHE_MAX_BYTES` | 64 MB | byte budget of the resolved-problem cache |
 | `SUBMISSION_CACHE_MAX_BYTES` | 32 MB | byte budget of the submission-result cache |
-| `JUDGE_MAX_CONCURRENT` / `JUDGE_MAX_QUEUE` / `JUDGE_QUEUE_TIMEOUT_MS` | 4 / 20 / 30000 | backend-wide judge admission control |
+| `JUDGE_MAX_CONCURRENT` / `JUDGE_MAX_QUEUE` / `JUDGE_QUEUE_TIMEOUT_MS` | 4 / 40 / 30000 | backend-wide judge admission control |
+| Other security and resource limits: `JUDGE_*` (sessions, budgets, chunking, output size), `API_RATE_LIMIT_*`, `API_USER_RATE_LIMIT_MAX`, `API_AUTHENTICATED_IP_RATE_LIMIT_MAX`, `REGISTER_RATE_LIMIT_*`, `POLL_RATE_LIMIT_MAX`, `HEALTH_RATE_LIMIT_MAX`, `OAUTH_CALLBACK_RATE_LIMIT_MAX`, `PASSWORD_HASH_*`, `READINESS_CACHE_MS`, `REQUEST_TIMEOUT_MS`, `LOG_HTTP_*_MAX_PER_MINUTE`, … | see [src/config/limits.js](src/config/limits.js) | defaults and allowed ranges are in `limits.js` and documented in [.env.example](.env.example); an out-of-range value stops startup in production |
 | `COMPLEXITY_WORKERS` / `COMPLEXITY_TIMEOUT_MS` / `COMPLEXITY_MAX_QUEUE` | 1 / 2000 / 50 | static analyzer worker pool |
-| `SERVE_API_CONSOLE` | false | serve the `public/` API explorer in production |
+| `SERVE_API_CONSOLE` | unset | `true` serves the `public/` API console in any environment; `false` never serves it; unset serves it only when `NODE_ENV` is `development` or `test` |
 | `CODEBOX_URL`, `CODEBOX_TOKEN` | – | **required** for Run and Submit (otherwise 503) |
-| `CODEBOX_ALLOW_INSECURE_HTTP` | false | allow an `http://` CodeBox URL. ⚠ Sends the CodeBox token and all code unencrypted; logged as an error at startup in production. |
+| `CODEBOX_ALLOW_INSECURE_HTTP` | false | allow an `http://` CodeBox URL, but only to a loopback host (any environment) or, outside production, to a private address or single-label Docker service name. Plain HTTP to any other host is refused (503). |
 | `CODEBOX_MULTICASE_ENABLED` | true | C/C++ multi-case harness |
 | `CODEBOX_MULTICASE_MAX_CASES` | 500 | cases per harness request |
 | `CODEBOX_BATCH_EXECUTION_ENABLED` | `auto` in code (`false` in `.env.example`) | CodeBox `/batches` API: `auto` / `true` / `false` |
@@ -1902,6 +2008,9 @@ Every cache below is **in-process memory**. With more than one backend instance,
 | Theme catalogue seed | once per process | |
 | Static complexity analyzer | 500 parsed / 1,000 results, keyed by hash, inside the worker threads | |
 | Rate limiter and in-flight counters | windows | limits are per instance |
+| Judge scheduler (sessions, slots, per-user budgets) | windows | per instance; CodeBox applies its own per-user cap and budget across instances |
+| Readiness result | `READINESS_CACHE_MS` (5 s) | `/health/ready` reports a dependency change within this time plus the check timeout |
+| Used OAuth states and one-time codes | until they expire (10 min / 2 min) | per instance; used codes are also recorded in `revoked_tokens`, which all instances share |
 
 ---
 

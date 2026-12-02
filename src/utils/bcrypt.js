@@ -19,6 +19,14 @@ export function isPasswordInputTooLong(password) {
 // A constant avoids a ~0.4 s synchronous hashSync at startup.
 const DUMMY_HASH = '$2b$12$z/xpYoUL4X1XIovvzReQSOk26kVrOe9rQFHN98PtFYGSCE9x7TQhe';
 
+// Stored as passwordHash for accounts created with "Continue with Google /
+// GitHub". It is not a bcrypt hash, so comparePassword never matches it and
+// password sign-in fails like any wrong password.
+export const NO_PASSWORD_HASH = '!oauth-only';
+
+/** True when the account has a password it can sign in with. */
+export const hasUsablePassword = (hash) => typeof hash === 'string' && /^\$2[aby]\$\d\d\$/.test(hash);
+
 /**
  * Hash a plain-text password (off the event loop, see services/passwordPool.js).
  * @param {string} password
@@ -35,7 +43,7 @@ export const hashPassword = (password) => hashInPool(password, SALT_ROUNDS);
  */
 export const comparePassword = async (password, hash) => {
   if (typeof password !== 'string' || isPasswordInputTooLong(password)) return false;
-  if (typeof hash !== 'string' || !/^\$2[aby]\$\d\d\$/.test(hash)) {
+  if (!hasUsablePassword(hash)) {
     await compareInPool(password, DUMMY_HASH);
     return false;
   }
