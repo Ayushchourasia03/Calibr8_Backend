@@ -1,9 +1,15 @@
 import prisma from "../config/db.js";
 import crypto from "crypto";
-import { hashPassword, comparePassword, needsRehash, isPasswordInputTooLong } from "../utils/bcrypt.js";
+import {
+  hashPassword,
+  comparePassword,
+  needsRehash,
+  isPasswordInputTooLong,
+  hasUsablePassword,
+} from "../utils/bcrypt.js";
 import { securityEvent } from "../utils/securityLog.js";
 import { FIELD_LIMITS } from "../utils/validation.js";
-import { signSessionToken, decodeToken, assertSessionWithinMaxAge } from "../utils/jwt.js";
+import { signSessionToken, decodeToken, assertSessionWithinMaxAge, tokenAuthTime } from "../utils/jwt.js";
 import { ApiError } from "../utils/ApiError.js";
 import { blacklistToken } from "../utils/tokenBlacklist.js";
 import { getUserHeaderStats } from "../utils/userHeaderStats.js";
@@ -17,8 +23,11 @@ import {
 import { grantDailyLoginReward, getCoinsEarnedToday } from "../services/coinService.js";
 import { getISTDateString } from "../services/streakService.js";
 
+// Accounts without a password may delete themselves only this soon after signing in.
+const RECENT_SIGN_IN_SECONDS = 15 * 60;
+
 /** Account reference for security logs: never the email itself. */
-const accountRef = (email) =>
+export const accountRef = (email) =>
   crypto.createHash("sha256").update(String(email || "").trim().toLowerCase()).digest("base64url").slice(0, 22);
 
 // Never sent to clients.
@@ -222,51 +231,60 @@ export const login = async (req, res, next) => {
         .catch(() => {});
     }
 
-    const token = signSessionToken(user);
-
-    // Execute daily login reward grant (server-side, idempotent, audited per FR-05)
-    let rewards = {
-      coinsEarnedToday: 0,
-      loginCoins: 0,
-      streak: user.streak ?? 0,
-      longestStreak: user.longestStreak ?? 0,
-      isNewDay: false,
-    };
-
-    try {
-      const loginReward = await grantDailyLoginReward(user.id);
-      if (loginReward) {
-        rewards = {
-          coinsEarnedToday: loginReward.coinsEarnedToday,
-          loginCoins: loginReward.loginCoins,
-          streak: loginReward.streak ?? user.streak ?? 0,
-          longestStreak: loginReward.longestStreak ?? user.longestStreak ?? 0,
-          isNewDay: loginReward.isNewDay,
-        };
-
-        if (loginReward.user) {
-          user.coins = loginReward.user.coins;
-          user.lastLoginISTDate = loginReward.user.lastLoginISTDate;
-        }
-      }
-    } catch (rewardErr) {
-      console.warn("[Auth Login Reward Warning]:", rewardErr.message);
-    }
-
-    const safeUser = stripSecrets(user);
-
-    res.status(200).json({
-      success: true,
-      user: safeUser,
-      stats: getUserHeaderStats(safeUser),
-      token,
-      isNewUser: false,
-      rewards,
-    });
+    res.status(200).json(await sessionResponse(user, { isNewUser: false }));
   } catch (err) {
     next(err);
   }
 };
+
+/**
+ * Body of a successful sign-in (password or OAuth): a new session token, the
+ * daily login reward and the user without secrets. `user` must include
+ * socialAccounts and topics like the login query does.
+ */
+export async function sessionResponse(user, { isNewUser }) {
+  const token = signSessionToken(user);
+
+  // Execute daily login reward grant (server-side, idempotent, audited per FR-05)
+  let rewards = {
+    coinsEarnedToday: 0,
+    loginCoins: 0,
+    streak: user.streak ?? 0,
+    longestStreak: user.longestStreak ?? 0,
+    isNewDay: false,
+  };
+
+  try {
+    const loginReward = await grantDailyLoginReward(user.id);
+    if (loginReward) {
+      rewards = {
+        coinsEarnedToday: loginReward.coinsEarnedToday,
+        loginCoins: loginReward.loginCoins,
+        streak: loginReward.streak ?? user.streak ?? 0,
+        longestStreak: loginReward.longestStreak ?? user.longestStreak ?? 0,
+        isNewDay: loginReward.isNewDay,
+      };
+
+      if (loginReward.user) {
+        user.coins = loginReward.user.coins;
+        user.lastLoginISTDate = loginReward.user.lastLoginISTDate;
+      }
+    }
+  } catch (rewardErr) {
+    console.warn("[Auth Login Reward Warning]:", rewardErr.message);
+  }
+
+  const safeUser = stripSecrets(user);
+
+  return {
+    success: true,
+    user: safeUser,
+    stats: getUserHeaderStats(safeUser),
+    token,
+    isNewUser,
+    rewards,
+  };
+}
 
 /**
  * POST /api/auth/logout
@@ -462,6 +480,13 @@ export const changePassword = async (req, res, next) => {
     if (!user) {
       throw new ApiError(404, "User not found.", "NOT_FOUND");
     }
+    if (!hasUsablePassword(user.passwordHash)) {
+      throw new ApiError(
+        400,
+        "This account signs in with Google or GitHub and has no password to change.",
+        "NO_PASSWORD_SET",
+      );
+    }
 
     validatePassword(newPassword, user.email, user.name);
 
@@ -508,7 +533,17 @@ export const deleteAccount = async (req, res, next) => {
       select: { id: true, passwordHash: true },
     });
     if (!user) throw new ApiError(404, "User not found.", "NOT_FOUND");
-    if (!(await comparePassword(password, user.passwordHash))) {
+    if (!hasUsablePassword(user.passwordHash)) {
+      // No password to re-enter: a recent sign-in with Google / GitHub stands in for it.
+      const signedInSecondsAgo = Date.now() / 1000 - tokenAuthTime(req.auth?.decoded);
+      if (!(signedInSecondsAgo >= 0 && signedInSecondsAgo <= RECENT_SIGN_IN_SECONDS)) {
+        throw new ApiError(
+          403,
+          "For your security, sign in again with Google or GitHub, then delete your account within 15 minutes.",
+          "REAUTH_REQUIRED",
+        );
+      }
+    } else if (!(await comparePassword(password, user.passwordHash))) {
       throw new ApiError(400, "Password is incorrect.", "INVALID_CURRENT_PASSWORD");
     }
 

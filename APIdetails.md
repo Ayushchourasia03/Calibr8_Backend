@@ -55,6 +55,8 @@
 | GET | `/ping`, `/api/ping` | Public | – | Plain-text `pong` |
 | POST | `/api/auth/register` | Public | auth | Create account, returns token |
 | POST | `/api/auth/login` | Public | auth | Log in, returns token |
+| POST | `/api/auth/oauth/:provider/start` | Public | – | Continue with Google / GitHub: returns the provider sign-in URL ([§8.10](#810-continue-with-google--github)) |
+| POST | `/api/auth/oauth/complete` | Public | auth | Continue with Google / GitHub: signs in or creates the account, returns token |
 | POST | `/api/auth/logout` | Protected | – | Revoke current token |
 | POST | `/api/auth/logout-all` | Protected | session | End every session of the account (all devices) |
 | POST | `/api/auth/refresh` | Protected | session | New token, old one revoked; at most `SESSION_MAX_AGE_DAYS` (30) after login |
@@ -643,9 +645,10 @@ Because the route uses `protect`, an already expired token gets 401 `TOKEN_EXPIR
 
 1. Both fields present, otherwise 400 `MISSING_FIELDS`.
 2. User exists, otherwise 404 `NOT_FOUND`.
-3. `newPassword` rules, otherwise 400 `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`. These are checked **before** the current password.
-4. `currentPassword` matches, otherwise 400 `INVALID_CURRENT_PASSWORD` "Current password is incorrect."
-5. Saves the new bcrypt hash (cost 12) and increments `tokenVersion`.
+3. The account has a password, otherwise 400 `NO_PASSWORD_SET` (accounts created with Continue with Google / GitHub, [§8.10](#810-continue-with-google--github)).
+4. `newPassword` rules, otherwise 400 `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`. These are checked **before** the current password.
+5. `currentPassword` matches, otherwise 400 `INVALID_CURRENT_PASSWORD` "Current password is incorrect."
+6. Saves the new bcrypt hash (cost 12) and increments `tokenVersion`.
 
 **200**: `{ "success": true, "message": "Password updated successfully. Other sessions have been signed out.", "token": "eyJ…" }`
 
@@ -667,6 +670,8 @@ Increments the user's `tokenVersion`, which revokes every token of the account, 
 
 **Body**: `{ "password": string, "confirm": "DELETE" }`. Without `confirm` → 400 `CONFIRMATION_REQUIRED`; wrong password → 400 `INVALID_CURRENT_PASSWORD`.
 
+Accounts without a password (created with Continue with Google / GitHub) send only `{ "confirm": "DELETE" }`; instead of the password, the session must have been signed in within the last **15 minutes**, otherwise 403 `REAUTH_REQUIRED` (sign in again with the provider, then retry).
+
 Permanently deletes the account. Submissions, solve progress, coin transactions, owned themes, daily-problem completions, social accounts and complexity profiles are removed by `ON DELETE CASCADE`. **200**: `{ "success": true, "message": "Your account has been deleted." }`
 
 ### 8.9 Login hardening
@@ -675,6 +680,39 @@ Permanently deletes the account. Submissions, solve progress, coin transactions,
 - 10 failed logins for one account within 15 minutes lock that account's logins for the rest of the window (429 `ACCOUNT_LOGIN_LOCKED`), independent of the IP.
 - Hashes created with a lower bcrypt cost are upgraded to cost 12 on the next successful login.
 - `email` and `password` must be strings (400 otherwise).
+
+### 8.10 Continue with Google / GitHub
+
+Controller: [src/controllers/oauthLogin.controller.js](src/controllers/oauthLogin.controller.js), providers in [src/services/oauthProviders.js](src/services/oauthProviders.js). Providers: `google`, `github`. Needs `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`; the redirect URI to register with each provider is `<BACKEND_URL>/api/social/<provider>/callback` (shared with GitHub linking, §19.2).
+
+**Flow** (no cookies; the browser tab holds a PKCE-style verifier):
+
+1. The frontend generates a random `verifier` (43–128 base64url characters), stores it in `sessionStorage`, and calls `POST /api/auth/oauth/:provider/start` with `{ "challenge": base64url(SHA-256(verifier)) }`. **200**: `{ "url": "<provider sign-in page>" }`. The frontend navigates the browser there.
+2. The provider redirects to `GET /api/social/:provider/callback` (§19.2), which redirects to `<frontend>/?auth_code=<code>&provider=<name>` or `<frontend>/?auth_error=<CODE>` (same codes as `link_error`). The code is sealed (AES-256-GCM), bound to the challenge, valid for 2 minutes and single use.
+3. The frontend calls `POST /api/auth/oauth/complete` with `{ "code": "<auth_code>", "verifier": "<verifier>" }`. The response has the same shape as login (§8.2); status **201** with `isNewUser: true` when an account was created, else **200**.
+
+Because step 3 needs the verifier of the tab that started step 1, sending someone a provider URL or an `?auth_code` link cannot sign them in to another account (login CSRF).
+
+**Which account**
+
+| Situation | Result |
+|---|---|
+| This provider account is already linked to a Calibr8 account | signs in to that account |
+| The provider's **verified** email matches no account | creates an account with no password (counts against the register limit) |
+| The verified email belongs to an account without a password (created with the other provider) | links this provider to it and signs in |
+| The verified email belongs to an account **with a password** | 409 `OAUTH_EMAIL_IN_USE`: sign in with the password (GitHub can then be linked from the profile, §19). Registration does not verify emails, so linking here would let whoever pre-registered the email keep access. |
+| No verified email from the provider | 400 `OAUTH_EMAIL_UNVERIFIED` |
+
+| Error | Meaning |
+|---|---|
+| 400 `VALIDATION_ERROR` (start) | missing or malformed `challenge` |
+| 404 `UNKNOWN_PROVIDER` (start) | provider is not `google` or `github` |
+| 503 `OAUTH_NOT_CONFIGURED` (start) | that provider's client id/secret (or, in production, `BACKEND_URL`) is unset |
+| 400 `OAUTH_CODE_INVALID` | tampered, expired or already used code, or wrong verifier |
+| 409 `OAUTH_ACCOUNT_MISMATCH` | the matching account is linked to a different account at this provider |
+| 409 `OAUTH_CONFLICT` | lost a race with a concurrent sign-up for the same email; retry |
+
+Accounts created this way store a non-bcrypt marker as `passwordHash`: password login fails like a wrong password, change-password returns `NO_PASSWORD_SET`, account deletion needs a recent sign-in (§8.8), and their last provider cannot be unlinked (§19.4).
 
 ---
 
@@ -1665,13 +1703,13 @@ An unknown chapter id returns `[]`, not 404.
 
 ## 19. Social / GitHub OAuth — `/api/social`
 
-Controller: [src/controllers/social.controller.js](src/controllers/social.controller.js). Only provider `github` is supported.
+Controller: [src/controllers/social.controller.js](src/controllers/social.controller.js). Only provider `github` can be linked. The callback (§19.2) is shared with Continue with Google / GitHub sign-in ([§8.10](#810-continue-with-google--github)), which also uses `google`.
 
 ### 19.1 `GET /api/social/:provider/link-url` — Protected
 
 **200**: `{ "url": "https://github.com/login/oauth/authorize?client_id=…&redirect_uri=<BACKEND_URL>/api/social/github/callback&scope=read%3Auser+user%3Aemail&state=<jwt>" }`
 
-- `state` is an HS256 JWT `{ userId, provider, nonce }` signed with `OAUTH_STATE_SECRET`, valid for **10 minutes**.
+- `state` is an HS256 JWT `{ purpose: "link", userId, provider, nonce }` signed with `OAUTH_STATE_SECRET`, valid for **10 minutes**.
 - **503 `OAUTH_NOT_CONFIGURED`** when `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` (or, in production, `BACKEND_URL`) is unset.
 - **404 `UNKNOWN_PROVIDER`** for any provider other than `github`.
 
@@ -1684,22 +1722,23 @@ The frontend should navigate the browser to `url`.
 **What the backend does**
 
 1. The redirect target is the first `FRONTEND_URL` origin (outside production, `localhost:5173` is also allowed). No caller-supplied redirect is accepted.
-2. Validates `code` and `state`, verifies the state JWT, and checks the provider and configuration.
-3. Exchanges the code at `https://github.com/login/oauth/access_token`, then reads `/user` and, when no public email exists, `/user/emails` (the primary verified email). Each GitHub call has a 10 s timeout.
-4. **Does not link anything.** The callback is a plain browser navigation and cannot prove which Calibr8 session completed the GitHub step, so it seals the profile into an encrypted (AES-256-GCM), 5-minute, one-time `link_code`.
+2. Validates `code` and `state`, verifies the state JWT, and checks the provider and configuration. A state with `purpose: "login"` belongs to sign-in (§8.10, providers `google` and `github`); any other state is linking (`github` only).
+3. Exchanges the code with the provider and reads the profile. GitHub: `https://github.com/login/oauth/access_token`, then `/user` and `/user/emails` (the primary verified email). Google: `https://oauth2.googleapis.com/token`, then the OpenID `userinfo` endpoint (`email_verified` must be true for the email to count as verified). Each provider call has a 10 s timeout.
+4. **Does not link or sign in.** The callback is a plain browser navigation and cannot prove which Calibr8 session or tab completed the provider step, so it seals the profile into an encrypted (AES-256-GCM), 2-minute, one-time code.
 
 **Result**: always a **302 redirect**:
 
-- success: `<frontend>/?link_code=<code>&provider=github` → the frontend calls §19.3
-- failure: `<frontend>/?link_error=<CODE>`
+- linking success: `<frontend>/?link_code=<code>&provider=github` → the frontend calls §19.3
+- sign-in success: `<frontend>/?auth_code=<code>&provider=<name>` → the frontend calls `POST /api/auth/oauth/complete` (§8.10)
+- failure: `<frontend>/?link_error=<CODE>`, or `?auth_error=<CODE>` for a sign-in state
 
 | `link_error` | Meaning |
 |---|---|
 | `CANCELLED` | user denied, or `code`/`state` missing |
 | `EXPIRED` | state JWT invalid or older than 10 minutes |
-| `UNKNOWN_PROVIDER` | provider ≠ github |
-| `CONFIGURATION` | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` missing |
-| `AUTH_FAILED` | token exchange failed, or no GitHub user id |
+| `UNKNOWN_PROVIDER` | provider not allowed for this flow (linking: github; sign-in: google, github) |
+| `CONFIGURATION` | that provider's client id / secret missing |
+| `AUTH_FAILED` | token exchange failed, or the provider returned no account id |
 | `SERVER_ERROR` | anything else (network) |
 
 ### 19.3 `POST /api/social/:provider/complete` — Protected · `sessionLimiter`
@@ -1712,13 +1751,13 @@ Links the GitHub account to the **signed-in** user, who must be the user that ca
 
 | Error | Meaning |
 |---|---|
-| 400 `LINK_CODE_INVALID` | tampered, expired (5 min) or already used code, or provider mismatch |
+| 400 `LINK_CODE_INVALID` | tampered, expired (2 min) or already used code, a sign-in code, or provider mismatch |
 | 403 `LINK_ACCOUNT_MISMATCH` | the code was issued for a different user |
 | 409 `ALREADY_LINKED` | this GitHub account belongs to another Calibr8 user |
 
 ### 19.4 `DELETE /api/social/:provider` — Protected
 
-Deletes the caller's link for that provider (lowercased).
+Deletes the caller's link for that provider (lowercased). An account without a password (§8.10) must keep at least one sign-in provider: removing its last one is 400 `LAST_SIGN_IN_METHOD`.
 
 **200**: `{ "success": true, "count": { "count": 1 } }`. ⚠ `count` is the Prisma result object: read `count.count`. It is `0` when nothing was linked; that is not an error.
 
@@ -1857,10 +1896,11 @@ See [.env.example](.env.example).
 | `JWT_SECRET` | dev fallback | token signing (≥ 32 characters in production, else the server refuses to start) |
 | `JWT_EXPIRES_IN` | `1d` | token lifetime |
 | `SESSION_MAX_AGE_DAYS` | 30 | absolute session lifetime across refreshes |
-| `OAUTH_STATE_SECRET` | dev fallback | GitHub OAuth state and link codes; must differ from `JWT_SECRET`; ≥ 32 characters in production |
+| `OAUTH_STATE_SECRET` | dev fallback | OAuth state and one-time link / sign-in codes; must differ from `JWT_SECRET`; ≥ 32 characters in production |
 | `FRONTEND_URL` | – | comma-separated CORS origins and OAuth redirect allow-list |
-| `BACKEND_URL` | `http://localhost:3000` outside production; required in production for GitHub linking | OAuth `redirect_uri` base |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | – | GitHub OAuth |
+| `BACKEND_URL` | `http://localhost:3000` outside production; required in production for OAuth linking and sign-in | OAuth `redirect_uri` base |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | – | GitHub OAuth (profile linking and Continue with GitHub) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Google OAuth (Continue with Google) |
 | `TRUST_PROXY` | 1 in production, else off | client IP for rate limits |
 | `PROBLEM_CACHE_TTL_MS` | 60000 | resolved-problem cache (0 disables) |
 | `CATALOG_CACHE_TTL_MS` | 30000 | problem catalogue cache (0 disables) |
