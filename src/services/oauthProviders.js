@@ -9,6 +9,7 @@
 // OAuth `state` says which flow a callback belongs to (purpose: link | login).
 import crypto from "crypto";
 import { OAUTH_STATE_SECRET } from "../config/jwt.js";
+import { clipText } from "../utils/validation.js";
 
 // Bound every outbound provider call so a slow upstream cannot hang the callback.
 const PROVIDER_TIMEOUT_MS = 10_000;
@@ -111,7 +112,8 @@ export function buildAuthorizeUrl(providerName, config, state) {
   return `https://github.com/login/oauth/authorize?${params.toString()}`;
 }
 
-const clip = (v, n) => (typeof v === "string" ? v.slice(0, n) : null);
+// Provider text is stored as is, but shortened and made storable (no NUL, no half emoji).
+const clip = (v, n) => (typeof v === "string" ? clipText(v, n) : null);
 
 async function fetchJson(url, options = {}) {
   const res = await fetch(url, { ...options, signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) });

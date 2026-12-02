@@ -36,7 +36,7 @@ import { OAUTH_STATE_SECRET } from "../config/jwt.js";
 import { ApiError } from "../utils/ApiError.js";
 import { NO_PASSWORD_HASH, hasUsablePassword } from "../utils/bcrypt.js";
 import { securityEvent } from "../utils/securityLog.js";
-import { FIELD_LIMITS, cleanText, requireEmail } from "../utils/validation.js";
+import { FIELD_LIMITS, cleanText, clipText, requireEmail } from "../utils/validation.js";
 import { registerLimiter } from "../middlewares/rateLimit.middleware.js";
 import {
   LOGIN_PROVIDERS,
@@ -70,9 +70,9 @@ function challengeMatches(verifier, challenge) {
 
 /** Display name for a new account: the provider's name, else the email's local part. */
 function displayName(profile, email) {
-  const fromProfile = cleanText(profile.name || "").slice(0, FIELD_LIMITS.name).trim();
+  const fromProfile = clipText(cleanText(profile.name || ""), FIELD_LIMITS.name).trim();
   if (fromProfile) return fromProfile;
-  const fromEmail = cleanText(email.split("@")[0] || "").slice(0, FIELD_LIMITS.name).trim();
+  const fromEmail = clipText(cleanText(email.split("@")[0] || ""), FIELD_LIMITS.name).trim();
   return fromEmail || "Calibr8 Learner";
 }
 

@@ -40,7 +40,9 @@
     "postinstall": "prisma generate",
     "test:codebox-compare": "node --test --test-concurrency=1 tests/codeboxComparison.e2e.js",
     "test:isolated": "node scripts/test-isolated.mjs",
-    "test:security-hardening": "node --test tests/securityHardening.test.js"
+    "test:security-hardening": "node --test tests/securityHardening.test.js",
+    "test:oauth": "node --test --test-concurrency=1 tests/oauthFeatures.test.js",
+    "test:oauth:live": "node --test --test-concurrency=1 tests/oauthFeatures.test.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

@@ -1,6 +1,6 @@
 # AGENTS.md: Calibr8 Backend
 
-Repository knowledge for AI coding agents. Read this first, then open only the files a task needs. Verified against commit `31ee70c` plus the uncommitted 2026-11-27 security remediation, rounds 1 and 2 (see `SECURITY_REMEDIATION.md` and `SECURITY_REMEDIATION_ROUND2.md`, local files). If the code disagrees with this file, the code wins. Fix this file when that happens.
+Repository knowledge for AI coding agents. Read this first, then open only the files a task needs. Verified against commit `ad2ef33` (2026-12-02), which includes the 2026-11-27 security remediation (rounds 1 and 2) and Continue with Google / GitHub sign-in. If the code disagrees with this file, the code wins. Fix this file when that happens.
 
 ---
 
@@ -15,6 +15,7 @@ Calibr8 is a coding-practice platform. Its features:
 - a theme store paid with coins;
 - leaderboards;
 - CS study material with MCQs;
+- sign-in and sign-up with Google or GitHub ("Continue with Google / GitHub");
 - GitHub account linking.
 
 | Concern | Technology |
@@ -24,7 +25,7 @@ Calibr8 is a coding-practice platform. Its features:
 | Database | PostgreSQL on Neon, through Prisma Client 6.16 with driver adapters (`@prisma/adapter-neon` over WebSocket when the URL contains `neon.tech`, otherwise `@prisma/adapter-pg`) |
 | Auth | Bearer JWT (HS256, `jsonwebtoken`), bcrypt (`bcryptjs`, cost 12) |
 | Code execution | External **CodeBox** service (Judge0-compatible API plus `/batches`, isolate sandbox). It is the only execution engine: no code ever runs locally. |
-| Other services | GitHub OAuth (linking only). `lib/storage.js` (Cloudflare R2) exists but is unused. |
+| Other services | Google OAuth (sign-in) and GitHub OAuth (sign-in and profile linking). `lib/storage.js` (Cloudflare R2) exists but is unused. |
 | Scheduling | `node-cron` (IST timezone), `worker_threads` for the static complexity analyzer |
 
 Sibling repositories in the parent folder, each with its own git repo:
@@ -54,7 +55,8 @@ src/
   controllers/*.js     request handlers; most business logic lives here
   services/            coinService, dailyProblemService (+cron), streakService (IST dates),
                        complexityAnalyzer.service (static analysis), complexityPool/Worker (worker threads),
-                       passwordPool/passwordWorker (bcrypt in bounded worker threads)
+                       passwordPool/passwordWorker (bcrypt in bounded worker threads),
+                       oauthProviders (Google/GitHub URLs, profile fetch, sealed one-time codes)
   middlewares/         auth.middleware (protect, optionalAuth), rateLimit.middleware, error.middleware
   utils/               judge helpers (codeBuilder, codeboxClient, multiCaseHarness, outputComparator,
                        judgeAdmission, testcaseResults), rewards, jwt, bcrypt, tokenBlacklist,
@@ -69,7 +71,7 @@ study-material/        bundled study JSON (synced with scripts/upload-study.js)
 scripts/               operator CLIs (uploads, seeding, daily-problem ops, benchmarks); lib/dbGuard.js
 tests/                 node:test suites; helpers/dbCleanup.js; fixtures/
 public/index.html      developer API console (served only in development/test or with SERVE_API_CONSOLE=true)
-*.md                   API docs (APIdetails.md), execution docs, PRDs, previous audit, SECURITY_AUDIT.md
+*.md                   API contract (APIdetails.md), execution docs (CODE_EXECUTION_SYSTEM_DOCUMENTATION.md, "code exec system.md"), this file
 ```
 
 ## 3. Application architecture
@@ -135,14 +137,14 @@ Client (Authorization: Bearer <jwt>)
   2. Run a drift check: `npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`. Prisma ignores partial indexes in this diff.
   3. Apply with `npx prisma db execute --file <sql>`, only with owner approval.
 - **Key tables:**
-  - `users`: profile, rating, score, coins, streak, `tokenVersion`, `lastLoginISTDate`.
+  - `users`: profile, rating, score, coins, streak, `tokenVersion`, `lastLoginISTDate`. `passwordHash` is a bcrypt hash, or the marker `!oauth-only` (`NO_PASSWORD_HASH`) for accounts created with Google / GitHub; test with `hasUsablePassword()` from `utils/bcrypt.js`.
   - `submissions`: code, status, counts; `userId` nullable, cascade on delete.
   - `problems`, `testcases` (`isVisible`; hidden cases are never sent to clients), `code_templates` (JSON header/footer/userTemplate), `examples`.
   - `user_problem_progress`: PK `(userId, problemId)`, the first-solve gate.
   - `coin_transactions`: audit log, `istDate`.
   - `daily_problems`: one row per IST day, never updated; problem FK `RESTRICT`.
   - `daily_problem_completions`: PK `(userId, dailyProblemId)`.
-  - `themes`, `user_themes` (unique `(userId, themeId)`), `revoked_tokens` (also stores OAuth link nonces as `oauth-nonce:<uuid>`), `social_accounts`, `topics`, `user_topics`, `dsa_topics`, `Study*`, `complexity_profiles` (row doubles as job record).
+  - `themes`, `user_themes` (unique `(userId, themeId)`), `revoked_tokens` (also stores used one-time OAuth codes: `oauth-nonce:<uuid>` for linking, `oauth-login:<uuid>` for sign-in), `social_accounts` (provider `github` or `google`), `topics`, `user_topics`, `dsa_topics`, `Study*`, `complexity_profiles` (row doubles as job record).
 - **Transactions and idempotency conventions:**
   - Interactive `prisma.$transaction(async (tx) => …)`.
   - Idempotency through unique keys: `createMany({ skipDuplicates: true })` followed by "count === 0 means already done".
@@ -156,13 +158,13 @@ Client (Authorization: Bearer <jwt>)
 - There is no versioning.
 - Health endpoints: `/health` and `/api/health` (liveness), `/health/ready` (database and CodeBox).
 - `GET /` returns the endpoint list.
-- The full contract is in `APIdetails.md`; it may lag behind the code.
+- The full contract is in `APIdetails.md` (checked against the code on 2026-12-02); it may lag behind later changes. Update it in the same change as an endpoint.
 - **Success shape:** `{ success: true, ... }`. A few study endpoints return bare arrays or objects.
 - **Error shape** (`middlewares/error.middleware.js`): `{ success: false, code, message, details? }`. Throw `new ApiError(status, message, CODE, details?)` from `utils/ApiError.js` and pass errors to `next(err)`. 5xx responses carry generic messages, and Prisma errors are logged as class and code only.
 - **Validation:** inline checks plus `utils/validation.js` (`requireText`, `optionalText`, `requireEmail`, `queryString`, `FIELD_LIMITS`). There is no schema library. Guard `req.body ?? {}`.
 - **Rate limiting:** in-memory and per instance. Available limiters:
   - `apiLimiter` (global, every `/api` request, per IP);
-  - `authLimiter`, `registerLimiter`, `sessionLimiter`;
+  - `authLimiter` (register, login and `oauth/complete`), `registerLimiter` (register, and `oauth/complete` when it creates an account), `sessionLimiter`;
   - `runLimiter`, `submitLimiter`, `analyzeLimiter`, `inFlightLimiter`, `oauthCallbackLimiter`;
   - `createRateLimiter({ ..., name })` for custom ones.
 
@@ -171,6 +173,7 @@ Client (Authorization: Bearer <jwt>)
 - **Readiness** (`utils/readiness.js`): single flight, result reused for `READINESS_CACHE_MS`; liveness `/health` has no dependencies.
 - **Request logging** (`utils/logLimiter.js`): one morgan line per failed request (registered before the limiters), within `LOG_HTTP_4XX_MAX_PER_MINUTE` / `LOG_HTTP_5XX_MAX_PER_MINUTE` (checked before formatting; the rest summarized once a minute); request-derived text goes through `sanitizeLogText`. The error handler never logs 4xx itself; it sets `res.locals.errorCode` for the request line.
 - **Error codes added by the remediation:** `JUDGE_USER_BUSY` (429), `SUBMISSION_IN_PROGRESS` (429), `AUTH_BUSY` (503), `INVALID_CREDENTIALS_FORMAT` (400), `TOO_MANY_TOPICS` (400), `REGISTER_RATE_LIMITED` (429); round 2: `EXECUTION_BUDGET_EXHAUSTED` (429, `details.retryAfterSeconds`), `TOO_MANY_PARAMETERS` (413). A Submit stopped by its evaluation budget is `TIME_LIMIT_EXCEEDED` with `firstFailure.budgetExceeded: true`.
+- **Error codes added by Google / GitHub sign-in:** `OAUTH_CODE_INVALID` (400), `OAUTH_EMAIL_UNVERIFIED` (400), `OAUTH_EMAIL_IN_USE` (409), `OAUTH_ACCOUNT_MISMATCH` (409), `OAUTH_CONFLICT` (409), `NO_PASSWORD_SET` (400), `REAUTH_REQUIRED` (403), `LAST_SIGN_IN_METHOD` (400).
 
 ## 6. Authentication and authorization
 
@@ -189,11 +192,12 @@ Client (Authorization: Bearer <jwt>)
   - unknown emails still cost one bcrypt compare (constant dummy hash in `utils/bcrypt.js`);
   - failed logins, lockouts, rejected tokens and session revocations are logged by `utils/securityLog.js` (no emails, passwords or tokens).
 - **Authorization model:** there are no roles and no admin API. Every resource is scoped to `req.user.id`. Submission reads are owner-only and return 404 to other users. Administrative work happens only through `scripts/` with database credentials.
-- **OAuth (GitHub):**
-  1. `link-url` issues a state JWT signed with `OAUTH_STATE_SECRET` and bound to the user.
-  2. `callback` (unauthenticated, rate-limited, each state usable once) exchanges the code and redirects to the frontend with a sealed AES-GCM `link_code`.
-  3. `POST /complete` links the account, only for the same signed-in user, with a single-use nonce.
-  GitHub access tokens are never stored.
+- **OAuth** (`services/oauthProviders.js`, shared by both flows). Both flows use one redirect URI per provider, `${BACKEND_URL}/api/social/<provider>/callback`, and a state JWT signed with `OAUTH_STATE_SECRET` (10 min) whose `purpose` (`link` or `login`) tells the callback which flow it belongs to. The callback (unauthenticated, `oauthCallbackLimiter`, each state usable once per instance) exchanges the code, fetches the profile and **never links or signs in by itself**: it redirects to the frontend with a sealed AES-256-GCM one-time code (2 min). Provider access tokens are never stored.
+  - **Linking (GitHub only, `controllers/social.controller.js`):** `GET /api/social/github/link-url` binds the state to the signed-in user; the callback returns `?link_code=`; `POST /api/social/github/complete` links only for that same user (single-use nonce, also recorded in `revoked_tokens`).
+  - **Sign-in / sign-up, "Continue with Google / GitHub" (`controllers/oauthLogin.controller.js`):** the frontend keeps a PKCE-style `verifier` in `sessionStorage` and sends `challenge = base64url(SHA-256(verifier))` to `POST /api/auth/oauth/:provider/start`, which returns the provider URL. The callback returns `?auth_code=` (bound to the challenge). `POST /api/auth/oauth/complete { code, verifier }` returns the same body as login (201 with `isNewUser: true` when it created the account). The verifier requirement stops login CSRF.
+  - **Account matching on sign-in:** an already linked provider account signs in to its user; otherwise only a provider-**verified** email counts. No account with that email: a new account without a password (`registerLimiter` applies). An account without a password: the provider is linked to it. An account **with** a password: refused, 409 `OAUTH_EMAIL_IN_USE` (registration does not verify emails, so auto-linking would allow account pre-hijacking). No verified email: 400 `OAUTH_EMAIL_UNVERIFIED`.
+  - **Accounts without a password:** password login fails like a wrong password, change-password returns 400 `NO_PASSWORD_SET`, account deletion needs a sign-in within the last 15 minutes instead of the password (403 `REAUTH_REQUIRED`), and unlinking their last sign-in provider returns 400 `LAST_SIGN_IN_METHOD`.
+  - **Provider text** (names, usernames, bios, emails) is stored through `clipText` (`utils/validation.js`), which drops NUL and lone surrogates and never cuts an emoji in half: Postgres text cannot hold either, and a provider name containing one used to fail sign-up.
 
 ## 7. Environment configuration
 
@@ -202,12 +206,12 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | Variable | Req. | Purpose |
 |---|---|---|
 | `DATABASE_URL` | ✔ | PostgreSQL / Neon connection string (choice of adapter) |
-| `JWT_SECRET`, `OAUTH_STATE_SECRET` | ✔ prod | HMAC keys. Must differ from each other. Minimum 32 characters in production (startup throws otherwise), 24 elsewhere; shorter values get a random per-process secret in development. |
+| `JWT_SECRET`, `OAUTH_STATE_SECRET` | ✔ prod | HMAC keys. Must differ from each other. Minimum 32 characters in production (startup throws otherwise), 24 elsewhere; outside production a missing or shorter value gets a random per-process secret. |
 | `JWT_EXPIRES_IN`, `SESSION_MAX_AGE_DAYS` | – | Token lifetime (default `1d`; unparsable or over 7d is fatal in production) and absolute session cap (default 30) |
 | `NODE_ENV` | ✔ prod | `production` enables HSTS, trust proxy (default 1), strict secrets and strict CodeBox TLS. `development`/`test` enable localhost CORS and the API console. |
 | `PORT` / `APP_PORT` | – | Listen port (default 3000) |
 | `FRONTEND_URL` | ✔ | Comma-separated CORS allow-list; also the OAuth redirect target |
-| `BACKEND_URL` | prod | Public base URL, used to build the OAuth `redirect_uri` (503 without it in production) |
+| `BACKEND_URL` | prod | Public base URL, used to build the OAuth `redirect_uri` for linking and sign-in (503 `OAUTH_NOT_CONFIGURED` without it in production; `http://localhost:3000` elsewhere) |
 | `TRUST_PROXY` | prod | Hop count, `true`/`false`, or an Express trust string. Must match the real proxy chain. |
 | `CODEBOX_URL`, `CODEBOX_TOKEN` | ✔ | Execution service URL and `X-Auth-Token` |
 | `CODEBOX_ALLOW_INSECURE_HTTP` | – | Allows `http://` to loopback (any environment) and to private addresses or Docker service names (outside production only). Plain HTTP to a public host is always refused. |
@@ -219,7 +223,8 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | `PROBLEM_CACHE_TTL_MS`, `PROBLEM_CACHE_MAX_BYTES`, `CATALOG_CACHE_TTL_MS`, `CATALOG_STATS_CACHE_TTL_MS`, `SUBMISSION_CACHE_MAX_BYTES` | – | In-memory cache tuning |
 | `ENABLE_CRON_JOBS` | – | Set to `false` on all replicas except one |
 | `SERVE_API_CONSOLE` | – | `true` serves `public/` in production too; `false` never serves it |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for linking | GitHub OAuth app |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub linking and sign-in | GitHub OAuth app (callback `${BACKEND_URL}/api/social/github/callback`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | Google OAuth client (redirect URI `${BACKEND_URL}/api/social/google/callback`) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | – | Unused R2 client (`lib/storage.js`) |
 | `TEST_DATABASE_NAME` | – | `scripts/test-isolated.mjs` (must end in `_test`) |
 | `LEADERBOARD_REGIONAL_FIELDS` | – | Regional fields shown in other users' leaderboard rows: `all` (default), `none`, or a list (SA-L10 is a product decision) |
@@ -230,7 +235,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | Workflow | Where |
 |---|---|
 | Register / login / refresh / logout / change password / delete account | `src/controllers/auth.controller.js` (routes in `auth.router.js`, `user.router.js`) |
-| Daily login coin (+1, once per IST day) | `src/services/coinService.js` `grantDailyLoginReward` (called by register, login, `/me`, refresh) |
+| Daily login coin (+1, once per IST day) | `src/services/coinService.js` `grantDailyLoginReward` (called by register, login, OAuth sign-in, `/me`, refresh) |
 | Run / submit / tiered judging / submission polling | `src/controllers/execution.controller.js` (also mounted in `problem.router.js`) |
 | User code → executable source | `src/utils/codeBuilder.js` `buildFinalCode`, plus templates in the DB (`code_templates`) |
 | C/C++ multi-case harness and its safety gate | `src/utils/multiCaseHarness.js` |
@@ -242,7 +247,8 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | Leaderboard (guests get a minimal view; signed-in users get regional fields and scopes) | `src/controllers/ranking.controller.js` |
 | Problem catalog, solve status, caches | `src/utils/problemResolver.js`, `src/controllers/problem.controller.js`, `src/controllers/topic.controller.js` |
 | Study material and MCQ grading (not persisted) | `src/controllers/study.controller.js`, `scripts/upload-study.js` |
-| GitHub linking | `src/controllers/social.controller.js` |
+| GitHub linking | `src/controllers/social.controller.js`, `src/services/oauthProviders.js` |
+| Continue with Google / GitHub (sign-in, sign-up, account matching) | `src/controllers/oauthLogin.controller.js`, `src/services/oauthProviders.js`, `sessionResponse` in `src/controllers/auth.controller.js` |
 | Complexity analysis (static, worker pool) / profiling (CodeBox, DB queue) | `src/services/complexity*.js` / `src/profiling/*` |
 
 ## 9. Testing
@@ -269,13 +275,15 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
   - `remediationApiLimit` (global limiter);
   - `remediationPasswordPool` (password-pool circuit breaker; no database);
   - `remediationSubmissionLimits` (database writes, RUN_TAG-tagged);
+  - `oauthLogin` (Continue with Google / GitHub through the app: start, callback, complete, account matching, the password-less account rules, unlinking and deletion; the provider token and profile endpoints are mocked with a `fetch` stub, the database is real and rows are RUN_TAG-tagged);
   - round 2: `remediationRound2Judge` (wall-time accounting, evaluation budget, scheduler fairness, tenant header; CodeBox mocked) and `remediationRound2Platform` (identity-aware limits, campus NAT, polling, readiness, log flood, FV-7/FV-9, leaderboard switch).
-- **Real-sandbox attack tests (opt-in; never against a CodeBox other people use):** `tests/judgeDos.e2e.js` skips unless `JUDGE_DOS_E2E=1`, a loopback `CODEBOX_URL` and `JUDGE_DOS_WORKER=<worker container>` are set; `JUDGE_DOS_DISRUPT=1` with `JUDGE_DOS_REDIS` also stops Redis and kills the worker. CodeBox has its own suite, `../codebox/tests/e2e/sandbox.e2e.test.js` (`CODEBOX_E2E_URL`, `CODEBOX_E2E_TOKEN`, `CODEBOX_E2E_WORKER`, optionally `CODEBOX_E2E_DISRUPT=1` with `CODEBOX_E2E_REDIS`). Run both against a separate compose project with its own isolate `cg_root` (see `SECURITY_REMEDIATION_ROUND2.md`).
+- **Real-sandbox attack tests (opt-in; never against a CodeBox other people use):** `tests/judgeDos.e2e.js` skips unless `JUDGE_DOS_E2E=1`, a loopback `CODEBOX_URL` and `JUDGE_DOS_WORKER=<worker container>` are set; `JUDGE_DOS_DISRUPT=1` with `JUDGE_DOS_REDIS` also stops Redis and kills the worker. CodeBox has its own suite, `../codebox/tests/e2e/sandbox.e2e.test.js` (`CODEBOX_E2E_URL`, `CODEBOX_E2E_TOKEN`, `CODEBOX_E2E_WORKER`, optionally `CODEBOX_E2E_DISRUPT=1` with `CODEBOX_E2E_REDIS`). Run both against a separate compose project with its own isolate `cg_root` (see `SECURITY_REMEDIATION_ROUND2.md`, a local file, §13).
 - **Suites that need neither the database nor CodeBox** (verified):
   - `unitUtilities`, `complexityAnalyzer`, `streakService`, `dailyProblemSelection`, `testcaseResults`, `problemSolvedCount`, `multiCaseHarness`, `securityHardening`;
   - `judgingVerdicts` (mocks `fetch`).
   - Run them with `node --test tests/<name>.test.js`.
   - Note: `npm run test:unit` also includes `cors` and `securityAndMiddleware`, which import the app; `cors` performs a real login lookup.
+- **OAuth:** `npm run test:oauth` runs `tests/oauthFeatures.test.js`, which covers every OAuth feature. Google and GitHub are faked in process; the database is the real one, with `oauth-full-<run>-` accounts deleted afterwards. It also drives the real frontend in headless Chrome or Edge on a spare port; `OAUTH_BROWSER_E2E=0` skips that part. `npm run test:oauth:live` also asks the real Google and GitHub whether the `.env` keys and redirect URI are accepted (fake code, no account). Under plain `npm test` only the API part runs.
 - **Single suite:** `node --test tests/<file>.test.js`, or one of the `npm run test:<name>` shortcuts in `package.json`.
 
 ## 10. Development commands (from `package.json`)
@@ -334,25 +342,25 @@ Destructive scripts (`reset-and-upload`, `bulk-push`, `seedProblems --update`, `
 | Task | Files to inspect |
 |---|---|
 | Add an API endpoint | `src/routers/<feature>.router.js`, `src/routers/index.router.js`, `src/controllers/<feature>.controller.js`, `src/middlewares/*`, `src/utils/validation.js`, `APIdetails.md` |
-| Modify authentication / sessions | `src/controllers/auth.controller.js`, `src/middlewares/auth.middleware.js`, `src/utils/jwt.js`, `src/config/jwt.js`, `src/utils/tokenBlacklist.js`, `src/utils/bcrypt.js`, `src/middlewares/rateLimit.middleware.js` |
+| Modify authentication / sessions | `src/controllers/auth.controller.js`, `src/controllers/oauthLogin.controller.js`, `src/services/oauthProviders.js`, `src/middlewares/auth.middleware.js`, `src/utils/jwt.js`, `src/config/jwt.js`, `src/utils/tokenBlacklist.js`, `src/utils/bcrypt.js`, `src/middlewares/rateLimit.middleware.js` |
 | Modify authorization | Ownership checks inside controllers (no central RBAC); `protect` / `optionalAuth` in routers |
 | Change the database schema | `prisma/schema.prisma`, additive SQL (see §4), `prisma/migrations/` (reference), `tests/helpers/dbCleanup.js` |
 | Judging / execution | `src/controllers/execution.controller.js` (`judgeTestcase`, `runInChunks`, `createFailureControl`, `assertSubmissionCapacity`), `src/utils/codeBuilder.js`, `src/utils/codeboxClient.js`, `src/utils/multiCaseHarness.js`, `src/utils/outputComparator.js`, `src/utils/judgeAdmission.js`, `CODE_EXECUTION_SYSTEM_DOCUMENTATION.md`, `../codebox/src/` |
 | Limits / configuration validation | `src/config/limits.js`, `src/config/validateEnv.js`, `.env.example` |
 | CodeBox security (auth, budgets, sandbox files) | `../codebox/src/api/server.js`, `../codebox/src/api/middleware/{auth,rateLimit,errorHandler}.js`, `../codebox/src/executor/IsolateExecutor.js`, `../codebox/docker/worker/{Dockerfile,entrypoint.sh}`, `../codebox/docker-compose.*.yml`, `../codebox/Caddyfile`, `../codebox/tests/security.test.js` |
-| Rewards / coins / daily problem | `src/utils/acceptedSubmissionReward.js`, `src/services/coinService.js`, `src/services/dailyProblemService.js`, `src/services/streakService.js`, `README_COIN.md` |
+| Rewards / coins / daily problem | `src/utils/acceptedSubmissionReward.js`, `src/services/coinService.js`, `src/services/dailyProblemService.js`, `src/services/streakService.js`, `APIdetails.md` §20 |
 | Problems / catalog / uploads | `src/utils/problemResolver.js`, `src/controllers/problem.controller.js`, `scripts/upload-problem.js`, `problems/*.json` |
 | Add tests | `tests/*.test.js` (follow `RUN_TAG` tagging), `tests/helpers/dbCleanup.js`, `package.json` scripts |
 | Configuration / startup / shutdown | `src/server.js`, `src/app.js`, `src/config/*`, `.env.example` |
-| Security posture / open issues | `SECURITY_AUDIT.md` (Appendices B and C: status per finding), `SECURITY_REMEDIATION.md`, `FINAL_SECURITY_VERIFICATION.md`, `SECURITY_REMEDIATION_ROUND2.md` (all local, git-ignored); `BACKEND_PRODUCTION_AUDIT.md` (previous audit, §15 status) |
+| Security posture / open issues | §14 below. The assessment files `SECURITY_AUDIT.md` (Appendices B and C: status per finding), `SECURITY_REMEDIATION.md`, `FINAL_SECURITY_VERIFICATION.md` and `SECURITY_REMEDIATION_ROUND2.md` are git-ignored and were **not in the working tree** on 2026-12-02: ask the owner for them. `BACKEND_PRODUCTION_AUDIT.md` (previous audit) was removed from the repository in `eafb94f` but remains in git history. |
 
 ## 14. Known issues and technical debt
 
-See `SECURITY_AUDIT.md` Appendices B and C (status of every finding) and `SECURITY_REMEDIATION_ROUND2.md` §10 (owner actions, residual risks). After the 2026-11-27 remediation (rounds 1 and 2, uncommitted), what remains is:
+The full status of every finding is in `SECURITY_AUDIT.md` Appendices B and C and `SECURITY_REMEDIATION_ROUND2.md` §10 (local files, see §13). After the 2026-11-27 remediation (rounds 1 and 2, now committed), what remains is:
 - **Owner actions:**
   - rotate the credentials kept in `.env` notes (SA-H6);
   - check hosted environments for the released CodeBox IP (SA-H3);
-  - all three GitHub repositories are **public** and expose the previous audit (SA-M7);
+  - all three GitHub repositories are **public**; the previous audit is still in the backend's git history (SA-M7);
   - set `NODE_ENV`/`TRUST_PROXY`/`JWT_EXPIRES_IN=1d` on the host (SA-M3, SA-L3);
   - apply `prisma/sql/least_privilege_runtime_role.sql` and confirm PITR (SA-M5).
 - **Residual design risks:**
@@ -365,7 +373,6 @@ See `SECURITY_AUDIT.md` Appendices B and C (status of every finding) and `SECURI
 - **Debt:**
   - `src/config/mockDb.js` and `lib/storage.js` are unused;
   - `@prisma/client` 6.16 is paired with adapters 7.10;
-  - `walkthrough.md` describes a migration that does not exist;
   - `problems/*.json` is not an exact mirror of the DB (use `upload-problem.js --testcases-only` when only testcases change, and compare field by field before `--update`);
   - `daily_problems` history contains inconsistencies from earlier test runs, plus pre-seeded future rows. Do not "repair" production rows without owner approval.
 

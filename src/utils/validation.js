@@ -22,6 +22,17 @@ export function cleanText(value) {
 }
 
 /**
+ * Shortens text to at most `max` UTF-16 units without cutting a character in
+ * half, and removes what a Postgres text column cannot store: NUL characters
+ * and lone surrogates (half of an emoji). For text from outside the app, such
+ * as an OAuth provider's profile.
+ */
+export function clipText(value, max) {
+  const text = String(value).replace(/\u0000/g, "").toWellFormed().slice(0, max);
+  return /[\uD800-\uDBFF]$/.test(text) ? text.slice(0, -1) : text;
+}
+
+/**
  * Validates a required string field.
  * @returns {string} the cleaned value
  */
