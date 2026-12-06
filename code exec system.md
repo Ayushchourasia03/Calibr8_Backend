@@ -1335,7 +1335,6 @@ These live only in the in-memory submission cache for 30 minutes.
 | File | Purpose |
 |---|---|
 | [scripts/benchmarkExecution.js](scripts/benchmarkExecution.js) | Benchmarks `executeCodeBatch` / `evaluateAllTestcases` against CodeBox (`--url`, `--token`, `--langs`, `--cases`) |
-| [scripts/test-isolated.mjs](scripts/test-isolated.mjs) | Runs the test suite against an isolated `_test` database. Unmocked CodeBox calls go to an unreachable host and profiling is disabled. **Use this instead of `npm test`, which uses `DATABASE_URL` (production).** |
 | [scripts/complexity-accuracy.mjs](scripts/complexity-accuracy.mjs) | Measures the static analyzer against `tests/fixtures/complexityCorpus.js` |
 | [scripts/upload-problem.js](scripts/upload-problem.js), [scripts/bulk-push.js](scripts/bulk-push.js), [scripts/seedProblems.js](scripts/seedProblems.js) | Load `problems/*.json` (testcases and templates) into the database |
 | [scripts/reset-and-upload.js](scripts/reset-and-upload.js) | ⚠ `TRUNCATE`s `problems`, `examples`, `testcases`, `code_templates` **and `submissions`** (CASCADE), then re-uploads every problem |

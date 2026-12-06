@@ -226,7 +226,6 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub linking and sign-in | GitHub OAuth app (callback `${BACKEND_URL}/api/social/github/callback`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | Google OAuth client (redirect URI `${BACKEND_URL}/api/social/google/callback`) |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | – | Unused R2 client (`lib/storage.js`) |
-| `TEST_DATABASE_NAME` | – | `scripts/test-isolated.mjs` (must end in `_test`) |
 | `LEADERBOARD_REGIONAL_FIELDS` | – | Regional fields shown in other users' leaderboard rows: `all` (default), `none`, or a list (SA-L10 is a product decision) |
 | Round-2 limits (`JUDGE_MAX_SESSIONS_PER_USER`, `JUDGE_CONTINUATION_TIMEOUT_MS`, `JUDGE_COST_HALF_LIFE_MS`, `JUDGE_USER_BUDGET_*`, `JUDGE_NEW_ACCOUNT_*`, `JUDGE_EVALUATION_BUDGET_MS`, `JUDGE_TARGET_CHUNK_MS`, `JUDGE_BLIND_REQUEST_MAX_MS`, `API_USER_RATE_LIMIT_MAX`, `API_AUTHENTICATED_IP_RATE_LIMIT_MAX`, `POLL_RATE_LIMIT_MAX`, `READINESS_CACHE_MS`, `HEALTH_RATE_LIMIT_MAX`, `LOG_HTTP_*_MAX_PER_MINUTE`) | – | `src/config/limits.js`, documented in `.env.example` |
 
@@ -260,12 +259,11 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
   - never clean up by a bare prefix, a fixed id or a fixed date;
   - keep CodeBox traffic small, and do not retry on `EXECUTION_UNAVAILABLE`;
   - before a run, make sure no other test run is active.
-- **Isolated alternative:** `npm run test:isolated -- --setup`, then `npm run test:isolated [files]`. It uses a separate `<db>_test` database on the server named in `DATABASE_URL`, and sends unmocked CodeBox calls to an unreachable host.
 - **Fully local runs (how the 2026-11-27 remediation was verified):**
   1. Start a throwaway Postgres: `docker run -d -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=… postgres:16-alpine`.
   2. Export `DATABASE_URL` pointing at it. Environment variables override `.env`, and dotenv never overwrites them.
-  3. Run `node scripts/test-isolated.mjs --setup` to create and seed `<db>_test`.
-  4. Run `node --test --test-concurrency=1 tests/*.test.js tests/*.e2e.js` with `DATABASE_URL` set to that `_test` database.
+  3. Run `npx prisma db push --skip-generate`, then apply each SQL-managed migration with `npx prisma db execute --file prisma/migrations/<name>/migration.sql --schema prisma/schema.prisma`.
+  4. Run `node --test --test-concurrency=1 tests/*.test.js tests/*.e2e.js`.
   5. Optionally set `CODEBOX_URL`, `CODEBOX_TOKEN` and `CODEBOX_ALLOW_INSECURE_HTTP=true` for a loopback CodeBox.
 
   This changes nothing in the repository defaults.
@@ -293,7 +291,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | Install (runs `prisma generate` on postinstall) | `npm install` |
 | Development server (nodemon) | `npm run dev` |
 | Production start | `npm start` (`node src/server.js`) |
-| Tests | `npm test` (see §9), `npm run test:unit`, `npm run test:integration`, `npm run test:coverage`, `npm run test:isolated` |
+| Tests | `npm test` (see §9), `npm run test:unit`, `npm run test:integration`, `npm run test:coverage` |
 | "Lint" (syntax check only, `node --check` over `src/` and `tests/`; there is no ESLint) | `npm run lint` |
 | Build (no-op) | `npm run build` |
 | Prisma client | `npm run prisma:generate` |

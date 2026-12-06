@@ -1923,7 +1923,7 @@ Source: [prisma/schema.prisma](prisma/schema.prisma). Table names are in parenth
 
 All user-owned rows cascade on user delete.
 
-> The production database (Neon) was built with `prisma db push`. Apply schema changes as additive SQL. `npm test` uses `DATABASE_URL`, so run tests with `npm run test:isolated`, which uses a separate `_test` database.
+> The production database (Neon) was built with `prisma db push`. Apply schema changes as additive SQL. `npm test` uses `DATABASE_URL` (the real database); tests tag and delete only their own rows.
 
 ---
 
