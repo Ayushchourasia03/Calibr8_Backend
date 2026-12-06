@@ -63,9 +63,11 @@ src/
                        validation, clientIp, problemResolver (problem + catalog caches), ApiError,
                        securityLog (redacted, flood-limited security events)
   profiling/           optional empirical complexity profiling (DB-backed job queue, CodeBox runs)
-  data/                static catalogs (topics, store themes) upserted at startup or on demand
+  data/                static catalogs (topics, store themes) upserted at startup or on demand;
+                       interviewTopicMap.js (175 source topic names -> 48 for company interview tags)
 prisma/schema.prisma   data model; prisma/migrations/ = reference SQL (see §4); prisma/seed.js
-prisma/sql/            owner-run SQL (least_privilege_runtime_role.sql: API role without DDL; not applied)
+prisma/sql/            owner-run SQL (least_privilege_runtime_role.sql: API role without DDL; not applied;
+                       company_questions.sql: the company interview tables, applied 2026-12-06)
 problems/*.json        bundled problem definitions (may differ from the DB, see §14)
 study-material/        bundled study JSON (synced with scripts/upload-study.js)
 scripts/               operator CLIs (uploads, seeding, daily-problem ops, benchmarks); lib/dbGuard.js
@@ -136,6 +138,7 @@ Client (Authorization: Bearer <jwt>)
   1. Write additive SQL.
   2. Run a drift check: `npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`. Prisma ignores partial indexes in this diff.
   3. Apply with `npx prisma db execute --file <sql>`, only with owner approval.
+- **Neon matches `schema.prisma` exactly since 2026-12-06** (empty drift diff). The unused `attempt_sessions` / `attempt_runs` tables (planned strict-mode telemetry, never referenced by any code; 1 test row) were dropped by `prisma/sql/2026-12-06_sync_drop_unused.sql`; their row is saved in `../db-backups/attempt_tables_2026-12-06.json`. Keep changing the schema through reviewed SQL from the drift diff rather than `db push`.
 - **Key tables:**
   - `users`: profile, rating, score, coins, streak, `tokenVersion`, `lastLoginISTDate`. `passwordHash` is a bcrypt hash, or the marker `!oauth-only` (`NO_PASSWORD_HASH`) for accounts created with Google / GitHub; test with `hasUsablePassword()` from `utils/bcrypt.js`.
   - `submissions`: code, status, counts; `userId` nullable, cascade on delete.
@@ -145,6 +148,7 @@ Client (Authorization: Bearer <jwt>)
   - `daily_problems`: one row per IST day, never updated; problem FK `RESTRICT`.
   - `daily_problem_completions`: PK `(userId, dailyProblemId)`.
   - `themes`, `user_themes` (unique `(userId, themeId)`), `revoked_tokens` (also stores used one-time OAuth codes: `oauth-nonce:<uuid>` for linking, `oauth-login:<uuid>` for sign-in), `social_accounts` (provider `github` or `google`), `topics`, `user_topics`, `dsa_topics`, `Study*`, `complexity_profiles` (row doubles as job record).
+  - `companies`, `interview_questions`, `company_questions`: company interview tags (community-reported). Keyed by LeetCode slug with **no foreign key to `problems`**: a question counts as hosted when a problem has the same slug. Loaded only by `scripts/import-company-questions.js`, which replaces all three tables in one transaction. No time-related data ("last asked") is stored, by owner decision.
 - **Transactions and idempotency conventions:**
   - Interactive `prisma.$transaction(async (tx) => …)`.
   - Idempotency through unique keys: `createMany({ skipDuplicates: true })` followed by "count === 0 means already done".
@@ -154,11 +158,11 @@ Client (Authorization: Bearer <jwt>)
 
 ## 5. API architecture
 
-- Everything is under `/api/<group>`. Groups: `auth`, `users`, `topics`, `onboarding`, `problems`, `execution` (alias `execute`), `social`, `study`, `themes`, `rankings`, `coins`, `daily-problem`.
+- Everything is under `/api/<group>`. Groups: `auth`, `users`, `topics`, `onboarding`, `problems`, `execution` (alias `execute`), `social`, `study`, `themes`, `rankings`, `coins`, `daily-problem`, `companies` (plus `GET /api/problems/:slug/companies`).
 - There is no versioning.
 - Health endpoints: `/health` and `/api/health` (liveness), `/health/ready` (database and CodeBox).
 - `GET /` returns the endpoint list.
-- The full contract is in `APIdetails.md` (checked against the code on 2026-12-02); it may lag behind later changes. Update it in the same change as an endpoint.
+- The full contract is in `APIdetails.md` (checked against the code on 2026-12-06); it may lag behind later changes. Update it in the same change as an endpoint.
 - **Success shape:** `{ success: true, ... }`. A few study endpoints return bare arrays or objects.
 - **Error shape** (`middlewares/error.middleware.js`): `{ success: false, code, message, details? }`. Throw `new ApiError(status, message, CODE, details?)` from `utils/ApiError.js` and pass errors to `next(err)`. 5xx responses carry generic messages, and Prisma errors are logged as class and code only.
 - **Validation:** inline checks plus `utils/validation.js` (`requireText`, `optionalText`, `requireEmail`, `queryString`, `FIELD_LIMITS`). There is no schema library. Guard `req.body ?? {}`.
@@ -295,7 +299,8 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | "Lint" (syntax check only, `node --check` over `src/` and `tests/`; there is no ESLint) | `npm run lint` |
 | Build (no-op) | `npm run build` |
 | Prisma client | `npm run prisma:generate` |
-| Schema push (**writes the `.env` database; owner approval required**) | `npm run db:push` |
+| Schema push (**writes the `.env` database; owner approval required; prefer reviewed SQL, see §4**) | `npm run db:push` |
+| Company interview tags (replaces 3 tables from `../clean/company_questions_full.csv`) | `node scripts/import-company-questions.js --dry-run`, then `--confirm=<host>` |
 | Seed topics and themes (upsert) | `npm run seed` / `npm run db:seed` |
 | Problems / study upload | `node scripts/upload-problem.js <path> [--update \| --testcases-only]`, `npm run problems:seed`, `npm run study:sync` |
 | Daily-problem operations | `npm run daily:status`, `npm run daily:ensure`, `node scripts/dailyProblem.js prune-future [--apply]` |
@@ -348,6 +353,7 @@ Destructive scripts (`reset-and-upload`, `bulk-push`, `seedProblems --update`, `
 | CodeBox security (auth, budgets, sandbox files) | `../codebox/src/api/server.js`, `../codebox/src/api/middleware/{auth,rateLimit,errorHandler}.js`, `../codebox/src/executor/IsolateExecutor.js`, `../codebox/docker/worker/{Dockerfile,entrypoint.sh}`, `../codebox/docker-compose.*.yml`, `../codebox/Caddyfile`, `../codebox/tests/security.test.js` |
 | Rewards / coins / daily problem | `src/utils/acceptedSubmissionReward.js`, `src/services/coinService.js`, `src/services/dailyProblemService.js`, `src/services/streakService.js`, `APIdetails.md` §20 |
 | Problems / catalog / uploads | `src/utils/problemResolver.js`, `src/controllers/problem.controller.js`, `scripts/upload-problem.js`, `problems/*.json` |
+| Company interview tags | `src/controllers/company.controller.js`, `src/routers/company.router.js`, `src/data/interviewTopicMap.js`, `scripts/import-company-questions.js`, `prisma/sql/company_questions.sql`, `APIdetails.md` §26 |
 | Add tests | `tests/*.test.js` (follow `RUN_TAG` tagging), `tests/helpers/dbCleanup.js`, `package.json` scripts |
 | Configuration / startup / shutdown | `src/server.js`, `src/app.js`, `src/config/*`, `.env.example` |
 | Security posture / open issues | §14 below. The assessment files `SECURITY_AUDIT.md` (Appendices B and C: status per finding), `SECURITY_REMEDIATION.md`, `FINAL_SECURITY_VERIFICATION.md` and `SECURITY_REMEDIATION_ROUND2.md` are git-ignored and were **not in the working tree** on 2026-12-02: ask the owner for them. `BACKEND_PRODUCTION_AUDIT.md` (previous audit) was removed from the repository in `eafb94f` but remains in git history. |
@@ -372,6 +378,7 @@ The full status of every finding is in `SECURITY_AUDIT.md` Appendices B and C an
   - `src/config/mockDb.js` and `lib/storage.js` are unused;
   - `@prisma/client` 6.16 is paired with adapters 7.10;
   - `problems/*.json` is not an exact mirror of the DB (use `upload-problem.js --testcases-only` when only testcases change, and compare field by field before `--update`);
+  - company interview tags have no automated tests yet;
   - `daily_problems` history contains inconsistencies from earlier test runs, plus pre-seeded future rows. Do not "repair" production rows without owner approval.
 
 ## 15. Instructions for future AI agents

@@ -1,6 +1,6 @@
 # Calibr8 Backend — API Reference
 
-> **Source of truth is the code in `src/`.** This document was rebuilt from the code on 2026-11-22 and last checked against it on 2026-12-02 (security rounds 1 and 2, Continue with Google / GitHub). If the code and this document disagree, the code wins. Please update this file in the same PR that changes an endpoint.
+> **Source of truth is the code in `src/`.** This document was rebuilt from the code on 2026-11-22 and last checked against it on 2026-12-06 (security rounds 1 and 2, Continue with Google / GitHub, company interview tags). If the code and this document disagree, the code wins. Please update this file in the same PR that changes an endpoint.
 >
 > Companion document: **[code exec system.md](code%20exec%20system.md)** explains in depth how Run / Submit execute code (CodeBox requests, harness, tiers, verdicts).
 
@@ -33,6 +33,7 @@
 23. [Environment variables](#23-environment-variables)
 24. [Caching and multi-instance behaviour](#24-caching-and-multi-instance-behaviour)
 25. [Known quirks and gotchas](#25-known-quirks-and-gotchas)
+26. [Company interview tags — `/api/companies`](#26-company-interview-tags--apicompanies)
 
 ---
 
@@ -83,6 +84,9 @@
 | GET | `/api/problems` | Optional | – | Problem catalogue with filters |
 | GET | `/api/problems/:slug` | Public | – | Problem detail, visible testcases, starter code |
 | GET | `/api/problems/:slug/starter` (alias `/template`) | Public | – | Starter template(s) |
+| GET | `/api/problems/:slug/companies` | Public | – | Companies whose interviews reported this problem ([§26](#26-company-interview-tags--apicompanies)) |
+| GET | `/api/companies` | Public | – | Companies with problem counts ([§26](#26-company-interview-tags--apicompanies)) |
+| GET | `/api/companies/:slug/problems` | Public | – | A company's problems, with topic, difficulty and recency filters ([§26](#26-company-interview-tags--apicompanies)) |
 | POST | `/api/problems/:slug/run` | Protected | run, 2⇉ | Run visible testcases |
 | POST | `/api/problems/:slug/submit` | Protected | submit, 2⇉ | Submit (async 202 by default) |
 | GET | `/api/execution/languages` | Public | – | Supported languages |
@@ -1119,6 +1123,10 @@ Same as [§13.3](#133-submit), with the problem taken from the URL.
 - **Asynchronous by default**: returns 202 with a `pollUrl`. Send `"wait": true` in the body, or `?wait=true`, to get the full verdict synchronously.
 - Requires a token (401 otherwise). There are no anonymous submissions.
 
+### 12.6 `GET /api/problems/:slug/companies` — Public
+
+Companies whose interviews reported this problem. See [§26.3](#263-get-apiproblemsslugcompanies--public).
+
 ---
 
 ## 13. Code execution — `/api/execution` (alias `/api/execute`)
@@ -1921,9 +1929,13 @@ Source: [prisma/schema.prisma](prisma/schema.prisma). Table names are in parenth
 | `DailyProblemCompletion` (`daily_problem_completions`) | PK `(userId, dailyProblemId)`, `submissionId?`, `completedAt` | |
 | `ComplexityProfile` (`complexity_profiles`) | `submissionId` unique, `status`, `language`, `problemSlug`, time/space complexity and confidence, `inputSizes`/`measurements`/`baseline`/`analysis` Json, `attempts`, `nextAttemptAt`, `failureReason?` | doubles as the profiling job queue |
 
+| `Company` (`companies`) | `slug` PK, `name`, `questionCount` | company interview tags ([§26](#26-company-interview-tags--apicompanies)) |
+| `InterviewQuestion` (`interview_questions`) | `slug` PK (LeetCode slug), `title`, `difficulty`, `topics` String[] (mapped to 48 names) | **not** a foreign key to `Problem`: a question is "hosted" when a `Problem` has the same `slug` |
+| `CompanyQuestion` (`company_questions`) | PK `(companySlug, questionSlug)`, `frequency?` Float (no time-related data is stored) | index on `questionSlug`; cascades from both parents |
+
 All user-owned rows cascade on user delete.
 
-> The production database (Neon) was built with `prisma db push`. Apply schema changes as additive SQL. `npm test` uses `DATABASE_URL` (the real database); tests tag and delete only their own rows.
+> The production database (Neon) was built with `prisma db push`, and since 2026-12-06 it matches `schema.prisma` exactly (the unused `attempt_sessions` / `attempt_runs` tables were dropped: [prisma/sql/2026-12-06_sync_drop_unused.sql](prisma/sql/2026-12-06_sync_drop_unused.sql)). Apply schema changes as reviewed SQL from the drift diff (for example [prisma/sql/company_questions.sql](prisma/sql/company_questions.sql)), not with `db push`. `npm test` uses `DATABASE_URL` (the real database); tests tag and delete only their own rows.
 
 ---
 
@@ -2011,6 +2023,9 @@ Every cache below is **in-process memory**. With more than one backend instance,
 | Judge scheduler (sessions, slots, per-user budgets) | windows | per instance; CodeBox applies its own per-user cap and budget across instances |
 | Readiness result | `READINESS_CACHE_MS` (5 s) | `/health/ready` reports a dependency change within this time plus the check timeout |
 | Used OAuth states and one-time codes | until they expire (10 min / 2 min) | per instance; used codes are also recorded in `revoked_tokens`, which all instances share |
+| Company list and hosted problem slugs (`/api/companies`) | 5 min | After the import or after adding a problem, `hostedCount` and `hosted` can lag by up to 5 min |
+| One company's rows (`/api/companies/:slug/problems`) | 10 min / 100 companies | Filters, sorting and pages are computed from the cached rows (about 5 ms instead of about 0.5–1 s). After an import, a company page can show old data for up to 10 min (or until restart). Unknown companies are cached too |
+| One problem's companies (`/api/problems/:slug/companies`) | 10 min / 2,000 problems | Same lag after an import |
 
 ---
 
@@ -2030,3 +2045,93 @@ Every cache below is **in-process memory**. With more than one backend instance,
 12. `GET /api/problems/:slug` → `templatesArray` exposes the judge driver (header/footer) code.
 13. The JSON returned by `GET /` lists endpoints that are partly outdated.
 14. `GET /api/problems` counts a problem as solved on any ACCEPTED submission with `totalCount > 0`. `GET /api/users/all` additionally requires `passedCount === totalCount`. Both conditions hold for every submission the judge marks ACCEPTED.
+
+
+---
+
+## 26. Company interview tags — `/api/companies`
+
+Source: [src/controllers/company.controller.js](src/controllers/company.controller.js), [src/routers/company.router.js](src/routers/company.router.js).
+
+These endpoints say which companies reported a problem in their interviews. The data is **community-reported**. It comes from two public GitHub repos, merged into `clean/company_questions_full.csv`:
+
+- liquidslr/leetcode-company-wise-problems (snapshot 2026-10-20)
+- snehasishroy/leetcode-companywise-interview-questions (snapshot 2026-08-16)
+
+It shows that a problem was reported for a company, **not which round** it came in (online test, coding round or onsite). Word it as "Reported in X interviews".
+
+- **Keys:** questions are keyed by **LeetCode slug**. A question is `hosted` when a `Problem` with the same `slug` exists. Questions not on Calibr8 yet are stored too, and become hosted as soon as a problem with that slug is added.
+- **No dates:** the source CSV has a "last asked" window, but it is deliberately not stored or returned (owner decision, 2026-12-06).
+- **`frequency`:** 0 to 100, or `null`. Compare it only within one company, because the two sources use different scales.
+- **Access:** all three endpoints are public and count only against the global API limit.
+- **Slugs:** must match `^[a-z0-9][a-z0-9-]{0,119}$` (case-insensitive). Otherwise the response is 400 `INVALID_PARAMETER`.
+
+### 26.1 `GET /api/companies` — Public
+
+| Query | Default | Meaning |
+|---|---|---|
+| `search` | – | Substring of the name or slug, case-insensitive |
+| `minQuestions` | 1 | Hide companies with fewer problems (319 of the 662 have 3 or fewer) |
+| `sort` | `questions` | `questions` (most first) or `name` |
+| `hostedOnly` | – | `true`: only companies with at least one problem on Calibr8 |
+
+```json
+{ "success": true, "count": 27,
+  "companies": [ { "slug": "google", "name": "Google", "questionCount": 2416, "hostedCount": 9 } ] }
+```
+
+### 26.2 `GET /api/companies/:slug/problems` — Public
+
+| Query | Default | Meaning |
+|---|---|---|
+| `topic` | – | Comma-separated topic names (case-insensitive); a problem must have **all** of them. An unknown name returns 400 |
+| `difficulty` | – | Comma-separated: `Easy`, `Medium`, `Hard` |
+| `hosted` | – | `true` (on Calibr8) or `false` (not yet) |
+| `search` | – | Substring of the title |
+| `sort` | `frequency` | `frequency`, `difficulty` (easiest first) or `title` |
+| `page` / `limit` | 1 / 50 | `limit` is at most 100 |
+
+An unknown company returns 404 `COMPANY_NOT_FOUND`.
+
+```json
+{ "success": true,
+  "company": { "slug": "google", "name": "Google", "questionCount": 2416 },
+  "total": 21, "page": 1, "limit": 50, "totalPages": 1,
+  "problems": [ {
+    "slug": "two-sum", "title": "Two Sum", "difficulty": "Easy", "topics": ["Array", "Hash Table"],
+    "frequency": 100, "hosted": true,
+    "problem": { "slug": "two-sum", "problemNumber": 10, "title": "Two Sum", "difficulty": "Easy" } } ],
+  "filters": {
+    "topics": [ { "name": "Array", "count": 81 } ],
+    "difficulties": [ { "name": "Easy", "count": 21 }, { "name": "Medium", "count": 0 }, { "name": "Hard", "count": 0 } ] },
+  "note": "Community-reported interview data; ..." }
+```
+
+- **`problem`:** `null` when `hosted` is `false`.
+- **`filters` counts:** use every filter **except** `topic`, so they show how many problems each topic choice would give.
+- **Topic names:** the 48 in [src/data/interviewTopicMap.js](src/data/interviewTopicMap.js). The source data's 175 names are mapped onto them at import, for example "Dijkstra's Algorithm" → "Shortest Path" and "Sort" → "Sorting".
+
+### 26.3 `GET /api/problems/:slug/companies` — Public
+
+```json
+{ "success": true, "problemSlug": "two-sum", "count": 135,
+  "companies": [ { "slug": "accenture", "name": "Accenture", "frequency": 100 } ] }
+```
+
+Sorted by frequency (highest first), then by name. Any slug works; a slug with no data returns `count: 0`.
+
+### 26.4 Loading and refreshing the data
+
+[scripts/import-company-questions.js](scripts/import-company-questions.js) reads `../clean/company_questions_full.csv` (or `--file=<path>`). It stores only the columns above and drops `sources`, `leetcode_number` and `last_asked`.
+
+```bash
+node scripts/import-company-questions.js --dry-run            # validate the CSV, database untouched
+node scripts/import-company-questions.js --confirm=<db host>  # replace the three tables
+```
+
+- **Validation:** it refuses to load if the CSV has a duplicate pair, an empty required field, an unknown difficulty, or a question whose details differ between rows.
+- **What it changes:** it replaces `company_questions`, `interview_questions` and `companies` in one transaction, so readers see either the old or the new data, never a mix. It touches nothing else.
+- **Check:** afterwards it compares the row counts with the CSV.
+- **Last load (2026-12-06):** 662 companies, 3,468 questions, 19,096 links.
+- **Caching:** the API keeps company data in memory for up to 10 minutes (§24). After an import, restart the backend to see the new data at once.
+- **Table creation:** the tables were created with [prisma/sql/company_questions.sql](prisma/sql/company_questions.sql) (additive, `IF NOT EXISTS`).

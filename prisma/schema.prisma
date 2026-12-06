@@ -39,14 +39,14 @@ model User {
   // the user's tokens at once.
   tokenVersion     Int       @default(0) @map("tokenVersion")
 
-  socialAccounts                       SocialAccount[]
-  problemProgress                      UserProblemProgress[]
-  ownedThemes                          UserTheme[]
-  topics                               UserTopic[]
-  submissions                          Submission[]
-  coinTransactions                     CoinTransaction[]
-  dailyCompletions                     DailyProblemCompletion[]
-  activeTheme                          Theme?                   @relation("ActiveTheme", fields: [activeThemeId], references: [id])
+  socialAccounts   SocialAccount[]
+  problemProgress  UserProblemProgress[]
+  ownedThemes      UserTheme[]
+  topics           UserTopic[]
+  submissions      Submission[]
+  coinTransactions CoinTransaction[]
+  dailyCompletions DailyProblemCompletion[]
+  activeTheme      Theme?                   @relation("ActiveTheme", fields: [activeThemeId], references: [id])
 
   @@index([college, score])
   @@index([branch, score])
@@ -101,16 +101,16 @@ model SocialAccount {
 }
 
 model Theme {
-  id                                  String      @id @default(dbgenerated("(gen_random_uuid())::text"))
-  slug                                String      @unique
-  name                                String
-  price                               Int         @default(0)
-  previewColor                        String?
-  cssVars                             Json?
-  isDefault                           Boolean     @default(false)
-  createdAt                           DateTime    @default(now())
-  purchases                           UserTheme[]
-  activeForUsers                      User[]      @relation("ActiveTheme")
+  id             String      @id @default(dbgenerated("(gen_random_uuid())::text"))
+  slug           String      @unique
+  name           String
+  price          Int         @default(0)
+  previewColor   String?
+  cssVars        Json?
+  isDefault      Boolean     @default(false)
+  createdAt      DateTime    @default(now())
+  purchases      UserTheme[]
+  activeForUsers User[]      @relation("ActiveTheme")
 
   @@map("themes")
 }
@@ -155,15 +155,15 @@ model Problem {
 }
 
 model Example {
-  id          String   @id @default(cuid())
-  problemId   String   @map("problemId")
-  order       Int      @default(0) @map("order")
-  input       String   @db.Text
-  output      String   @db.Text
-  explanation String?  @db.Text
+  id          String  @id @default(cuid())
+  problemId   String  @map("problemId")
+  order       Int     @default(0) @map("order")
+  input       String  @db.Text
+  output      String  @db.Text
+  explanation String? @db.Text
 
-  problem     Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  createdAt   DateTime @default(now()) @map("createdAt")
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("createdAt")
 
   @@index([problemId, order])
   @@map("examples")
@@ -221,20 +221,20 @@ model CodeTemplate {
 }
 
 model Submission {
-  id          String   @id @default(cuid())
-  problemId   String   @map("problemId")
-  userId      String?  @map("userId")
-  language    String
-  code        String
-  status      String // ACCEPTED, WRONG_ANSWER...
-  passedCount Int      @default(0) @map("passedCount")
-  totalCount  Int      @default(0) @map("totalCount")
-  time        String?
-  memory      Int?
-  createdAt   DateTime @default(now())
+  id                String             @id @default(cuid())
+  problemId         String             @map("problemId")
+  userId            String?            @map("userId")
+  language          String
+  code              String
+  status            String // ACCEPTED, WRONG_ANSWER...
+  passedCount       Int                @default(0) @map("passedCount")
+  totalCount        Int                @default(0) @map("totalCount")
+  time              String?
+  memory            Int?
+  createdAt         DateTime           @default(now())
   // ADD THESE RELATIONS
-  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  problem     Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem           Problem            @relation(fields: [problemId], references: [id], onDelete: Cascade)
   complexityProfile ComplexityProfile?
 
   @@index([problemId, status])
@@ -381,4 +381,40 @@ model ComplexityProfile {
 
   @@index([status, nextAttemptAt])
   @@map("complexity_profiles")
+}
+
+// Company interview tags (community-reported, from two public GitHub repos,
+// merged into clean/company_questions_full.csv and loaded by
+// scripts/import-company-questions.js). Keyed by LeetCode slug, NOT a foreign
+// key to Problem: questions we don't host yet are kept, and light up as soon
+// as a Problem with the same slug is added.
+model Company {
+  slug          String            @id
+  name          String
+  questionCount Int               @default(0) @map("questionCount")
+  questions     CompanyQuestion[]
+
+  @@map("companies")
+}
+
+model InterviewQuestion {
+  slug       String            @id
+  title      String
+  difficulty String
+  topics     String[]          @default([])
+  companies  CompanyQuestion[]
+
+  @@map("interview_questions")
+}
+
+model CompanyQuestion {
+  companySlug  String            @map("companySlug")
+  questionSlug String            @map("questionSlug")
+  frequency    Float?
+  company      Company           @relation(fields: [companySlug], references: [slug], onDelete: Cascade)
+  question     InterviewQuestion @relation(fields: [questionSlug], references: [slug], onDelete: Cascade)
+
+  @@id([companySlug, questionSlug])
+  @@index([questionSlug])
+  @@map("company_questions")
 }
