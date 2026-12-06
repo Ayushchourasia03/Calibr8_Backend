@@ -4,6 +4,7 @@ import {
   getProblemBySlug,
   getProblemStarterTemplate,
 } from "../controllers/problem.controller.js";
+import { getProblemCompanies } from "../controllers/company.controller.js";
 import {
   runCode,
   submitSolution,
@@ -22,6 +23,9 @@ router.get("/", optionalAuth, getAllProblems);
 
 // GET /api/problems/:slug - problem detail with visible testcases & starter templates
 router.get("/:slug", getProblemBySlug);
+
+// GET /api/problems/:slug/companies - companies whose interviews reported this problem
+router.get("/:slug/companies", getProblemCompanies);
 
 // GET /api/problems/:slug/starter or /template - fetch function template for selected language
 router.get("/:slug/starter", getProblemStarterTemplate);

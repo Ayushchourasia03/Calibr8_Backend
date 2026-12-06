@@ -13,6 +13,7 @@ import themeRouter from "./theme.router.js";
 import rankingRouter from "./ranking.router.js";
 import coinRouter from "./coin.router.js";
 import dailyProblemRouter from "./dailyProblem.router.js";
+import companyRouter from "./company.router.js";
 import prisma from "../config/db.js";
 import { getCodeboxUrl, fetchCodeboxJson } from "../utils/codeboxClient.js";
 import { createReadinessProbe } from "../utils/readiness.js";
@@ -80,6 +81,7 @@ router.use('/api/execution', executionRouter);
 router.use('/api/execute', executionRouter);
 router.use('/api/coins', coinRouter);
 router.use('/api/daily-problem', dailyProblemRouter);
+router.use('/api/companies', companyRouter);
 
 const isDevOrTest = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
 const serveConsole =
@@ -121,6 +123,7 @@ router.get("/", (req, res) => {
         rankings: "/api/rankings",
         coins: "/api/coins",
         dailyProblem: "/api/daily-problem",
+        companies: "/api/companies",
       },
       endpoints: [
         { method: "GET", path: "/health", description: "Health check" },
@@ -179,6 +182,9 @@ router.get("/", (req, res) => {
         { method: "PUT", path: "/api/themes/apply", description: "Apply an owned theme as active (Protected)" },
         { method: "GET", path: "/api/rankings", description: "Leaderboard; regional fields and scopes require login (Optional auth)" },
         { method: "GET", path: "/api/daily-problem", description: "Today's daily problem with caller completion & streak (Optional auth)" },
+        { method: "GET", path: "/api/companies", description: "Companies with interview-reported problem counts (Public)" },
+        { method: "GET", path: "/api/companies/:slug/problems", description: "A company's interview-reported problems with topic, difficulty and recency filters (Public)" },
+        { method: "GET", path: "/api/problems/:slug/companies", description: "Companies whose interviews reported this problem (Public)" },
         { method: "GET", path: "/api/daily-problem/history", description: "Past daily problems up to today, newest first (Optional auth)" },
       ],
     });
