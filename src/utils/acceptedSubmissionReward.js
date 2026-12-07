@@ -2,8 +2,8 @@ import { getUserHeaderStats } from "./userHeaderStats.js";
 
 const DIFFICULTY_POINTS = {
   easy: 10,
-  medium: 25,
-  hard: 50,
+  medium: 15,
+  hard: 25,
 };
 
 const DIVISION_NAMES = ["Pulse", "Flux", "Prism", "Aurora", "Eclipse", "Zenith"];

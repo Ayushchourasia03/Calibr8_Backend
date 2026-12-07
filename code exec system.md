@@ -925,7 +925,7 @@ validate → resolveProblem → buildFinalCode
      - `INSERT user_problem_progress (points, scoreAwarded = points × 10, coinsAwarded = 0)` with `skipDuplicates`. If 0 rows are inserted (a race), it returns awarded false.
      - Computes the Elo rating: K = 60 while the user has ≤ 10 solves, else 32. The problem rating is 800, 1200 or 1600 for easy, medium or hard.
      - `UPDATE users SET score += points × 10, rating, tier`.
-     - Points are 10, 25 or 50 for easy, medium or hard (see [APIdetails §20](APIdetails.md#20-gamification-rules)).
+     - Points are 10, 15 or 25 for easy, medium or hard (see [APIdetails §20](APIdetails.md#20-gamification-rules)).
    - Errors give `rewardError = true`; the verdict is unaffected.
 2. **Daily problem**: `grantDailyProblemReward(userId, problemId, submissionId)` calls `completeDailyProblemSubmission`:
    1. It reads today's daily problem from a 60 s cache (creating it if missing). If this problem is not today's: `granted: false`.

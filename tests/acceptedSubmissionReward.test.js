@@ -84,10 +84,10 @@ const nextDayReward = await applyAcceptedSubmissionReward(tx, {
   now: new Date("2026-10-31T00:01:00.000Z"),
 });
 assert.equal(nextDayReward.awarded, true);
-assert.equal(nextDayReward.points, 50);
+assert.equal(nextDayReward.points, 25);
 assert.equal(nextDayReward.stats.streak, 0);
 assert.equal(nextDayReward.stats.longestStreak, 0);
-assert.equal(nextDayReward.stats.scoreUnits, 600);
+assert.equal(nextDayReward.stats.scoreUnits, 350);
 assert.equal(nextDayReward.stats.coins, 100);
 assert.equal(progress.size, 2);
 
@@ -155,7 +155,7 @@ if (process.env.DATABASE_URL) {
     assert.equal(fallbackFirstReward.stats.streak, 4);
     assert.equal(fallbackFirstReward.stats.longestStreak, 6);
     assert.equal(fallbackDuplicateReward.awarded, false);
-    assert.equal(fallbackDuplicateReward.stats.scoreUnits, 275);
+    assert.equal(fallbackDuplicateReward.stats.scoreUnits, 175);
     assert.equal(fallbackDuplicateReward.stats.coins, 120);
   } finally {
     await fallbackPrisma.userProblemProgress.deleteMany({ where: { userId: testUserId } }).catch(() => {});
