@@ -1,5 +1,6 @@
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
+import { paginate } from "../utils/pagination.js";
 import { INTERVIEW_TOPICS } from "../data/interviewTopicMap.js";
 
 // Company interview tags are community-reported; they say a problem was
@@ -113,6 +114,7 @@ function allCompanies() {
 /**
  * GET /api/companies
  * ?search=goo  ?minQuestions=5  ?sort=questions|name  ?hostedOnly=true
+ * ?page=1  ?limit=50 (max 100); without them the whole list is returned
  */
 export const getCompanies = async (req, res, next) => {
   try {
@@ -132,7 +134,8 @@ export const getCompanies = async (req, res, next) => {
         ? a.name.localeCompare(b.name)
         : b.questionCount - a.questionCount || a.name.localeCompare(b.name),
     );
-    res.status(200).json({ success: true, count: list.length, companies: list });
+    const { items, meta } = paginate(list, req.query);
+    res.status(200).json({ success: true, count: items.length, ...meta, companies: items });
   } catch (err) {
     next(err);
   }

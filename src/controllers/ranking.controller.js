@@ -6,7 +6,7 @@ const SCOPES = ["global", "college", "batch", "state", "country"];
 
 /**
  * GET /api/rankings
- * Leaderboard ordered by score.
+ * Leaderboard ordered by score. ?page=1  ?limit=50 (max 100)
  *
  * Privacy: anonymous callers get a minimal public view (display name and
  * scores) and only the global scope. Signed-in users also see the regional
@@ -52,9 +52,17 @@ export const getRankings = async (req, res, next) => {
       ? 50
       : Math.min(Math.max(rawLimit, 1), 100);
 
-    const users = await prisma.user.findMany({
+    const rawPage = parseInt(queryString(req.query.page, { max: 6 }) ?? "1", 10);
+    const page = Number.isNaN(rawPage) ? 1 : Math.min(Math.max(rawPage, 1), 10_000);
+    const skip = (page - 1) * parsedLimit;
+
+    const [total, users] = await Promise.all([
+      prisma.user.count({ where }),
+      prisma.user.findMany({
       where,
-      orderBy: [{ score: "desc" }, { createdAt: "asc" }],
+      // id breaks ties, so a user cannot repeat or go missing between pages.
+      orderBy: [{ score: "desc" }, { createdAt: "asc" }, { id: "asc" }],
+      skip,
       take: parsedLimit,
       select: {
         id: true,
@@ -70,7 +78,8 @@ export const getRankings = async (req, res, next) => {
         state: true,
         country: true,
       },
-    });
+      }),
+    ]);
 
     const shownFields = visibleRegionalFields();
     const data = users.map(({ id, college, branch, batch, state, country, ...row }, index) => {
@@ -78,7 +87,7 @@ export const getRankings = async (req, res, next) => {
       const regional = { college, branch, batch, state, country };
       const fields = isCurrentUser ? REGIONAL_FIELDS : signedIn ? shownFields : [];
       return {
-        rank: index + 1,
+        rank: skip + index + 1,
         ...row,
         ...Object.fromEntries(fields.map((f) => [f, regional[f]])),
         isCurrentUser,
@@ -88,6 +97,10 @@ export const getRankings = async (req, res, next) => {
     res.status(200).json({
       success: true,
       count: data.length,
+      total,
+      page,
+      limit: parsedLimit,
+      totalPages: Math.ceil(total / parsedLimit),
       data,
     });
   } catch (err) {

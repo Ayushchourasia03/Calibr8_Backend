@@ -1,0 +1,242 @@
+{
+  "slug": "koko-eating-bananas",
+  "title": "Koko Eating Bananas",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Binary Search"
+  ],
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "Given banana piles and h hours (h >= piles.length), return the minimum integer eating speed k (bananas/hour) to finish all piles within h hours.\n\nInput Format:\nFirst line: n h\nSecond line: n space-separated pile sizes\n\nOutput Format:\nSingle integer minimum speed k",
+  "examples": [
+    {
+      "order": 0,
+      "input": "piles = [3, 6, 7, 11], h = 8",
+      "output": "4",
+      "explanation": "Speed 4 takes 1+2+2+3 = 8 hours."
+    },
+    {
+      "order": 1,
+      "input": "piles = [30, 11, 23, 4, 20], h = 5",
+      "output": "30",
+      "explanation": "Must eat max pile in 1 hour."
+    },
+    {
+      "order": 2,
+      "input": "piles = [30, 11, 23, 4, 20], h = 6",
+      "output": "23",
+      "explanation": "Speed 23 takes 2+1+1+1+1 = 6 hours."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 8\n3 6 7 11",
+      "output": "4"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "5 5\n30 11 23 4 20",
+      "output": "30"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "5 6\n30 11 23 4 20",
+      "output": "23"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "7 14\n424 18 368 327 188 431 153",
+      "output": "184"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "6 18\n356 494 36 89 221 231",
+      "output": "89"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "5 14\n362 368 410 12 449",
+      "output": "137"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5 19\n148 183 340 233 189",
+      "output": "63"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "10 10\n206 31 268 221 427 73 436 165 11 53",
+      "output": "436"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "5 20\n483 437 257 154 200",
+      "output": "86"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "13 24\n232 172 132 237 325 33 261 318 403 43 492 3 49",
+      "output": "163"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "14 27\n94 281 189 408 369 395 91 98 451 234 311 45 240 421",
+      "output": "189"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "5 17\n214 232 47 230 53",
+      "output": "53"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "15 31\n478 155 128 100 478 241 310 403 198 358 339 126 196 243 77",
+      "output": "160"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3 3\n105 437 425",
+      "output": "437"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "2 7\n262 379",
+      "output": "95"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "133 165\n149 395 328 161 6 149 398 437 258 281 399 401 235 199 60 53 413 195 229 325 296 105 113 279 345 425 6 481 6 371 122 370 489 20 239 83 98 292 33 287 12 159 45 227 78 78 416 307 249 298 90 142 491 276 356 167 41 107 190 475 85 462 10 235 486 174 64 101 390 220 308 214 87 2 245 469 197 403 325 379 318 285 148 479 449 167 296 341 85 462 295 389 31 300 294 347 99 51 192 251 472 318 65 108 155 274 368 386 51 355 14 162 319 448 63 377 312 320 355 259 12 175 84 110 480 352 407 291 14 294 303 331 285",
+      "output": "355"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "49 61\n244 366 133 320 244 200 439 371 181 175 27 284 136 72 352 369 260 334 128 360 34 167 408 444 285 145 489 364 394 123 412 452 277 344 434 50 319 307 478 450 95 37 205 47 315 71 446 88 69",
+      "output": "369"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "165 314\n462 65 430 77 165 177 131 167 134 251 130 28 333 247 194 225 43 393 133 118 466 195 285 113 381 227 6 360 177 289 99 257 272 113 208 287 494 450 338 307 157 472 301 54 196 75 492 252 322 255 46 321 302 405 22 324 99 448 422 417 214 411 450 172 209 99 43 289 20 219 359 329 269 384 484 226 452 66 296 455 453 204 11 373 3 280 78 359 308 307 218 15 192 303 11 305 231 447 77 151 494 233 13 102 95 72 378 350 426 408 137 469 37 46 96 379 278 12 12 183 402 394 145 119 17 221 180 16 336 94 53 266 334 373 344 439 48 379 34 303 355 171 23 123 218 93 471 263 500 422 107 207 62 56 302 266 10 302 327 356 59 481 317 342 120",
+      "output": "171"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "73 221\n99 331 406 353 32 392 308 440 446 175 167 408 273 206 466 373 287 261 397 144 64 405 65 301 75 477 59 316 411 95 216 359 284 434 11 91 53 105 156 349 157 129 98 279 474 99 230 49 225 260 279 475 190 352 411 427 117 203 286 99 324 169 346 266 145 139 310 350 454 473 433 190 173",
+      "output": "102"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "105 405\n58 251 44 437 98 266 110 323 450 391 413 128 7 120 393 128 317 252 414 452 300 275 14 177 90 394 392 240 376 107 102 384 323 313 70 440 209 103 149 406 78 485 65 382 319 420 237 58 220 188 66 81 140 213 420 245 117 99 171 63 299 264 257 437 250 185 371 224 300 374 5 165 217 361 198 224 117 45 469 58 162 442 27 410 190 446 4 403 93 369 33 268 327 149 180 241 118 214 305 410 14 160 96 493 79",
+      "output": "70"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "70 89\n89 133 222 358 117 98 149 361 250 83 402 201 298 28 72 114 106 305 458 285 164 308 70 393 249 221 490 129 41 225 361 45 292 75 371 215 233 85 259 297 44 176 458 240 336 286 147 466 209 53 85 28 83 303 238 322 126 18 337 98 219 70 114 111 33 127 108 388 410 280",
+      "output": "297"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "107 317\n368 54 435 133 180 81 104 54 93 370 118 401 381 185 28 441 59 227 119 289 194 379 404 363 394 449 243 267 161 443 105 211 431 28 98 186 251 480 22 257 156 29 341 438 450 141 67 264 197 398 200 274 390 269 471 262 340 180 283 277 7 436 348 466 76 137 159 491 228 400 51 368 181 282 233 210 189 458 306 470 326 308 390 417 491 208 126 184 219 433 430 385 476 220 9 379 276 145 275 431 47 111 411 95 330 356 468",
+      "output": "109"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "31 90\n23 12 400 360 459 443 368 436 17 249 418 260 300 80 95 105 361 142 500 140 43 48 176 403 233 393 59 152 454 417 439",
+      "output": "109"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "141 234\n275 61 348 80 58 69 425 368 290 168 78 347 327 453 436 24 122 40 408 49 26 187 247 240 359 295 75 257 143 236 42 463 5 122 472 128 380 250 413 283 272 50 169 118 458 42 23 476 144 378 452 106 201 214 291 454 238 254 412 423 408 444 114 121 433 419 47 284 1 429 114 138 284 98 411 133 455 484 424 87 223 55 279 385 11 294 2 52 33 298 359 84 167 331 471 98 107 449 20 458 456 415 499 158 489 255 66 390 498 440 208 326 195 275 27 285 339 256 104 61 316 206 493 351 71 203 59 290 400 375 471 286 225 303 300 422 119 383 279 361 459",
+      "output": "229"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "183 339\n267 216 410 469 428 15 215 83 360 228 169 276 311 466 405 332 195 1 23 113 128 235 481 2 360 476 254 78 498 408 236 230 82 260 491 7 164 312 78 179 179 482 292 52 27 394 320 254 412 423 384 292 75 358 124 350 252 433 57 372 225 108 94 142 47 126 218 180 72 450 38 391 99 361 97 48 39 91 373 292 141 497 113 486 441 411 195 349 231 432 393 455 447 20 4 285 39 430 450 158 454 93 80 477 54 218 15 371 363 490 25 425 187 374 27 307 269 156 448 259 281 487 278 2 44 298 320 265 36 108 215 243 341 351 477 450 330 477 397 16 493 219 277 139 452 27 111 499 326 300 425 98 238 182 143 73 371 292 440 195 117 419 201 370 488 279 289 83 62 130 2 357 397 100 170 426 442 249 10 439 107 497 458",
+      "output": "201"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "128 198\n169 331 108 261 49 299 198 465 440 263 109 380 379 369 407 239 243 9 151 22 151 284 287 265 153 36 137 334 345 166 428 473 175 100 431 23 307 369 404 362 69 418 161 227 95 356 210 200 449 6 40 291 86 236 232 129 170 163 235 455 386 460 245 181 492 123 251 445 5 165 451 194 23 349 359 464 318 178 38 137 453 498 47 102 313 185 277 346 56 31 9 145 111 38 144 155 486 486 156 287 272 237 484 445 343 401 170 254 387 55 195 92 30 403 79 332 437 327 446 326 384 442 367 305 453 388 433 487",
+      "output": "243"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "94 369\n120 290 437 178 157 204 387 85 195 487 81 494 241 461 26 54 424 333 257 397 272 83 48 364 351 62 291 286 177 124 315 146 498 168 20 118 131 160 334 74 165 279 129 289 498 487 355 197 254 434 267 170 295 232 262 427 133 272 451 298 199 362 232 186 29 115 240 225 75 104 183 207 446 472 202 28 41 270 4 492 124 441 158 460 63 491 61 428 22 13 202 278 81 349",
+      "output": "71"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "47 118\n333 298 8 209 165 428 255 487 36 136 419 83 205 258 30 15 472 134 315 121 131 176 300 324 455 96 260 371 161 85 298 400 415 363 433 316 86 126 190 78 66 67 343 119 85 252 57",
+      "output": "109"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "70 257\n274 319 43 63 208 155 240 7 52 285 10 36 422 451 300 160 433 318 333 32 294 448 313 300 286 481 88 29 404 285 109 266 95 445 158 431 108 121 463 381 143 384 416 62 62 304 238 340 105 162 85 201 129 310 184 133 42 288 232 148 217 478 400 500 308 164 435 313 500 14",
+      "output": "77"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "172 663\n356 108 101 349 59 282 112 106 454 159 437 303 430 377 352 97 312 163 80 306 48 476 357 291 103 145 385 297 106 471 301 83 404 454 365 269 321 385 235 494 33 197 293 52 96 72 137 352 296 449 453 129 102 185 124 490 144 247 54 478 254 447 310 484 228 363 297 449 104 180 333 421 368 362 95 173 130 134 28 193 424 437 460 497 438 85 260 330 72 28 31 457 371 221 417 357 495 223 274 275 18 306 48 189 466 433 325 397 134 127 174 50 350 361 497 51 467 222 239 430 6 242 442 345 486 388 228 71 98 366 465 391 23 470 435 480 306 385 4 464 314 433 391 481 456 402 253 189 449 217 448 289 40 335 451 261 230 367 17 128 156 70 326 198 433 452 462 363 348 389 192 120",
+      "output": "83"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minEatingSpeed(vector<int>& piles, int h) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, h;\n    if (!(cin >> n >> h)) return 0;\n    vector<int> piles(n);\n    for (int i = 0; i < n; i++) cin >> piles[i];\n    Solution sol;\n    cout << sol.minEatingSpeed(piles, h) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minEatingSpeed(int* piles, int pilesSize, int h) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n",
+      "footer": "\nint main() {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int) * (n > 0 ? n : 1));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", minEatingSpeed(a, n, k));\n    free(a);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minEatingSpeed(int[] piles, int h) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minEatingSpeed(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minEatingSpeed(self, piles: list[int], h: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = map(int, tokens)\n    n = next(it)\n    k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minEatingSpeed if sol and hasattr(sol, 'minEatingSpeed') else globals().get('minEatingSpeed')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minEatingSpeed(piles, h) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++];\n    const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minEatingSpeed === 'function') ? sol.minEatingSpeed.bind(sol) : (typeof minEatingSpeed === 'function' ? minEatingSpeed : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

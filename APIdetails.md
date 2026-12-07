@@ -1032,6 +1032,7 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
 | `search` | Case-insensitive substring match on title, slug, problem number, computed topic, difficulty or any tag |
 | `topic` | Exact (trimmed, case-insensitive) match on the computed `topic` name, for example `Array` |
 | `status` | `solved` or `todo`. Any other value gives 400 `INVALID_STATUS` "Status must be either 'solved' or 'todo'." Without a token every problem counts as unsolved, so `solved` returns `[]`. |
+| `page`, `limit` | Optional paging (limit default 50, max 100). With either one, the response also has `page`, `limit` and `totalPages`. Without them every problem is returned. `total` is always the number of matches. |
 
 **What the backend does**
 
@@ -1567,6 +1568,8 @@ Controller: [src/controllers/coin.controller.js](src/controllers/coin.controller
 
 **Query**: `limit` (default 20, clamped to 1–50; non-numeric values become 20) and `offset` (default 0, minimum 0).
 
+The response also has `hasMore`: `true` when older entries exist past this page.
+
 **200**
 
 ```json
@@ -1681,6 +1684,7 @@ Controller: [src/controllers/ranking.controller.js](src/controllers/ranking.cont
 | `scope` | `global` (default), `college`, `batch`, `state` or `country`. Non-global scopes **require a token** (401 otherwise); an unknown scope is 400 `INVALID_SCOPE`. A scope filters only when the matching value param is also sent. |
 | `college` / `batch` / `state` / `country` | Exact, case-sensitive value for the chosen scope |
 | `limit` | Default 50, clamped to 1–100 |
+| `page` | Default 1. `rank` continues across pages. The response also has `total`, `page`, `limit` and `totalPages`. |
 
 **200 (anonymous)**: a minimal public view
 
@@ -2074,6 +2078,7 @@ It shows that a problem was reported for a company, **not which round** it came 
 |---|---|---|
 | `search` | – | Substring of the name or slug, case-insensitive |
 | `minQuestions` | 1 | Hide companies with fewer problems (319 of the 662 have 3 or fewer) |
+| `page`, `limit` | – | Optional paging (limit max 100). Without them the whole list is returned; `total` is always the number of matches. |
 | `sort` | `questions` | `questions` (most first) or `name` |
 | `hostedOnly` | – | `true`: only companies with at least one problem on Calibr8 |
 

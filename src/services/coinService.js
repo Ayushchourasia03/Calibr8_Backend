@@ -171,10 +171,11 @@ export async function getCoinHistory(userId, { limit = 20, offset = 0 } = {}) {
   const take = Math.min(Math.max(Number(limit) || 20, 1), 50);
   const skip = Math.max(Number(offset) || 0, 0);
 
-  const transactions = await prisma.coinTransaction.findMany({
+  // One extra row tells us whether another page exists, without a count query.
+  const rows = await prisma.coinTransaction.findMany({
     where: { userId },
-    orderBy: { createdAt: "desc" },
-    take,
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: take + 1,
     skip,
     select: {
       id: true,
@@ -187,7 +188,7 @@ export async function getCoinHistory(userId, { limit = 20, offset = 0 } = {}) {
     },
   });
 
-  return { transactions };
+  return { transactions: rows.slice(0, take), hasMore: rows.length > take };
 }
 
 /**

@@ -1,0 +1,242 @@
+{
+  "slug": "find-peak-element",
+  "title": "Find Peak Element Value",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Binary Search"
+  ],
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "A peak element is strictly greater than its neighbors (boundaries assumed -infinity). Return the 0-based index of the smallest-index peak element in nums.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated integers (adjacent elements distinct)\n\nOutput Format:\nSingle integer smallest peak index",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 2, 3, 1]",
+      "output": "2",
+      "explanation": "3 at index 2 is a peak."
+    },
+    {
+      "order": 1,
+      "input": "nums = [1, 2, 1, 3, 5, 6, 4]",
+      "output": "1",
+      "explanation": "Peaks at 1 and 5; smallest index is 1."
+    },
+    {
+      "order": 2,
+      "input": "nums = [10]",
+      "output": "0",
+      "explanation": "Single element is a peak."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4\n1 2 3 1",
+      "output": "2"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "7\n1 2 1 3 5 6 4",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1\n10",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5\n5 4 3 2 1",
+      "output": "0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "8\n33 34 32 -36 76 100 -5 -34",
+      "output": "1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "5\n61 23 -77 -45 97",
+      "output": "0"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "12\n-34 -53 -75 93 -13 80 11 -4 -91 -18 -67 -71",
+      "output": "0"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "18\n-72 46 -44 -3 70 48 19 -72 0 -86 -93 11 -35 81 -72 51 76 44",
+      "output": "1"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "17\n61 -52 -10 49 -52 40 78 66 -74 -22 -96 3 58 74 -99 58 28",
+      "output": "0"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "12\n47 -80 66 -5 -23 52 -5 73 -26 -33 38 -24",
+      "output": "0"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "10\n-63 58 -82 -65 -59 -37 15 17 -44 48",
+      "output": "1"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "13\n-68 -67 -90 -27 -26 46 9 -56 -96 46 0 -29 33",
+      "output": "1"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "15\n24 77 13 -24 -20 -46 95 -76 53 -81 49 63 28 13 12",
+      "output": "1"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "10\n-19 -57 -51 -8 -51 71 -95 -21 85 6",
+      "output": "0"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "13\n-28 3 -68 2 -12 -94 -69 93 -37 -72 98 -22 -59",
+      "output": "1"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "93\n54 -51 -28 -6 -70 24 -13 -65 -78 -83 17 51 -1 13 -68 5 -33 -66 -60 2 -28 -15 -55 -44 -68 -61 96 86 87 -49 -79 24 65 -20 95 -34 -43 -8 -92 26 73 26 12 46 -19 92 -6 -79 42 98 58 -21 75 62 65 -14 -86 -93 -88 8 -14 -2 11 6 -66 16 -82 -100 -28 35 12 70 50 93 -56 -84 33 17 71 -12 82 100 97 -33 -87 88 18 -84 55 -21 -87 4 59",
+      "output": "0"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "149\n-27 -8 88 58 1 8 -56 47 80 -14 52 -36 -51 -1 -41 -59 83 -35 -17 57 97 54 55 98 -9 -32 71 -38 -34 -62 -46 49 -13 93 -10 34 -38 -49 -65 -100 4 -2 15 -87 -74 -18 -46 97 -34 12 81 12 -40 -23 -49 -97 89 66 19 98 -97 25 -86 14 47 22 -55 4 90 47 96 50 -2 31 17 44 -57 -93 5 -11 73 95 -50 -64 58 -69 -47 98 -72 37 100 49 -75 33 -31 -24 -39 94 -99 -48 -65 65 68 -76 -14 -84 79 85 30 -28 89 8 -30 -20 8 -70 25 -39 97 47 45 12 51 -88 -6 84 -58 -89 -43 29 44 -6 -83 27 -17 -70 11 -15 -43 -5 -17 -77 -28 17 44 39 -90 23 -39",
+      "output": "2"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "129\n-92 -100 87 26 -49 10 41 54 45 75 76 -52 0 -31 -81 10 65 56 30 73 -46 -39 -35 63 14 -40 90 45 -45 -32 35 -97 8 -17 20 16 22 92 -39 -30 83 -3 -27 -21 38 50 92 -58 27 65 -84 -82 -92 -3 -95 45 -37 59 -76 -25 82 52 78 -28 -98 -3 -75 22 24 -63 14 15 48 90 -79 48 66 -67 48 6 73 99 60 -36 2 -53 98 79 -41 12 -23 10 68 86 -13 33 -7 25 0 -13 59 -48 29 -80 -75 41 9 89 33 47 70 36 99 79 -37 -46 -43 81 1 -77 -69 -3 95 -67 -68 11 -74 -2 -32",
+      "output": "0"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "73\n-44 -42 -32 -27 -4 -23 91 17 -61 34 -71 -57 -98 -79 89 -97 48 -63 36 99 41 95 1 70 -63 -71 -64 95 -76 33 11 -63 22 85 -65 63 74 24 -91 64 33 23 -15 -93 -41 3 -81 50 48 64 41 -75 7 59 79 -36 -17 -10 -19 -66 77 -46 -9 76 -61 19 84 -89 -13 55 -61 -98 23",
+      "output": "4"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "165\n72 -52 -85 76 -42 -28 16 -11 -84 -82 57 37 66 92 -77 -94 6 55 -58 34 71 -66 -31 -82 77 39 23 17 -73 -64 60 98 -100 6 -85 -14 62 -96 -81 70 -54 62 -88 2 57 -57 69 75 -5 -91 -52 -5 -97 87 85 40 -82 -8 38 10 11 42 -89 76 23 -54 -32 37 -23 58 39 -33 -45 -36 61 80 -68 88 -59 93 -31 79 -15 17 32 81 -23 -53 -45 -52 52 87 -83 -22 -42 80 34 -35 -52 -19 -55 20 -26 45 -90 68 -45 -49 -31 -30 81 -36 -7 72 11 -71 90 47 53 -95 73 -91 50 55 -33 -20 -2 64 -35 -14 -5 26 94 -41 39 -31 -85 39 15 50 29 -87 43 94 -31 -74 49 15 2 91 32 82 98 -91 -14 73 70 -39 45 -16 92 60 -87 31 42",
+      "output": "0"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "199\n62 -91 20 -25 24 -41 -32 -78 -2 89 43 8 -15 11 -17 97 -47 -51 -4 6 -25 53 -75 -87 -76 1 -73 -35 -25 -91 -99 -69 -12 -60 9 -1 -68 20 31 78 -67 -39 -1 10 -24 -93 -60 -72 -31 81 77 89 -99 62 25 -95 85 77 29 12 -82 29 74 -11 79 37 11 63 57 -76 56 -63 51 -74 64 -47 40 -52 69 26 -53 -44 -13 73 13 -84 50 86 -18 -22 -9 35 -57 8 49 75 -90 80 97 -53 79 -83 68 -61 -33 0 -98 -11 63 28 56 8 73 -46 -83 -97 -76 -9 73 81 95 74 52 -3 -80 -81 11 46 -26 49 73 61 44 -2 86 -3 -84 4 22 -5 -4 97 80 72 45 -39 -4 -47 15 9 -45 -6 -88 -65 87 -9 -19 90 32 -60 78 33 91 40 -35 -84 -83 -95 -52 -38 -29 -23 54 -44 7 -7 80 -38 94 22 31 49 -48 8 -58 -61 15 38 -74 97 76 -30 -56 18 40 -51 22 -21 -41",
+      "output": "0"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "85\n-75 -100 -63 69 -80 64 -1 -76 -93 49 22 -62 83 -59 -93 -17 -94 65 -5 85 21 -26 -4 -70 13 98 -47 82 -44 43 4 34 -71 51 -50 -67 -57 -75 -97 -1 -26 13 -69 -40 47 73 56 59 -57 92 26 8 -6 5 -62 -10 38 66 1 -42 80 -82 30 32 57 46 78 -40 -65 -96 61 -76 44 -47 -86 -28 -34 -22 21 50 6 7 -53 13 44",
+      "output": "0"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "77\n-63 98 90 20 96 -73 66 -29 8 34 17 -80 31 70 -24 15 -98 -11 -8 68 4 88 48 -50 21 52 65 -4 39 31 32 -63 -80 -21 -47 -37 92 -33 -44 -84 -100 23 -62 -85 -40 -94 10 -75 -51 59 15 59 -28 47 67 32 62 38 -97 51 23 -76 83 75 -97 -58 -71 -1 -19 83 -44 27 57 63 -37 74 58",
+      "output": "1"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "231\n48 -43 14 -22 19 -66 -65 20 -39 19 -61 59 -77 -33 61 81 -7 39 -6 68 37 -66 100 -94 40 -77 22 91 51 40 -46 -7 -36 85 -1 -31 31 1 -54 4 36 64 43 44 -61 -60 -47 18 21 -21 -10 17 7 81 -80 -100 -58 -15 -73 -72 -27 64 -77 -24 -99 -66 97 31 -10 74 1 25 -39 68 -50 -1 -15 -29 -55 -19 89 -99 -20 30 88 51 61 -45 -32 -61 99 68 -79 -3 78 -44 68 -13 -8 -58 -48 65 35 -64 -26 88 31 12 -94 64 -81 -57 -11 63 -57 -77 44 -39 77 -13 -14 71 48 88 -100 95 -29 19 -67 -23 59 61 91 -6 -76 20 75 -68 45 46 -33 25 0 5 -25 -29 -51 94 -46 34 64 -57 31 14 82 38 -69 15 -1 -19 39 90 -37 -81 91 -17 87 -15 32 -35 -59 -61 46 63 -49 -3 -31 -8 -41 -87 13 -11 60 -2 -98 -41 95 50 51 19 -6 -14 -12 -34 60 32 -45 56 81 -28 -23 -98 62 15 36 -7 -21 77 -41 -59 23 -66 -68 56 44 -48 -34 49 -26 -67 -92 -29 35 -95 50 100 -4 90 4 -59 3",
+      "output": "0"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "99\n11 12 -63 71 49 29 -70 -71 -5 88 84 89 -63 -39 -67 37 -47 -24 -4 -27 -25 -60 36 -61 -41 35 -92 -40 71 70 94 100 -4 -86 92 -19 8 -9 90 -30 -3 -45 -27 82 -29 -62 -11 -91 -38 -8 28 -64 -68 -5 -45 15 -82 -29 25 91 -96 -26 -68 58 -38 -14 36 -99 57 -98 -14 -61 -52 -82 15 0 91 -77 9 59 54 97 -71 66 80 12 -11 -10 -7 -38 63 -93 -29 93 38 70 -95 -44 74",
+      "output": "1"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "252\n-50 -13 -14 -93 99 8 21 -91 69 -45 -65 -3 57 45 -53 82 -69 66 -23 46 -85 -87 32 13 52 -34 74 14 -14 -96 -100 -23 62 74 100 74 -39 -97 97 51 -6 -26 48 69 -34 -55 -78 -15 18 37 -3 97 83 -18 32 -11 42 37 39 -1 -69 66 0 32 -21 -6 -25 -37 -82 -58 37 46 72 27 -30 44 -60 59 84 52 86 9 -32 -17 -41 -19 53 -4 -44 51 77 -42 34 28 47 94 -95 -16 -98 32 16 -89 -73 92 22 60 63 -79 -96 -2 52 39 96 69 53 73 74 -26 -25 -30 -81 60 70 55 -49 -70 -92 -93 61 80 11 62 -35 53 -57 -33 80 -75 30 -71 -51 -69 39 -21 24 -95 49 64 21 81 -29 28 -22 15 41 82 -93 69 41 97 80 -77 74 -37 -57 61 -48 25 -4 -22 -85 -78 -68 -21 47 -15 64 11 -1 -21 62 72 -99 64 89 -28 -46 56 91 89 91 -39 13 -41 -99 -24 -5 84 -89 0 39 74 -97 -16 74 15 67 47 25 83 -15 -26 -80 -30 -81 -51 -73 91 -85 26 57 -10 96 82 -75 34 -55 66 28 -80 68 2 -10 -25 -83 26 -38 65 84 33 -71 18 -70 -73 -11 54 68 -65 85 34 -31 69",
+      "output": "1"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "72\n-73 86 -87 -100 -1 -100 -71 17 28 -39 -79 -52 -56 25 -12 -49 -91 70 89 18 -82 -4 50 -74 54 82 49 66 -36 -100 86 -18 5 78 -7 35 -94 99 -12 1 -90 20 26 -73 -52 31 38 -41 80 -10 39 -55 91 -12 78 53 -47 -15 98 93 -47 37 10 81 84 85 -67 42 13 -87 -5 87",
+      "output": "1"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "79\n-35 -41 56 58 83 -29 71 64 -1 -13 -18 42 -50 78 -42 -10 93 66 -98 -30 45 2 37 -24 -98 27 49 -20 -38 30 44 99 6 -54 -21 45 68 12 -65 100 44 -88 15 84 -33 42 97 52 11 -85 -52 91 -68 49 33 47 -76 43 2 70 98 99 -89 85 45 -12 58 -14 14 12 -31 -21 59 75 -54 -70 -35 93 -13",
+      "output": "0"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "279\n36 -11 -2 93 48 -34 19 16 -67 30 60 -53 18 -63 -10 5 72 66 -31 62 90 53 -46 49 -28 10 94 -100 -91 81 15 81 -46 4 -63 56 81 1 -92 -46 100 -88 -1 83 58 12 49 34 -30 -64 -97 -47 5 42 38 6 -100 -66 -10 -87 8 -18 32 93 45 58 -37 -35 60 23 -18 87 -14 96 9 -52 -4 -89 -79 -3 -88 -64 -31 46 9 -84 -70 -98 -47 -59 -15 95 -92 -96 -46 21 75 26 -6 -93 -45 -66 84 -8 -53 62 99 20 50 -41 -94 -26 -37 -20 -10 30 94 41 -88 -57 27 1 43 -31 100 82 -38 22 -97 -38 59 74 79 64 25 2 -74 -29 88 -26 78 0 -30 96 76 -40 -96 96 -12 7 27 87 14 -37 -57 68 -92 76 -94 -97 80 98 -96 -44 81 -34 -17 0 58 62 17 95 -21 13 -59 -53 96 -54 -34 -62 -35 38 84 43 -9 -45 83 -76 -95 -23 99 -72 45 41 -7 -48 -46 30 -100 24 69 51 -62 66 94 -98 -82 -32 -43 -12 -55 -44 37 -20 57 76 32 -17 72 76 -99 5 -82 12 -71 -19 -97 -39 32 65 85 65 73 -68 -79 -25 1 100 61 49 89 -89 -72 51 -43 -88 89 4 -5 -69 -61 60 -55 -95 10 -81 -46 83 -72 -14 -13 -86 9 66 -23 -19 52 -87 -77 -35 -2 -67 4 -78 -84 25 19 -60 84",
+      "output": "0"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "165\n-66 -39 -74 20 -70 -47 85 75 32 92 78 -68 34 47 -88 -77 81 -55 29 -25 -78 -10 22 21 -88 3 26 -11 58 -4 -85 -24 92 -88 92 -99 -13 -48 -84 -49 -36 -72 75 9 -74 -40 0 90 69 57 -31 58 100 -11 92 -39 -89 -86 91 -50 47 42 21 22 100 -97 -91 54 89 32 -52 76 46 94 -40 -72 -41 -20 43 -35 22 21 5 62 -2 -92 31 59 -11 -3 57 25 -99 67 4 -39 -17 -70 69 29 48 54 88 29 59 66 92 -95 -30 60 -23 -93 8 24 84 91 1 22 -69 71 26 -34 -11 29 81 90 33 -22 -45 69 76 -18 -81 3 -94 46 80 -99 -61 59 -66 -19 -98 27 87 -72 -32 51 -67 -71 -53 7 -9 -81 67 82 -22 -44 42 8 22 70 50 71 -2",
+      "output": "1"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int findMaxPeakIndex(vector<int>& nums) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<int> nums(n);\n    for (int i = 0; i < n; i++) cin >> nums[i];\n    Solution sol;\n    cout << sol.findMaxPeakIndex(nums) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int findMaxPeakIndex(int* nums, int numsSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n",
+      "footer": "\nint main() {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int) * (n > 0 ? n : 1));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", findMaxPeakIndex(a, n));\n    free(a);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int findMaxPeakIndex(int[] nums) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.findMaxPeakIndex(a));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def findMaxPeakIndex(self, nums: list[int]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = map(int, tokens)\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.findMaxPeakIndex if sol and hasattr(sol, 'findMaxPeakIndex') else globals().get('findMaxPeakIndex')\n    print(fn(a))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    findMaxPeakIndex(nums) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++];\n    const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.findMaxPeakIndex === 'function') ? sol.findMaxPeakIndex.bind(sol) : (typeof findMaxPeakIndex === 'function' ? findMaxPeakIndex : null);\n    if (fn) console.log(fn(a));\n}\nmain();\n"
+    }
+  }
+}

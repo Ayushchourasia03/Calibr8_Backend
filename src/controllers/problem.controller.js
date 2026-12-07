@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/ApiError.js";
+import { paginate } from "../utils/pagination.js";
 import { getUserTemplate } from "../utils/codeBuilder.js";
 import { resolveProblem, listAllProblems } from "../utils/problemResolver.js";
 
@@ -18,10 +19,12 @@ export const getAllProblems = async (req, res, next) => {
       ...req.query,
       userId: req.user?.id,
     });
+    const { items, meta } = paginate(data, req.query);
     res.status(200).json({
       success: true,
-      count: data.length,
-      data,
+      count: items.length,
+      ...meta,
+      data: items,
     });
   } catch (err) {
     next(err);
