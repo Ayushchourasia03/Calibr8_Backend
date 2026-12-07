@@ -297,6 +297,7 @@ async function loadCatalogUncached() {
       slug: true,
       title: true,
       difficulty: true,
+      points: true,
       tags: true,
       solvedCount: true,
       createdAt: true,
@@ -337,7 +338,6 @@ async function loadCatalogUncached() {
         stats?.total > 0
           ? Math.round((stats.accepted / stats.total) * 1000) / 10
           : null,
-      points: pointsForDifficulty(problem.difficulty),
     };
   });
 }
@@ -417,11 +417,4 @@ function filterCatalog(problems, { search, topic, status }) {
   }
 
   return problems;
-}
-
-function pointsForDifficulty(difficulty) {
-  const normalized = String(difficulty || "").toLowerCase();
-  if (normalized === "medium") return 25;
-  if (normalized === "hard") return 50;
-  return 10;
 }

@@ -50,7 +50,7 @@ const tx = {
 const dayOne = new Date("2026-10-29T23:59:00.000Z");
 const firstReward = await applyAcceptedSubmissionReward(tx, {
   userId: user.id,
-  problem: { id: "problem-1", difficulty: "Easy" },
+  problem: { id: "problem-1", difficulty: "Easy", points: 10 },
   now: dayOne,
 });
 assert.equal(firstReward.awarded, true);
@@ -63,7 +63,7 @@ assert.equal(firstReward.stats.scoreUnits, 100);
 
 const duplicateReward = await applyAcceptedSubmissionReward(tx, {
   userId: user.id,
-  problem: { id: "problem-1", difficulty: "Easy" },
+  problem: { id: "problem-1", difficulty: "Easy", points: 10 },
   now: new Date("2026-10-30T12:00:00.000Z"),
 });
 assert.deepEqual(duplicateReward, {
@@ -80,7 +80,7 @@ assert.deepEqual(duplicateReward, {
 
 const nextDayReward = await applyAcceptedSubmissionReward(tx, {
   userId: user.id,
-  problem: { id: "problem-2", difficulty: "Hard" },
+  problem: { id: "problem-2", difficulty: "Hard", points: 25 },
   now: new Date("2026-10-31T00:01:00.000Z"),
 });
 assert.equal(nextDayReward.awarded, true);
@@ -140,14 +140,14 @@ if (process.env.DATABASE_URL) {
     const fallbackFirstReward = await fallbackPrisma.$transaction((fallbackTx) =>
       applyAcceptedSubmissionReward(fallbackTx, {
         userId: fallbackUser.id,
-        problem: { id: targetProblem.id, difficulty: "Medium" },
+        problem: { id: targetProblem.id, difficulty: "Medium", points: 15 },
         now: dayOne,
       }),
     );
     const fallbackDuplicateReward = await fallbackPrisma.$transaction((fallbackTx) =>
       applyAcceptedSubmissionReward(fallbackTx, {
         userId: fallbackUser.id,
-        problem: { id: targetProblem.id, difficulty: "Medium" },
+        problem: { id: targetProblem.id, difficulty: "Medium", points: 15 },
         now: dayOne,
       }),
     );

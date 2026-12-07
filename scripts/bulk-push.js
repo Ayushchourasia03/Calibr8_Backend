@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import prisma from '../src/config/db.js';
+import { defaultPointsFor } from '../src/utils/problemPoints.js';
 import { requireDestructiveConfirmation } from './lib/dbGuard.js';
 
 requireDestructiveConfirmation('delete and re-create every problem found in problems/');
@@ -54,6 +55,7 @@ try {
       title: p.title || slug,
       description: p.description || p.title || 'No description',
       difficulty: p.difficulty || 'Easy',
+      points: p.points ?? defaultPointsFor(p.difficulty),
       timeLimit: p.timeLimit || 1000,
       memoryLimit: p.memoryLimit || 256,
       tags: Array.isArray(p.tags) ? p.tags.map(String) : [],

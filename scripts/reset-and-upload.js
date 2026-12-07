@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import prisma from '../src/config/db.js';
+import { defaultPointsFor } from '../src/utils/problemPoints.js';
 import { requireDestructiveConfirmation } from './lib/dbGuard.js';
 
 requireDestructiveConfirmation('TRUNCATE problems, examples, testcases, code_templates and submissions (CASCADE: also daily problems, completions, solve progress and complexity profiles)');
@@ -78,6 +79,7 @@ for (const file of files) {
         title: p.title || slug,
         description: p.description || p.title || 'No description',
         difficulty: p.difficulty || 'Easy',
+        points: p.points ?? defaultPointsFor(p.difficulty),
         timeLimit,
         memoryLimit,
         tags,

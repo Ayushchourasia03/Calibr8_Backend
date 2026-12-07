@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import prisma from '../src/config/db.js';
+import { defaultPointsFor } from '../src/utils/problemPoints.js';
 import { requireDestructiveConfirmation } from './lib/dbGuard.js';
 
 if (process.argv.includes('--update') || process.argv.includes('--force')) {
@@ -87,6 +88,7 @@ async function seedProblems() {
               title: data.title || slug,
               description: data.description || data.title || 'No description',
               difficulty: data.difficulty || 'Easy',
+              ...(Number.isInteger(data.points) && { points: data.points }),
               timeLimit,
               memoryLimit,
               tags,
@@ -124,6 +126,7 @@ async function seedProblems() {
           title: data.title || slug,
           description: data.description || data.title || 'No description',
           difficulty: data.difficulty || 'Easy',
+          points: data.points ?? defaultPointsFor(data.difficulty),
           timeLimit,
           memoryLimit,
           tags,

@@ -1,11 +1,5 @@
 import { getUserHeaderStats } from "./userHeaderStats.js";
 
-const DIFFICULTY_POINTS = {
-  easy: 10,
-  medium: 15,
-  hard: 25,
-};
-
 const DIVISION_NAMES = ["Pulse", "Flux", "Prism", "Aurora", "Eclipse", "Zenith"];
 const DIVISIONS = ["I", "II", "III"];
 
@@ -41,8 +35,10 @@ export async function applyAcceptedSubmissionReward(
 ) {
   if (!userId) return null;
 
-  const points =
-    DIFFICULTY_POINTS[String(problem.difficulty || "").toLowerCase()] ?? 10;
+  const points = problem.points;
+  if (!Number.isInteger(points)) {
+    throw new TypeError("Problem has no points value.");
+  }
   const scoreAwarded = points * 10;
   const user = prefetched
     ? prefetched.user

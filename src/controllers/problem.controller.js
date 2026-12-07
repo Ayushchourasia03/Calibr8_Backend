@@ -76,6 +76,7 @@ export const getProblemBySlug = async (req, res, next) => {
         title: problem.title,
         description: problem.description,
         difficulty: problem.difficulty,
+        points: problem.points,
         timeLimit: problem.timeLimit,
         memoryLimit: problem.memoryLimit,
         solvedCount: problem.solvedCount ?? 0,

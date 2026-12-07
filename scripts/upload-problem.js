@@ -2,6 +2,7 @@ import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import prisma from '../src/config/db.js';
+import { defaultPointsFor } from '../src/utils/problemPoints.js';
 
 function mapProblemPayload(data, slug) {
   const timeLimit = data.timeLimit || data.time_limit || 1000;
@@ -92,6 +93,7 @@ async function uploadProblem(jsonPath, forceUpdate = false, testcasesOnly = fals
           title: payload.title,
           description: payload.description,
           difficulty: payload.difficulty,
+          ...(Number.isInteger(data.points) && { points: data.points }),
           timeLimit: payload.timeLimit,
           memoryLimit: payload.memoryLimit,
           tags: payload.tags,
@@ -130,6 +132,7 @@ async function uploadProblem(jsonPath, forceUpdate = false, testcasesOnly = fals
       title: payload.title,
       description: payload.description,
       difficulty: payload.difficulty,
+      points: data.points ?? defaultPointsFor(payload.difficulty),
       timeLimit: payload.timeLimit,
       memoryLimit: payload.memoryLimit,
       tags: payload.tags,

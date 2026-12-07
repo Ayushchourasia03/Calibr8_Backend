@@ -494,7 +494,7 @@ type TierReached = "Tier 0 (Failed)" | "Tier 1 (Brute Force)" | "Tier 2 (Better)
 /** Reward for an accepted submission (null when not accepted) */
 interface SolveReward {
   awarded: boolean;          // false = problem was already solved before
-  points: 0 | 10 | 15 | 25;  // easy / medium / hard (0 when not awarded)
+  points: number;            // the problem's stored points (0 when not awarded)
   scoreDelta: number;        // points × 10 (scoreUnits added)
   coinsEarned: number;       // 0, or 2 if this also completed today's daily problem
   stats: UserHeaderStats;    // stats AFTER the update
@@ -1067,7 +1067,7 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
 | `topicSlug` | `dsaTopic.slug`, else the slugified `topic` |
 | `tags` | the stored tags, or `[topic]` when there are none (and the topic is not "Other") |
 | `acceptanceRate` | accepted ÷ all submissions of the problem (every status, including PROCESSING and ERROR) × 100, rounded to one decimal; `null` when there are no submissions |
-| `points` | 10 for Easy, 15 for Medium, 25 for Hard |
+| `points` | `problems.points` (also returned by `GET /api/problems/:slug`) |
 | `timeLimit` | milliseconds |
 | `memoryLimit` | megabytes |
 
@@ -1839,6 +1839,8 @@ Deletes the caller's link for that provider (lowercased). An account without a p
 Source: [src/utils/acceptedSubmissionReward.js](src/utils/acceptedSubmissionReward.js).
 
 - "First solve" means the `user_problem_progress` row does not exist yet; its primary key is `(userId, problemId)`. Later accepted submissions of the same problem award nothing.
+
+A solve awards `problems.points`, editable per problem. The values below are only the starting values for new problems.
 
 | Difficulty | `points` | `users.score` increment (scoreUnits = points × 10) |
 |---|---|---|
