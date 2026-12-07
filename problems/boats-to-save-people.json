@@ -1,0 +1,244 @@
+{
+  "slug": "boats-to-save-people",
+  "title": "Boats to Save People",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Two Pointers",
+    "Greedy",
+    "Sorting"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Each boat carries at most 2 people with combined weight <= limit. Given people weights (each <= limit), return the minimum number of boats.\n\nInput Format:\nFirst line: n limit\nSecond line: n space-separated weights\n\nOutput Format:\nSingle integer minimum boats",
+  "examples": [
+    {
+      "order": 0,
+      "input": "people = [1, 2], limit = 3",
+      "output": "1",
+      "explanation": "1 + 2 <= 3."
+    },
+    {
+      "order": 1,
+      "input": "people = [3, 2, 2, 1], limit = 3",
+      "output": "3",
+      "explanation": "(1,2), (2), (3)."
+    },
+    {
+      "order": 2,
+      "input": "people = [3, 5, 3, 4], limit = 5",
+      "output": "4",
+      "explanation": "One per boat."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2 3\n1 2",
+      "output": "1"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 3\n3 2 2 1",
+      "output": "3"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4 5\n3 5 3 4",
+      "output": "4"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "16 141\n2 13 23 44 96 115 108 123 73 6 102 137 72 11 13 46",
+      "output": "8"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "20 110\n94 39 43 54 42 72 70 107 75 100 96 67 35 103 72 20 13 110 38 57",
+      "output": "13"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "13 181\n140 112 160 31 60 122 110 135 63 56 62 19 22",
+      "output": "7"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "10 144\n29 130 60 23 4 95 41 101 124 67",
+      "output": "6"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "16 94\n72 74 23 55 75 15 35 53 26 73 41 62 85 19 22 17",
+      "output": "9"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "5 172\n161 11 169 22 32",
+      "output": "3"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "16 54\n54 9 35 31 21 8 51 31 10 6 37 11 11 13 1 53",
+      "output": "9"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "13 92\n70 23 73 31 54 10 12 69 7 34 80 67 58",
+      "output": "7"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4 126\n17 111 62 58",
+      "output": "3"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "16 157\n6 5 82 82 57 5 104 26 12 95 40 66 103 151 42 3",
+      "output": "8"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "19 27\n24 21 18 8 27 1 5 2 23 5 12 22 18 15 11 4 4 24 21",
+      "output": "11"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "13 79\n56 45 48 10 7 29 48 54 9 39 59 33 72",
+      "output": "8"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "74 189\n80 119 58 135 138 29 102 110 39 145 96 130 165 178 132 72 96 183 99 85 149 29 2 132 42 135 167 40 120 130 61 132 6 79 169 151 183 91 83 17 165 22 174 26 176 79 88 5 77 6 41 2 106 185 119 57 111 167 61 36 23 142 137 166 59 8 1 162 98 138 18 126 16 95",
+      "output": "40"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "117 162\n125 71 30 113 127 106 4 161 87 141 103 90 77 140 88 148 115 35 159 22 43 142 138 39 16 68 141 119 47 6 149 51 17 94 142 64 109 50 76 150 90 13 136 107 96 19 148 151 83 103 131 85 70 160 126 26 30 8 84 128 157 3 121 105 151 142 74 116 97 26 35 29 40 135 71 148 108 49 72 20 145 4 131 107 138 24 44 103 7 8 30 70 98 156 60 16 81 134 118 132 100 15 13 151 160 45 4 112 73 45 131 113 80 139 81 121 15",
+      "output": "68"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "290 170\n88 115 139 70 51 118 100 87 132 56 62 67 73 52 115 1 35 157 93 99 73 118 20 48 33 37 8 44 96 37 38 105 82 147 119 19 24 129 137 90 24 34 151 7 151 126 32 14 142 166 120 82 113 31 15 138 79 38 164 64 81 140 35 25 8 28 168 105 130 56 125 74 164 30 42 24 13 89 106 92 86 140 133 83 170 119 112 166 121 163 74 3 70 5 61 101 92 151 160 107 12 164 120 149 61 96 127 11 82 130 113 128 121 154 128 128 19 9 86 169 77 20 127 43 151 75 165 27 22 18 128 43 4 37 41 25 128 161 24 12 25 18 119 38 133 74 93 139 130 12 86 121 91 112 106 7 170 35 7 29 138 113 101 164 115 114 13 28 154 30 109 53 121 116 139 104 148 67 9 105 135 99 127 109 22 139 42 36 70 167 44 17 69 29 97 112 27 158 24 87 156 62 153 140 65 28 141 119 165 89 18 83 21 77 87 157 128 16 46 87 64 159 5 94 94 2 127 101 114 100 97 66 35 151 8 91 160 123 38 73 151 55 85 22 125 91 49 56 39 42 131 97 123 127 75 50 126 54 23 75 85 50 120 110 86 66 108 47 130 10 34 148 45 13 166 112 122 124 129 48 123 51 50 152 144 107 52 36 46 169",
+      "output": "154"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "103 148\n2 99 13 115 134 117 102 112 117 56 100 35 85 121 34 85 31 138 123 125 107 82 126 132 110 43 20 50 41 106 59 68 95 58 68 136 119 37 103 85 80 60 37 131 16 52 135 111 66 8 88 107 7 83 129 129 143 142 20 125 106 137 11 133 134 18 116 124 137 33 84 33 17 57 36 45 147 37 93 72 108 5 52 38 123 21 41 1 97 59 32 8 57 121 84 119 59 81 29 141 51 61 102",
+      "output": "58"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "89 35\n3 24 5 7 30 33 15 16 29 21 15 20 14 15 14 19 30 35 15 32 13 23 28 29 14 2 11 15 28 32 16 1 26 8 6 17 9 12 23 3 13 2 31 1 24 4 35 31 5 28 20 25 11 3 30 31 13 33 22 32 21 17 17 17 5 13 11 16 12 11 22 5 23 22 29 13 22 22 23 21 17 23 6 3 5 19 13 15 7",
+      "output": "46"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "86 121\n99 41 19 23 110 75 25 70 70 84 29 16 31 81 51 28 5 8 76 18 14 93 32 18 12 14 78 19 46 76 114 1 65 94 19 70 42 120 67 28 12 93 63 55 16 53 92 73 100 26 42 13 56 34 10 63 88 35 2 46 87 55 26 85 92 115 12 56 43 70 117 70 14 85 57 24 66 120 19 18 102 56 46 7 31 105",
+      "output": "44"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "152 61\n44 27 13 38 32 28 47 32 32 10 6 35 5 14 41 7 34 27 22 23 22 22 21 42 32 31 50 27 42 55 34 13 39 9 43 50 55 25 9 22 10 60 42 31 15 20 36 27 11 40 26 24 29 36 14 42 40 17 10 34 31 15 35 16 57 44 59 20 7 9 10 47 24 14 54 50 9 45 22 21 33 51 52 3 57 46 59 16 19 61 26 37 4 17 34 11 49 17 25 54 26 31 48 55 12 1 9 52 41 52 22 42 3 12 45 31 49 59 52 9 58 10 2 42 16 56 26 43 22 40 24 38 15 19 12 37 57 43 24 58 17 36 37 33 58 43 13 23 16 19 28 45",
+      "output": "80"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "166 71\n60 56 45 41 58 47 34 34 15 4 71 31 54 23 18 65 70 18 1 26 60 7 23 11 21 42 39 64 35 5 31 1 17 56 17 14 9 6 64 10 11 8 18 54 7 12 13 39 52 61 35 11 40 46 2 4 71 37 71 63 66 58 57 1 71 32 51 16 26 8 12 58 31 6 42 12 71 61 1 54 65 51 63 28 62 48 57 50 17 65 71 30 62 20 9 1 27 31 23 45 23 1 48 29 16 47 50 40 31 57 30 69 17 48 71 4 47 56 13 10 67 65 2 46 50 30 33 60 5 20 61 64 31 17 44 44 46 66 27 63 45 1 27 63 65 35 11 46 35 51 39 14 68 3 46 55 68 59 15 40 15 31 51 2 62 23",
+      "output": "89"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "270 29\n23 11 14 2 29 5 6 14 16 23 9 5 18 11 4 13 3 7 15 29 11 22 3 15 13 7 26 16 15 29 25 13 20 24 25 2 2 15 15 27 7 3 27 4 29 22 26 8 3 22 9 14 28 1 5 9 24 26 25 13 27 3 20 8 9 16 17 25 22 2 9 22 14 24 4 16 10 1 23 22 20 10 24 15 24 6 24 24 24 14 23 8 11 18 3 3 18 7 21 12 29 11 24 20 10 9 17 1 29 16 12 23 15 2 28 9 10 13 22 5 13 2 12 4 24 20 13 14 14 25 12 22 1 20 22 22 5 20 15 18 1 20 10 1 6 13 18 4 2 14 29 22 3 15 27 16 28 16 26 19 22 26 27 25 7 24 29 8 28 2 21 26 7 3 27 26 11 9 25 8 23 24 26 8 19 17 8 19 6 19 14 20 7 4 16 24 9 10 24 22 29 14 18 28 3 14 8 16 14 27 23 1 15 15 5 19 13 29 24 1 17 15 29 12 21 23 19 18 1 10 26 1 2 21 6 12 23 21 13 27 1 29 17 19 10 8 24 2 7 7 19 24 27 24 3 11 24 14 23 11 13 20 3 5 14 17 29 12 7 23",
+      "output": "148"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "237 64\n30 32 31 33 45 30 15 64 18 54 19 43 45 28 22 60 17 10 26 10 47 45 44 35 59 46 9 38 63 58 23 35 11 59 55 61 10 6 3 12 17 8 62 45 8 20 1 13 41 14 13 4 25 35 20 48 36 43 23 8 24 20 14 31 30 3 7 19 32 51 18 39 19 20 25 39 5 37 17 3 34 29 56 11 1 57 53 44 64 55 59 43 25 29 12 40 42 8 47 60 46 54 16 35 64 34 58 37 10 30 5 8 27 64 12 41 30 6 34 30 20 38 45 28 46 58 24 45 62 48 19 16 64 10 41 33 26 52 26 18 44 24 15 52 52 26 1 39 50 9 61 34 1 7 9 8 51 24 49 18 40 58 30 40 48 20 28 19 64 4 24 62 43 54 26 20 7 40 18 15 12 42 2 34 6 32 16 61 45 47 10 42 48 64 61 32 35 31 61 62 48 4 57 23 52 35 1 35 44 64 2 44 10 60 63 27 62 49 42 44 17 61 11 57 30 51 36 19 12 36 52 55 4 33 37 45 33",
+      "output": "125"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "137 73\n16 65 18 25 11 25 64 26 30 37 56 38 41 73 14 19 61 60 35 15 33 52 72 1 39 56 73 47 56 67 4 44 59 72 34 28 61 43 3 4 71 5 22 44 25 9 52 52 6 60 43 60 32 21 65 63 63 15 71 66 61 61 67 47 39 16 13 31 71 69 45 21 61 31 3 17 25 40 68 45 1 31 7 34 54 25 4 70 71 10 59 54 50 57 8 20 30 57 20 58 57 51 32 44 73 59 37 24 25 66 31 69 54 41 24 18 62 36 64 22 18 56 55 5 46 71 2 5 14 59 3 65 39 21 72 63 55",
+      "output": "80"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "85 188\n72 126 97 161 82 33 18 3 68 51 101 75 24 62 142 179 84 95 68 32 93 77 75 30 37 89 73 69 51 117 175 71 87 29 80 19 131 184 160 54 19 100 96 58 17 28 46 81 184 124 107 41 149 70 113 129 55 169 166 66 68 76 76 63 40 29 68 22 27 109 112 124 152 32 119 176 22 166 152 22 65 176 175 180 10",
+      "output": "46"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "147 43\n4 36 5 36 15 43 8 18 8 37 23 33 2 2 8 3 2 40 33 14 11 21 43 20 36 35 31 22 15 8 23 35 10 21 18 23 15 15 11 19 39 9 29 33 5 20 32 40 30 41 36 10 37 34 8 31 11 10 39 43 19 41 6 28 14 5 7 19 3 39 11 20 18 27 19 9 32 12 42 36 14 21 1 7 43 40 18 20 1 43 37 38 20 38 15 37 43 24 29 10 36 24 1 39 21 5 12 28 21 12 16 16 1 8 40 7 25 9 42 6 24 6 23 12 34 18 10 8 12 34 13 36 25 19 30 25 36 7 6 14 43 43 9 3 10 34 6",
+      "output": "79"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "68 99\n17 33 53 29 22 36 6 92 76 73 44 58 81 46 28 91 6 67 86 98 88 39 20 13 82 50 40 81 12 29 49 78 74 29 97 48 39 29 78 50 98 49 34 72 78 51 91 9 24 60 50 44 2 7 92 82 99 4 86 3 10 6 92 40 17 89 21 26",
+      "output": "37"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "243 90\n63 29 86 83 50 80 78 80 19 89 12 39 66 49 73 55 78 19 50 34 74 45 63 9 54 37 1 41 39 64 48 75 69 27 36 20 63 58 31 89 79 10 21 30 19 48 10 1 7 46 32 76 58 23 87 9 51 82 14 48 27 66 63 84 59 44 76 30 33 88 48 25 72 58 29 69 7 48 32 70 29 11 12 46 57 65 4 67 6 58 74 88 82 17 32 8 65 10 60 88 7 22 80 17 8 34 51 41 83 53 48 83 7 51 35 21 4 63 13 69 51 87 53 79 75 70 50 76 4 46 5 59 30 19 82 18 5 68 37 35 70 53 23 1 46 45 46 56 8 36 51 78 66 81 28 57 8 11 83 21 35 15 3 53 50 1 14 73 19 79 59 75 12 33 60 6 44 68 60 7 84 37 60 73 37 9 18 77 11 65 59 74 22 65 42 74 14 17 28 45 25 41 38 26 83 54 46 60 54 24 79 67 63 64 80 32 61 78 72 41 78 86 48 61 70 84 2 10 41 60 8 72 15 78 15 49 50 79 10 81 11 11 90",
+      "output": "135"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int numRescueBoats(vector<int>& people, int limit) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.numRescueBoats(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int numRescueBoats(int* people, int peopleSize, int limit) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", numRescueBoats(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int numRescueBoats(int[] people, int limit) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.numRescueBoats(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def numRescueBoats(self, people: list[int], limit: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.numRescueBoats if sol and hasattr(sol, 'numRescueBoats') else globals().get('numRescueBoats')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    numRescueBoats(people, limit) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.numRescueBoats === 'function') ? sol.numRescueBoats.bind(sol) : (typeof numRescueBoats === 'function' ? numRescueBoats : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

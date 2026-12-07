@@ -1,0 +1,242 @@
+{
+  "slug": "first-unique-character-in-a-string",
+  "title": "First Unique Character in a String",
+  "difficulty": "Easy",
+  "topic": "String",
+  "tags": [
+    "String",
+    "Hash Table"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a lowercase string s, find the first non-repeating character in it and return its 0-based index, or -1 if none exists.\n\nInput Format:\nSingle string s\n\nOutput Format:\nSingle integer index or -1",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"leetcode\"",
+      "output": "0",
+      "explanation": "l appears once."
+    },
+    {
+      "order": 1,
+      "input": "s = \"loveleetcode\"",
+      "output": "2",
+      "explanation": "v is first unique."
+    },
+    {
+      "order": 2,
+      "input": "s = \"aabb\"",
+      "output": "-1",
+      "explanation": "All repeat."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "leetcode",
+      "output": "0"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "loveleetcode",
+      "output": "2"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "aabb",
+      "output": "-1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "jci",
+      "output": "0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "chgeggec",
+      "output": "1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "dbeheihii",
+      "output": "0"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "bceafgdhijjidgfaea",
+      "output": "0"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "ghdcfjhddj",
+      "output": "0"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "jbgc",
+      "output": "0"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "hbjcgghibehcfajfhich",
+      "output": "9"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "dhechiebd",
+      "output": "3"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "bbijjicbbbii",
+      "output": "6"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "cicfjed",
+      "output": "1"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "ffgfighfjabhdedbgig",
+      "output": "8"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "iajh",
+      "output": "0"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "caahgbgaeabaijjajffdhdgciefciceaadehcidiebhhfgigbaagbdfjhddihefhaehcahajiiddhaabfdfidbhadhadheaifhadiibfdgbeiaaifadjjbehgh",
+      "output": "-1"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "fjicbgichfbaefhigfegbdacaciheiaahdccfcdaagcbjhidbbbedifchhejeca",
+      "output": "-1"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "ejbgigbhgjdbjaeidehhageifiddaegicghfbcchgagfgjfaiehadabhgicegbgfcfehbhgdjfaabajheifhjjaabbehffcchbcfjihcbhfe",
+      "output": "-1"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "ajddhghbcijijggbhdebecidjiffdhgacecjfadfbbfbdhjjaecdbdbfiegfhhgghcfidjgdiheefaecbjicadecedbjcgdgjf",
+      "output": "-1"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "bfdcechehgfhehejefifgaccebdidgbbaabejhcijicibjgfcgfegibbehjdgfijia",
+      "output": "-1"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "hgffagjghhjfjgehbefaidehbaigjdeh",
+      "output": "-1"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "igjacjjehbiiiiajhheibcjgggeggfibegcjiicjfbbaabfhageaedgahfgjjjhffiidcfeghhdiahebacghiifjgcebhhhjccijchfhijcjgagbbbic",
+      "output": "-1"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "hhifegfjgbbghabbcbgdaadbdcfbggfabgfhdfbfgbchghbdiagiehbjjjfehbggjbggccbjcfajajbfbgdihaagcfajdcccaejfedagedibjdjhigc",
+      "output": "-1"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "hbjeafeagdjadcdhidgfgdighccbfabagiaejehgahbc",
+      "output": "-1"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "fhgcjbhgceehegcgcheehbcfgeccjagfhcfhjagjfgaihgaiciihaifdehhifgaafajfeaaaidcibdbdceibfgdajefbeaihdbc",
+      "output": "-1"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "ffhddhgjgiciidbehjbicihaehbbfjigfiifdgcdfjhebgfhfhdcbhibgcjibhbdghah",
+      "output": "-1"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "ffhdeffeggdjcifhghjcbjfgjfhheiecdffeifehdbgajgcegbegegfgbhjcedhbhgaeefdabhdbhdebdjedddddiagbehbdjbadfgdaeccgiddbjgeiejedgjddggfheeajabfggeejihb",
+      "output": "-1"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "bffagdafdabafhdhihfeiabdcabaffbheagieaebiibdhbeiifdjgibiiijebdahgdebadjjjifiebbfajbjjadccheebhcadaadgdiaggjjbdbjdgeiajjbaefhfgfggdfgchbjjjbe",
+      "output": "-1"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "fhcficdaefechdjddjcbhhfhejfjbjigjffiadcaccfghbcaebgcfighfeaajfgahghjfdehahbcaddffdffeahhd",
+      "output": "-1"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "bdjdddifgbadbjigcbgggahjeffagaheiciihhjeafhcdjiiefejcjdagdfffgdhgcdghfdgdgcgfaiiffeeibiaedigehgfehjjceeccfjjc",
+      "output": "-1"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int firstUniqChar(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.firstUniqChar(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int firstUniqChar(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%d\\n\", firstUniqChar(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int firstUniqChar(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.firstUniqChar(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def firstUniqChar(self, s: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.firstUniqChar if sol and hasattr(sol, 'firstUniqChar') else globals().get('firstUniqChar')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    firstUniqChar(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.firstUniqChar === 'function') ? sol.firstUniqChar.bind(sol) : (typeof firstUniqChar === 'function' ? firstUniqChar : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

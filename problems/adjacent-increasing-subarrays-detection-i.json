@@ -1,0 +1,241 @@
+{
+  "slug": "adjacent-increasing-subarrays-detection-i",
+  "title": "Adjacent Increasing Subarrays Detection",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an array nums and an integer k, return true if there exist two adjacent subarrays of length k each that are both strictly increasing.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [2, 5, 7, 8, 9, 2, 3, 4, 3, 1], k = 3",
+      "output": "true",
+      "explanation": "[7,8,9] and [2,3,4] are adjacent length-3 strictly increasing."
+    },
+    {
+      "order": 1,
+      "input": "nums = [1, 2, 3, 4, 4, 4, 4, 5, 6, 7], k = 5",
+      "output": "false",
+      "explanation": "Second half is not strictly increasing."
+    },
+    {
+      "order": 2,
+      "input": "nums = [1, 2, 3, 4], k = 2",
+      "output": "true",
+      "explanation": "[1,2] and [3,4]."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "10 3\n2 5 7 8 9 2 3 4 3 1",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "10 5\n1 2 3 4 4 4 4 5 6 7",
+      "output": "false"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4 2\n1 2 3 4",
+      "output": "true"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "14 6\n13 20 14 5 18 24 16 17 23 6 20 8 8 19",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "12 2\n7 23 20 5 13 4 14 8 5 7 2 20",
+      "output": "true"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "9 2\n23 22 3 6 13 1 7 9 11",
+      "output": "true"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "7 1\n4 6 6 6 24 12 2",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "5 2\n25 22 5 11 8",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "8 2\n21 23 13 12 18 15 8 11",
+      "output": "false"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "14 4\n10 12 6 18 7 23 22 8 12 7 6 8 2 12",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "18 6\n8 23 18 3 6 9 14 4 4 22 19 22 18 3 24 1 24 23",
+      "output": "false"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4 2\n22 19 24 9",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "20 4\n4 6 24 7 17 5 24 24 22 17 19 12 21 22 8 25 23 3 15 5",
+      "output": "false"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "16 3\n14 23 6 22 1 14 25 18 20 8 11 15 23 23 11 14",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "9 1\n15 19 8 20 2 10 5 16 21",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "99 4\n10 3 12 4 18 3 17 25 6 18 2 21 11 5 1 5 3 9 7 16 24 8 24 1 11 17 5 18 25 11 24 15 1 2 12 21 11 3 21 10 20 19 7 5 25 17 22 19 4 9 5 9 13 4 25 14 18 2 24 11 14 23 12 7 22 11 22 22 22 14 18 6 6 21 10 25 20 12 18 16 25 23 2 19 15 4 10 20 24 17 14 11 2 18 18 18 10 18 11",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "154 1\n12 15 24 18 14 17 23 4 11 16 14 2 3 6 25 13 24 18 4 15 24 4 15 18 15 8 21 15 24 14 17 15 19 20 9 11 18 14 9 14 16 6 8 10 12 20 11 12 2 11 10 3 9 2 8 24 12 7 14 2 16 13 15 20 25 12 17 18 25 17 9 23 13 13 12 16 25 11 14 14 19 24 16 3 11 19 17 15 17 3 19 24 21 3 7 13 15 21 11 24 5 24 13 11 16 24 15 25 7 18 25 13 1 18 11 6 16 24 11 18 18 18 2 1 4 24 16 20 18 24 17 13 25 11 4 16 24 12 25 5 9 20 13 3 17 2 17 6 12 15 24 20 8 14",
+      "output": "true"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "128 1\n16 8 19 11 6 23 19 25 6 9 6 10 15 11 25 17 22 14 1 21 6 7 19 23 13 20 5 16 15 11 9 13 23 5 22 4 22 20 11 24 17 6 8 23 1 16 20 7 22 14 14 25 25 16 7 4 8 21 22 8 21 16 5 8 2 6 10 10 1 12 22 2 4 18 15 18 24 10 10 16 1 3 9 20 2 7 11 24 10 8 6 6 15 24 20 1 19 22 19 14 24 25 15 4 12 17 25 15 8 11 20 18 13 5 17 5 8 11 17 9 9 23 5 6 20 15 11 8",
+      "output": "true"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "62 6\n16 19 15 4 14 25 12 6 23 19 8 23 21 7 22 13 2 1 7 5 23 12 20 15 9 8 13 6 1 8 20 25 22 25 18 21 1 14 25 16 15 19 13 13 6 13 10 12 2 24 10 15 9 14 8 11 23 25 3 23 15 22",
+      "output": "false"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "155 4\n9 2 21 20 21 20 23 10 18 9 16 8 17 8 17 5 13 11 20 17 17 21 14 21 19 23 6 7 24 8 9 17 4 15 5 21 24 20 3 4 20 19 18 22 14 1 24 11 6 20 9 10 25 17 5 9 8 6 20 8 19 16 5 17 13 3 21 15 25 17 12 22 21 11 1 3 10 16 23 17 7 3 19 17 17 14 20 17 19 8 25 13 17 8 3 10 19 22 15 19 20 19 25 16 15 5 5 15 12 19 22 6 21 11 11 11 15 24 3 19 21 23 7 20 3 12 12 2 10 1 25 22 16 6 13 18 8 6 24 3 23 12 12 24 5 12 16 12 25 12 21 20 24 2 7",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "122 2\n19 23 20 2 12 11 15 4 14 1 16 2 24 12 3 21 13 2 11 21 23 8 14 11 21 15 2 5 4 2 15 6 12 20 6 14 2 24 9 12 5 12 2 12 5 1 9 6 6 10 1 8 4 4 11 24 18 5 6 7 23 21 5 7 11 21 21 19 9 12 15 25 17 22 24 19 2 8 3 24 10 18 19 11 12 17 20 23 25 8 25 12 10 2 4 20 2 10 18 18 21 15 21 15 15 4 11 21 1 5 3 19 14 23 9 1 24 5 7 4 15 19",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "161 3\n24 14 15 18 8 7 18 17 18 18 9 12 17 10 19 7 23 20 13 6 17 7 6 4 15 17 13 20 12 6 10 21 7 9 5 22 20 19 9 24 3 25 12 7 18 14 13 6 20 15 24 24 10 16 13 24 3 24 25 12 17 15 15 22 10 19 2 25 17 20 21 1 25 10 13 25 13 18 9 14 3 5 13 9 22 9 1 17 2 15 6 2 10 14 11 21 17 7 19 18 15 17 4 13 1 14 18 1 1 24 7 18 17 15 18 18 23 8 10 21 24 23 18 25 21 25 19 5 21 21 7 13 23 7 23 4 21 25 5 6 7 7 8 20 13 25 12 7 21 23 19 24 23 25 21 24 7 19 13 4 21",
+      "output": "true"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "38 2\n20 13 1 12 23 21 23 4 18 9 21 23 14 3 22 8 2 14 1 3 20 3 18 24 2 3 15 23 14 1 13 1 22 21 22 22 20 7",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "131 2\n3 10 18 13 11 5 1 3 4 15 3 2 5 9 17 10 23 20 12 7 21 3 17 14 23 23 4 22 24 4 24 16 8 18 1 23 10 21 10 5 10 25 2 1 5 11 8 10 9 21 6 7 3 1 20 12 24 10 22 23 19 11 8 7 19 13 22 1 3 12 7 8 13 11 10 1 22 23 19 5 17 23 18 16 3 5 2 25 1 12 12 3 16 19 19 10 4 8 12 1 24 21 6 20 5 4 25 20 15 3 23 25 16 16 23 10 5 4 23 23 24 22 24 10 6 19 7 24 16 14 24",
+      "output": "true"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "165 2\n25 2 7 25 24 10 21 18 8 12 22 6 21 18 19 12 24 25 9 12 25 19 8 6 19 18 19 18 19 13 4 8 9 22 24 9 6 15 7 21 13 23 23 1 8 1 2 12 22 7 25 5 19 23 3 15 24 17 16 9 15 8 16 17 16 24 10 15 24 2 25 16 15 11 4 21 1 21 25 16 14 25 22 17 16 24 19 8 11 13 9 21 19 15 14 20 21 23 17 23 16 23 15 25 6 1 16 22 24 3 9 20 25 16 14 9 19 23 23 14 25 7 16 22 2 15 3 4 10 16 8 11 10 15 7 22 25 12 6 22 5 22 2 16 12 24 25 12 19 9 25 15 9 24 3 14 10 14 17 23 1 7 8 4 25",
+      "output": "true"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "40 4\n11 5 6 21 21 23 2 11 7 15 25 17 7 22 7 1 24 1 3 11 9 16 18 20 23 18 6 1 25 17 10 17 23 25 15 9 5 8 18 21",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "79 4\n24 13 20 23 9 21 4 9 5 4 4 22 9 6 14 22 3 9 19 8 3 10 19 12 16 13 18 18 22 23 7 23 13 20 3 8 17 22 24 13 9 20 6 4 19 25 23 4 24 16 1 9 2 10 12 11 5 2 17 14 15 12 7 25 10 9 25 1 20 9 5 12 15 21 5 18 7 5 18",
+      "output": "false"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "176 4\n17 11 19 10 10 19 13 19 20 16 7 24 14 11 12 17 11 6 16 22 4 24 3 14 19 3 21 5 7 7 14 9 15 10 4 17 24 11 5 18 8 15 10 24 9 5 17 19 20 12 6 15 22 8 2 20 21 11 19 21 20 17 18 4 5 7 18 2 6 13 22 6 5 23 15 20 9 15 3 6 13 7 13 2 19 15 21 12 13 24 25 15 14 13 2 7 15 8 4 6 4 3 16 3 2 10 14 14 5 9 19 25 7 2 21 25 23 6 18 17 1 23 24 20 12 1 23 23 8 16 22 11 7 11 12 25 10 5 2 8 17 22 21 4 3 4 25 14 24 20 21 3 17 23 8 22 21 6 24 16 12 7 18 8 23 22 6 8 17 22 25 6 21 3 24 4",
+      "output": "true"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "157 3\n12 13 7 1 4 9 14 23 16 5 24 15 5 7 14 3 4 2 2 1 12 7 9 8 6 13 23 17 24 16 14 25 7 25 2 18 14 17 23 9 17 5 13 10 22 21 12 23 8 12 13 13 18 19 19 23 22 8 11 21 3 14 15 20 25 21 2 23 14 5 20 1 7 7 6 11 18 17 17 11 19 19 15 4 5 12 6 10 25 20 25 14 25 4 13 4 22 6 22 19 17 18 8 1 7 23 4 5 17 8 25 6 20 17 12 24 2 23 2 21 18 5 11 9 11 21 16 18 14 25 15 12 4 21 10 25 16 15 12 20 1 18 18 19 3 14 23 24 8 7 13 19 9 17 21 11 18",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "163 2\n7 12 9 6 13 4 24 2 21 11 18 15 1 11 23 17 10 4 3 13 10 16 16 19 1 5 14 11 16 8 21 5 7 13 5 10 11 14 5 6 22 20 21 4 7 21 9 1 10 22 18 11 17 17 17 23 25 17 1 19 11 4 10 13 6 3 19 11 23 4 10 19 22 22 12 25 16 13 17 12 21 20 5 15 8 21 24 2 8 7 10 10 24 11 16 24 11 11 23 8 21 14 8 11 24 24 3 1 18 3 19 3 22 25 22 18 24 11 20 9 25 13 23 7 23 16 9 1 4 1 1 20 4 4 8 3 16 10 8 15 22 13 20 14 8 4 15 1 11 12 6 17 15 3 23 11 18 17 15 22 13 5 24",
+      "output": "true"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool hasIncreasingSubarrays(vector<int>& nums, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << (sol.hasIncreasingSubarrays(a, k) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool hasIncreasingSubarrays(int* nums, int numsSize, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%s\\n\", hasIncreasingSubarrays(a, n, k) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean hasIncreasingSubarrays(int[] nums, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.hasIncreasingSubarrays(a, k) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def hasIncreasingSubarrays(self, nums: list[int], k: int) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.hasIncreasingSubarrays if sol and hasattr(sol, 'hasIncreasingSubarrays') else globals().get('hasIncreasingSubarrays')\n    print(\"true\" if fn(a, k) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    hasIncreasingSubarrays(nums, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.hasIncreasingSubarrays === 'function') ? sol.hasIncreasingSubarrays.bind(sol) : (typeof hasIncreasingSubarrays === 'function' ? hasIncreasingSubarrays : null);\n    if (fn) console.log(fn(a, k) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

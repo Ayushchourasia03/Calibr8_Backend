@@ -1,0 +1,241 @@
+{
+  "slug": "check-if-all-1s-are-at-least-length-k-places-away",
+  "title": "Check If All 1s Are at Least K Places Away",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a binary array nums and an integer k, return true if all 1s are at least k places away from each other.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated 0s and 1s\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 0, 0, 0, 1, 0, 0, 1], k = 2",
+      "output": "true",
+      "explanation": "Gaps are 3 and 2 >= 2."
+    },
+    {
+      "order": 1,
+      "input": "nums = [1, 0, 0, 1, 0, 1], k = 2",
+      "output": "false",
+      "explanation": "Last two 1s are only 1 place apart."
+    },
+    {
+      "order": 2,
+      "input": "nums = [0, 0, 0], k = 2",
+      "output": "true",
+      "explanation": "Fewer than two 1s."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "8 2\n1 0 0 0 1 0 0 1",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "6 2\n1 0 0 1 0 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 2\n0 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "15 1\n1 1 1 0 0 0 1 0 0 0 0 1 0 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "4 2\n0 0 1 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "19 5\n1 1 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "17 4\n1 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "19 3\n1 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "14 4\n1 0 0 0 0 0 0 0 1 0 0 0 0 1",
+      "output": "true"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "9 5\n1 1 0 0 0 0 0 0 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "18 1\n0 0 1 0 0 0 0 1 0 1 0 1 0 1 0 0 1 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "7 3\n1 1 0 0 0 1 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "14 5\n0 0 1 0 0 0 0 0 1 0 0 0 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "20 4\n1 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "18 4\n1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "59 3\n1 1 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "191 1\n1 0 0 0 1 0 0 1 0 1 0 1 0 0 1 0 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0 1 0 1 0 0 0 0 1 0 0 0 0 1 0 1 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 1 0 1 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 1 0 0 0 1 0 1 0 1 0 0 1 0 0 1 0 1 0 0 0 0 1 0 1 0 1 0 0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 1 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "138 2\n1 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "85 2\n0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 1 0 0 1 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "245 1\n1 1 1 0 0 0 0 1 0 0 0 1 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 1 0 1 0 0 0 1 0 1 0 0 0 0 1 0 0 1 0 0 1 0 0 0 0 1 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 1 0 1 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 1 0 0 0 1 0 0 0 0 1 0 1 0 1 0 1 0 0 1 0 0 1 0 0 0 0 1 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 1 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 1 0 1 0 1 0 1 0 0 1 0 0 1 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "113 5\n1 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "91 2\n1 1 0 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1 0 0 1 0 0 0 0 0 1 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "152 2\n0 0 1 0 0 1 0 0 1 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 1 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "182 2\n1 1 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "86 5\n1 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1",
+      "output": "true"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "85 4\n1 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "54 3\n0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "113 4\n1 1 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "167 3\n0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "88 2\n1 1 0 1 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 1 0 0",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool kLengthApart(vector<int>& nums, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << (sol.kLengthApart(a, k) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool kLengthApart(int* nums, int numsSize, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%s\\n\", kLengthApart(a, n, k) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean kLengthApart(int[] nums, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.kLengthApart(a, k) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def kLengthApart(self, nums: list[int], k: int) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.kLengthApart if sol and hasattr(sol, 'kLengthApart') else globals().get('kLengthApart')\n    print(\"true\" if fn(a, k) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    kLengthApart(nums, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.kLengthApart === 'function') ? sol.kLengthApart.bind(sol) : (typeof kLengthApart === 'function' ? kLengthApart : null);\n    if (fn) console.log(fn(a, k) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

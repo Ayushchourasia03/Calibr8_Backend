@@ -1,0 +1,243 @@
+{
+  "slug": "4sum-quadruplets-count",
+  "title": "Count Unique 4Sum Quadruplets",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Two Pointers",
+    "Sorting"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an array nums and an integer target, return the number of unique value quadruplets [a, b, c, d] with distinct indices such that a + b + c + d == target.\n\nInput Format:\nFirst line: n target\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer unique quadruplet count",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 0, -1, 0, -2, 2], target = 0",
+      "output": "3",
+      "explanation": "[-2,-1,1,2], [-2,0,0,2], [-1,0,0,1]."
+    },
+    {
+      "order": 1,
+      "input": "nums = [2, 2, 2, 2, 2], target = 8",
+      "output": "1",
+      "explanation": "[2,2,2,2]."
+    },
+    {
+      "order": 2,
+      "input": "nums = [1, 2, 3, 4], target = 20",
+      "output": "0",
+      "explanation": "Max sum is 10."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "6 0\n1 0 -1 0 -2 2",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "5 8\n2 2 2 2 2",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4 20\n1 2 3 4",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "11 -16\n-11 -5 -2 14 4 -6 -11 -16 16 12 -4",
+      "output": "3"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "13 18\n5 -14 -1 -18 -3 15 -16 11 20 -9 -5 -15 -2",
+      "output": "6"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "14 -14\n-4 16 19 18 5 16 0 2 -20 -18 -19 -2 -2 -10",
+      "output": "10"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "11 -19\n-13 3 -18 2 9 -17 8 -1 13 6 8",
+      "output": "6"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "11 -6\n9 -2 -14 1 7 6 -13 7 -16 1 4",
+      "output": "3"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "7 6\n-1 4 -1 6 10 6 10",
+      "output": "0"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "8 10\n8 2 -18 1 2 14 -11 -4",
+      "output": "0"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "9 4\n-5 -3 18 -11 3 -18 -3 4 20",
+      "output": "0"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "10 8\n12 -12 -15 18 10 9 -18 -12 18 -12",
+      "output": "0"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "13 -19\n-2 20 9 13 -7 7 12 20 -1 -18 -10 -2 2",
+      "output": "3"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "4 -7\n15 0 -9 13",
+      "output": "0"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "10 15\n14 10 2 -9 -1 -2 -14 16 -10 -3",
+      "output": "4"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "25 9\n-10 2 -13 11 11 -2 13 2 7 11 10 -16 20 16 12 -11 2 -15 -7 18 -5 -11 -18 2 -13",
+      "output": "58"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "30 -17\n-12 -12 4 -20 -13 -19 -13 20 14 -1 -15 -19 -19 -6 -13 13 -16 16 16 9 1 -19 0 -8 -4 18 10 12 -9 -3",
+      "output": "130"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "27 8\n-14 -19 20 2 19 -10 14 16 -14 7 16 20 4 3 -10 -1 -8 9 15 -12 18 14 13 -5 -4 9 5",
+      "output": "111"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "41 7\n20 -9 0 1 -12 -19 17 8 2 6 20 2 -9 16 9 -12 19 -13 -1 -18 19 -5 -19 14 10 19 -18 0 15 -3 -6 7 18 -3 4 9 11 17 6 -3 -3",
+      "output": "295"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "49 -14\n14 -10 2 15 -14 1 2 -1 -9 6 7 -18 -3 -6 8 -8 -8 5 17 -19 -2 5 -15 14 9 -14 0 -2 20 -17 17 -20 19 2 -2 10 -15 -2 -1 20 1 -9 11 -7 10 -20 13 -3 3",
+      "output": "516"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "21 13\n3 18 6 0 -3 -19 -1 -7 -13 -16 0 -3 -17 16 -15 -3 -8 -18 -10 0 -3",
+      "output": "9"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "56 13\n-9 -20 6 15 -19 -17 -18 10 19 0 -1 15 20 0 13 -10 8 14 -8 -2 -17 3 10 20 -1 -16 -10 7 3 -17 14 -19 4 -5 13 10 20 -4 6 3 -19 20 13 -2 5 -20 10 0 4 1 17 -3 14 2 6 -16",
+      "output": "455"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "37 9\n-8 9 -13 -14 14 12 13 18 11 -6 -8 14 -9 19 14 13 18 11 11 17 -15 15 7 2 -15 9 -1 -4 15 1 15 -17 -12 9 -13 11 6",
+      "output": "176"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "48 -10\n-11 14 -18 3 -9 20 -15 -15 -4 -10 1 -7 18 13 -5 -7 -9 20 -6 14 19 8 -10 -11 5 -12 -13 19 15 6 19 10 20 -10 -18 -7 20 16 -3 16 15 -3 5 5 11 -12 8 6",
+      "output": "257"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "31 8\n-13 7 -2 2 -5 11 -15 17 18 -8 -8 13 -17 -15 -16 18 -8 -20 5 -15 -16 -9 16 0 -9 -4 20 -5 16 -3 -11",
+      "output": "117"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "50 14\n7 -2 15 17 -1 -1 -9 -18 -1 15 8 -10 11 4 11 1 -18 -12 -20 0 8 14 13 18 19 -19 15 6 -15 20 8 -3 -1 19 -11 20 3 -19 1 17 -14 -12 -2 -16 -12 3 -4 -14 16 -13",
+      "output": "499"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "60 -16\n9 9 -19 -6 17 -10 15 -16 20 0 6 -8 9 -6 -11 7 2 15 -8 -16 1 14 10 12 12 -5 -8 -2 12 -4 -18 15 -15 -13 -14 1 -2 17 -15 18 16 16 7 -10 20 -4 5 -17 20 9 -1 1 -12 -11 16 -20 -1 -4 12 -3",
+      "output": "735"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "21 -9\n-14 2 16 0 2 7 -14 -17 20 -8 -4 -3 11 17 10 -10 -14 -6 10 18 -7",
+      "output": "34"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "31 -11\n7 11 18 20 -11 -20 15 -19 10 8 -4 -11 3 14 -5 -18 13 -7 18 15 -1 8 9 0 0 8 4 15 0 -4 13",
+      "output": "80"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "36 -6\n12 -8 10 4 18 -8 13 -1 -8 14 2 20 -19 -4 6 -20 6 -18 -9 3 -15 14 7 -19 -13 -20 3 -19 6 13 -19 -1 -20 -8 14 -6",
+      "output": "114"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int countFourSum(vector<int>& nums, int target) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.countFourSum(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int countFourSum(int* nums, int numsSize, int target) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", countFourSum(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int countFourSum(int[] nums, int target) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.countFourSum(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def countFourSum(self, nums: list[int], target: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.countFourSum if sol and hasattr(sol, 'countFourSum') else globals().get('countFourSum')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    countFourSum(nums, target) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.countFourSum === 'function') ? sol.countFourSum.bind(sol) : (typeof countFourSum === 'function' ? countFourSum : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

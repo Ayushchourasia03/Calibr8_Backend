@@ -1,0 +1,242 @@
+{
+  "slug": "grumpy-bookstore-owner",
+  "title": "Grumpy Bookstore Owner",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Sliding Window"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given arrays customers and grumpy (0=calm, 1=grumpy) of length n, if the owner can suppress grumpiness for a single 3-minute window (k=3, or min(3, n)), return the maximum satisfied customers.\n\nInput Format:\nFirst line: n n\nSecond line: n integers (customers)\nThird line: n integers (grumpy 0/1)\n\nOutput Format:\nSingle integer max satisfied customers",
+  "examples": [
+    {
+      "order": 0,
+      "input": "customers = [1,0,1,2,1,1,7,5], grumpy = [0,1,0,1,0,1,0,1]",
+      "output": "16",
+      "explanation": "Suppress last 3 minutes to save 1+5."
+    },
+    {
+      "order": 1,
+      "input": "customers = [4, 10, 10], grumpy = [1, 1, 0]",
+      "output": "24",
+      "explanation": "Window of 3 covers all."
+    },
+    {
+      "order": 2,
+      "input": "customers = [1], grumpy = [0]",
+      "output": "1",
+      "explanation": "Already satisfied."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "8 8\n1 0 1 2 1 1 7 5\n0 1 0 1 0 1 0 1",
+      "output": "16"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 3\n4 10 10\n1 1 0",
+      "output": "24"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1 1\n1\n0",
+      "output": "1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "15 15\n2 6 0 41 0 22 36 24 15 43 8 7 38 10 37\n1 1 1 0 0 0 0 0 0 1 1 0 1 0 1",
+      "output": "230"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "11 11\n20 4 29 12 27 27 40 9 10 41 38\n1 1 0 0 0 0 1 0 1 1 1",
+      "output": "193"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "19 19\n49 29 15 27 27 16 50 32 8 41 15 31 7 4 27 33 5 19 21\n1 1 0 1 1 0 1 1 0 1 1 0 0 0 0 1 0 0 0",
+      "output": "235"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "14 14\n43 41 44 12 28 23 17 25 22 47 17 30 13 18\n1 0 1 0 1 1 0 1 1 0 1 0 1 1",
+      "output": "234"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "6 6\n19 2 20 14 27 40\n1 1 1 1 1 1",
+      "output": "81"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "19 19\n9 35 49 17 50 18 11 14 6 2 32 23 5 31 11 18 17 27 43\n1 1 1 1 1 0 1 1 0 0 0 0 0 1 0 1 1 0 1",
+      "output": "240"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "16 16\n44 18 16 21 7 14 26 49 32 0 43 4 6 27 41 23\n0 0 0 0 0 1 0 0 0 1 0 1 0 0 1 1",
+      "output": "353"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "13 13\n1 36 30 50 47 35 2 45 26 29 42 8 10\n1 1 0 1 0 1 1 0 1 1 0 0 0",
+      "output": "268"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "12 12\n18 44 20 50 22 0 2 11 31 49 31 41\n0 0 1 0 0 1 0 1 1 1 1 1",
+      "output": "257"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "15 15\n3 13 43 43 49 11 14 25 49 4 25 37 25 30 13\n0 1 0 1 1 1 0 1 0 0 1 0 1 0 0",
+      "output": "296"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "14 14\n49 43 43 22 3 19 30 39 22 23 31 46 6 45\n0 1 1 1 0 0 1 0 1 1 0 1 0 0",
+      "output": "300"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "7 7\n41 0 19 12 45 45 0\n0 0 0 0 1 0 0",
+      "output": "162"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "85 85\n30 45 34 43 46 34 45 20 2 43 27 48 28 22 27 13 38 2 50 31 43 9 27 4 26 11 34 39 47 19 8 8 23 22 1 40 16 3 18 44 8 35 10 22 15 38 13 14 48 22 41 31 39 14 33 20 31 16 24 32 12 35 9 49 17 40 10 46 12 15 18 37 1 0 26 22 1 39 19 16 44 29 28 33 29\n0 1 1 0 1 1 1 1 0 0 1 0 0 1 1 1 0 1 0 1 1 0 1 1 1 0 1 1 0 1 1 0 0 0 0 0 1 1 0 0 1 1 1 0 0 1 0 1 0 0 0 0 0 1 0 1 1 1 0 1 1 0 0 1 0 0 1 0 0 1 1 1 1 1 0 0 1 0 1 1 0 1 0 1 1",
+      "output": "1236"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "91 91\n23 17 21 45 0 20 26 35 18 14 35 43 5 13 38 3 42 14 40 45 30 22 39 36 33 27 15 45 27 35 33 44 21 33 35 16 38 14 0 38 22 28 21 49 6 41 44 20 12 50 3 14 42 26 34 7 32 46 34 39 35 41 17 10 15 34 49 0 24 2 13 43 50 5 42 26 29 42 28 23 11 10 32 31 11 17 14 21 31 49 44\n1 0 0 1 1 1 1 1 0 1 1 0 1 1 1 0 0 0 0 0 1 0 0 1 1 1 1 1 1 0 0 0 1 0 1 0 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 0 1 0 0 0 0 1 1 1 1 0 0 0 1 0 1 0 1 0 0 1 1 0 1 0 0 0 0 1 1 1 1 0 1 1 0 0",
+      "output": "1202"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "130 130\n6 37 40 9 0 6 1 24 45 49 33 26 36 26 24 40 34 27 44 28 26 29 23 9 27 37 8 12 45 42 34 17 45 14 49 4 23 15 20 8 10 3 26 37 16 45 31 7 29 35 26 29 9 17 22 39 48 19 37 25 18 34 40 50 14 27 19 31 26 23 26 35 22 44 19 0 13 10 35 21 48 4 8 37 28 39 15 45 32 3 43 33 49 2 9 41 43 37 25 23 29 14 19 33 39 19 43 40 48 50 36 22 16 29 17 15 35 21 34 36 0 36 23 44 49 27 37 25 29 48\n0 1 1 1 1 0 0 1 1 0 1 0 1 0 1 1 0 1 0 1 0 0 0 1 1 0 1 0 1 1 1 0 0 1 1 1 0 1 0 0 1 0 0 0 0 0 0 0 0 1 1 0 1 1 0 1 0 0 0 1 1 0 1 0 0 1 0 0 0 1 1 1 1 0 0 1 0 1 0 0 0 0 0 0 1 1 1 1 1 1 1 1 0 0 0 0 1 0 1 1 0 0 1 1 1 0 0 1 0 1 0 0 1 1 0 1 0 0 0 0 0 0 1 1 0 1 0 0 0 1",
+      "output": "1973"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "148 148\n22 25 42 38 31 43 48 24 40 15 41 49 48 6 22 35 22 33 0 41 40 2 24 31 0 35 47 14 24 21 10 29 11 24 18 13 6 6 45 13 10 1 38 2 4 42 35 37 24 44 28 31 47 33 13 24 23 32 40 37 46 18 27 8 31 7 26 48 13 40 27 11 48 41 20 14 32 32 14 11 20 12 23 38 28 26 32 7 21 12 35 43 2 18 22 16 23 6 48 33 6 4 22 19 38 12 35 39 31 30 27 41 44 0 50 14 38 9 46 23 31 3 20 11 4 3 12 40 37 41 3 5 12 19 6 50 47 13 41 6 49 22 17 43 35 14 11 10\n1 0 0 1 0 1 1 1 0 1 1 1 1 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 1 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 1 0 0 1 1 1 1 1 0 1 0 0 1 1 0 0 1 0 0 1 0 0 1 0 1 0 1 0 1 0 0 0 0 1 1 1 0 1 1 1 1 0 0 0 0 0 1 0 0 0 1 1 1 1 0 0 0 1 0 1 0 0 1 0 0 0 0 0 1 0 0 1 0 0 1 0 1 0 0 0 0 1 1 1 1 1 1 0 0 0 1 1 1 1 1 1 1 0 0",
+      "output": "2212"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "183 183\n14 37 26 40 7 24 28 48 0 41 26 48 41 3 39 14 16 12 25 26 7 47 36 3 5 9 33 8 45 2 30 43 2 26 22 29 50 18 32 28 21 25 11 43 29 40 10 14 49 22 26 8 22 13 48 32 12 30 15 10 34 36 24 31 10 42 48 6 34 11 9 2 6 38 0 47 24 13 30 32 43 22 45 30 22 45 33 26 14 36 11 34 5 2 44 21 14 1 10 24 27 2 9 18 41 39 26 38 41 44 31 45 23 21 15 3 50 38 47 50 5 43 41 29 13 38 43 19 10 32 45 29 23 16 13 27 2 26 16 16 45 2 9 10 30 43 44 36 25 20 26 21 22 5 16 18 12 26 32 10 10 26 5 12 46 3 41 41 10 36 48 49 8 14 20 19 21 22 11 28 50 43 45\n0 1 0 0 1 0 0 1 0 1 1 0 0 1 1 1 1 0 1 1 0 0 0 1 1 0 0 0 1 0 1 0 0 1 0 0 0 1 0 1 1 1 1 1 0 0 1 0 0 1 0 1 1 0 1 0 1 0 0 1 0 1 1 0 0 1 1 1 1 1 0 1 1 1 0 1 0 1 1 0 0 0 1 0 0 1 1 0 1 0 0 0 1 0 1 1 0 1 1 0 0 0 1 0 0 1 1 0 0 1 0 1 1 0 0 1 1 0 0 0 0 1 0 1 1 0 0 0 0 0 1 1 0 1 1 0 0 1 1 1 1 1 0 1 1 0 0 1 1 1 1 0 0 0 1 0 0 1 1 0 1 0 0 1 1 0 0 0 0 0 1 1 0 1 0 0 0 1 1 0 1 0 1",
+      "output": "2396"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "222 222\n12 24 16 43 23 32 18 25 18 26 2 16 10 20 15 8 42 28 28 33 41 22 43 7 48 16 31 32 45 18 21 33 38 21 30 44 10 36 14 28 13 24 8 41 44 17 25 2 50 23 35 17 42 15 36 0 9 15 4 24 15 40 10 12 32 47 20 32 21 31 37 23 48 28 32 45 37 44 37 8 23 11 32 47 49 46 19 13 36 40 48 43 33 37 42 28 22 6 41 40 6 29 19 0 9 35 9 20 6 44 43 41 18 15 42 1 48 26 0 16 5 19 27 40 12 20 45 38 19 21 11 23 14 19 19 35 45 37 16 7 40 19 38 24 26 29 4 38 21 48 15 14 7 30 0 17 36 4 2 8 15 28 14 10 34 19 23 37 9 14 16 42 40 22 14 43 15 8 20 31 44 30 22 49 35 37 13 23 6 7 46 16 35 30 45 2 1 27 40 1 12 43 11 10 34 10 18 42 41 30 3 33 38 24 7 44 41 45 50 3 46 1\n0 1 1 1 0 0 1 0 0 0 0 1 1 1 0 1 1 1 1 1 1 0 0 0 1 0 1 0 1 0 1 0 0 0 0 0 1 0 1 1 1 0 0 1 1 0 1 1 1 0 0 1 0 0 1 1 1 1 1 0 0 0 0 0 0 1 0 1 0 0 0 0 0 0 0 1 0 1 0 0 0 0 1 1 0 0 0 1 1 0 0 0 0 0 1 0 1 1 0 1 0 1 0 1 0 0 0 0 0 1 0 0 1 1 1 1 1 0 1 1 0 0 1 1 1 0 0 0 1 1 1 0 1 0 1 0 0 0 1 0 0 0 1 0 1 0 0 0 1 1 1 1 0 1 1 0 1 1 0 0 0 0 0 1 1 1 0 0 0 0 1 1 0 0 0 1 1 0 1 0 1 0 0 0 0 1 1 1 0 1 1 1 0 1 1 1 1 1 0 0 1 1 1 0 1 1 1 0 0 0 1 1 0 0 0 1 1 1 1 0 0 1",
+      "output": "3075"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "81 81\n14 50 50 19 6 35 29 46 8 31 6 40 49 17 3 9 37 44 37 14 34 14 42 50 42 25 40 27 9 30 1 43 45 41 45 44 46 5 2 47 27 45 23 35 15 23 0 31 29 49 45 34 34 11 48 39 12 34 25 24 21 0 45 21 39 33 7 50 20 39 38 0 14 46 39 11 44 50 0 18 47\n0 1 1 0 0 0 0 0 1 0 0 1 1 1 0 0 0 1 0 0 1 1 1 1 1 1 0 0 0 0 0 1 0 1 0 0 0 0 1 1 1 0 1 1 1 0 0 0 1 0 1 1 1 0 0 1 0 1 0 1 1 1 0 0 0 0 0 1 1 1 1 0 1 0 1 0 0 1 0 1 0",
+      "output": "1249"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "208 208\n35 32 2 32 12 37 33 26 4 48 22 45 20 28 12 0 7 45 23 0 0 30 42 46 4 7 19 35 46 42 29 14 4 4 39 44 30 42 26 9 12 28 42 22 12 43 13 4 43 48 35 38 2 20 28 45 21 36 42 46 10 3 49 0 11 48 29 45 24 31 33 3 13 29 31 24 15 25 10 27 2 28 29 50 24 27 23 3 36 36 36 43 20 3 24 41 41 28 32 50 42 14 28 17 31 36 2 48 14 45 12 26 4 21 32 49 48 12 27 11 12 25 47 35 9 29 1 34 12 28 18 44 26 29 8 41 45 28 9 39 17 26 26 20 45 32 34 20 1 17 13 40 22 16 9 27 32 15 27 40 27 47 23 37 15 45 49 5 43 22 44 39 1 47 11 35 3 29 39 21 6 9 32 47 43 9 45 25 11 7 48 28 18 49 43 8 39 6 0 22 19 30 33 40 10 39 27 9\n1 1 0 1 1 1 0 1 0 1 0 1 1 1 0 1 0 0 1 0 0 1 1 1 0 0 1 1 0 1 1 1 0 1 1 0 1 1 1 0 0 0 0 1 1 1 0 1 0 1 1 1 1 1 0 1 0 1 1 1 1 1 1 1 0 1 0 0 0 1 0 0 0 1 1 0 0 1 0 1 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0 1 0 1 0 1 0 0 0 0 0 0 0 1 0 1 1 0 0 1 0 0 0 1 1 0 0 0 1 1 0 0 0 0 1 1 0 0 0 1 1 0 0 0 1 0 1 1 0 1 0 0 0 1 0 0 0 0 1 1 1 1 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 1 0 0 0 0 1 0 1 1 0 1 1 0 1 0 0 1 1 1 1 0 0 1 1 0 1 0 0 0 1 0 0 0 1",
+      "output": "2888"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "87 87\n12 43 5 16 5 50 16 34 2 22 30 24 9 8 39 15 14 9 10 32 4 43 48 30 10 44 41 38 28 25 37 4 11 7 20 9 28 41 2 23 0 6 50 41 33 24 13 8 39 50 16 36 37 1 38 35 0 31 26 19 11 43 2 11 23 16 18 28 16 6 42 5 16 33 25 27 38 44 43 29 50 9 25 10 43 10 23\n0 1 0 1 0 1 0 0 1 1 0 0 1 0 0 0 1 0 0 1 0 1 1 0 0 1 1 1 0 0 0 1 1 1 0 0 0 1 0 1 0 0 0 0 1 0 0 1 0 1 1 0 1 1 0 1 0 1 0 0 0 0 1 1 0 1 1 1 1 0 0 1 1 0 1 0 0 0 0 0 1 0 1 0 0 1 0",
+      "output": "1239"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "58 58\n30 35 28 1 45 15 48 22 5 44 17 47 9 43 0 8 5 19 10 41 4 7 0 18 12 17 28 4 27 14 43 1 48 8 0 18 12 25 47 38 41 22 4 19 12 31 20 6 37 8 17 28 42 30 21 4 20 15\n0 0 0 0 0 1 0 1 1 1 0 1 0 0 0 0 1 1 0 1 1 0 1 1 0 1 1 0 0 0 0 1 1 0 0 0 0 1 1 1 0 0 0 0 1 0 1 1 1 1 0 1 1 1 1 0 0 0",
+      "output": "702"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "138 138\n17 1 15 0 39 43 32 31 38 15 26 40 36 13 7 45 6 17 25 44 16 41 4 21 19 29 9 4 12 7 18 3 30 12 26 44 0 9 27 43 34 29 15 15 26 47 42 45 20 43 38 19 2 22 1 44 35 32 6 8 24 40 47 2 16 48 41 15 39 4 46 48 41 35 28 8 46 26 8 24 34 48 15 30 48 32 34 34 1 21 48 6 31 21 7 0 24 49 39 43 1 36 35 13 14 8 46 40 42 23 16 45 46 47 19 43 29 7 8 6 40 8 6 20 25 14 37 20 27 30 39 9 26 49 39 25 15 25\n0 0 1 0 1 0 1 1 1 1 0 1 1 1 0 0 0 0 0 1 1 1 1 1 1 0 1 0 1 1 0 0 0 0 1 0 0 1 1 0 0 1 1 0 0 0 1 1 0 0 1 0 0 1 0 1 1 1 0 1 1 1 0 1 1 1 0 0 1 0 1 0 0 1 1 1 0 0 1 0 0 1 0 0 0 1 1 0 1 0 1 1 1 0 1 1 1 0 1 0 0 0 1 0 1 0 1 1 1 1 0 0 1 1 1 1 0 0 1 1 0 1 0 1 1 0 0 0 1 0 0 0 1 1 0 0 1 0",
+      "output": "1737"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "73 73\n48 5 24 39 22 42 6 2 16 6 30 47 10 34 19 20 26 21 36 40 43 50 42 41 0 50 13 30 46 45 41 20 18 2 36 3 9 13 11 12 10 41 37 3 4 1 6 42 11 40 42 27 45 12 46 47 19 5 19 37 7 49 48 38 45 27 26 41 5 50 46 25 32\n0 0 1 0 0 1 0 0 0 1 0 1 1 0 0 1 0 0 0 0 1 0 1 0 0 0 0 1 0 1 0 0 0 0 0 0 1 0 0 1 0 1 0 0 0 0 0 1 0 1 0 0 1 0 1 1 0 1 1 0 1 0 1 0 0 0 1 1 1 1 0 0 0",
+      "output": "1255"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "233 233\n42 34 43 44 17 36 18 6 36 40 48 2 10 48 33 28 34 39 43 36 13 32 2 18 46 22 25 22 24 29 20 36 13 0 42 41 15 37 29 1 33 28 36 12 39 27 24 38 23 16 35 9 0 49 49 28 30 16 21 0 2 45 24 13 29 43 4 16 45 22 28 13 2 7 28 0 45 17 10 25 34 4 14 33 30 24 45 50 9 43 6 38 34 17 30 50 45 44 46 8 16 34 22 32 20 30 43 28 49 5 18 7 37 25 39 48 6 47 22 35 33 3 5 8 43 38 0 36 21 40 37 36 8 27 38 44 37 21 33 11 8 15 22 23 7 4 22 24 4 13 31 30 31 24 25 47 47 39 48 33 23 17 10 49 15 20 26 29 35 34 37 26 28 9 45 31 25 14 40 17 14 40 47 24 10 9 11 44 7 38 29 18 19 14 11 30 47 46 10 14 22 47 29 2 47 39 3 5 22 30 29 13 41 50 16 2 8 36 42 46 24 43 0 42 31 18 42 45 29 49 38 17 40\n0 0 1 0 1 0 1 1 1 1 1 0 1 0 1 1 0 1 0 1 1 0 0 1 0 0 1 0 1 0 0 0 0 1 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 1 1 1 1 1 0 0 0 1 1 1 0 1 0 1 1 0 0 0 0 1 1 1 1 0 1 1 0 0 0 1 0 0 1 1 1 1 1 0 1 0 1 0 0 0 1 0 1 0 1 0 1 1 0 1 0 1 0 0 0 0 1 1 0 0 0 0 0 1 1 1 1 0 1 1 1 0 1 1 0 0 1 0 1 1 1 1 1 0 1 0 0 1 0 1 1 1 1 1 0 0 1 0 0 1 1 1 1 0 0 0 1 0 1 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 1 1 0 0 1 0 1 0 1 1 1 0 1 1 1 1 0 0 1 0 1 0 1 1 1 0 1 0 0 1 0 1 0 0 1 1 1 1 0 0 0 1 1 1 1 0 0 0 1 0 0",
+      "output": "3171"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "106 106\n21 14 9 44 44 11 20 50 19 0 24 8 48 43 8 3 5 14 44 10 5 12 13 0 50 36 6 2 11 49 48 25 13 26 37 6 47 16 5 30 14 44 34 22 48 3 12 26 20 21 12 23 4 20 33 16 21 16 1 50 34 13 32 18 34 18 40 42 31 1 35 27 26 28 30 6 0 20 45 20 28 50 41 34 17 37 11 3 14 49 16 46 7 27 50 46 20 27 39 45 22 20 20 6 29 10\n1 1 0 0 0 1 1 0 0 1 0 0 1 0 1 0 0 1 1 0 1 0 1 0 0 1 1 0 1 0 0 1 1 0 1 1 1 1 0 0 0 0 0 0 0 0 1 0 1 1 0 1 1 1 0 0 1 0 1 0 1 0 1 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0 0 1 1 1 1 0 0 1 0 1 0 1 0 0 0 1 1 0 0 0 0 0 0 0 0 0 0",
+      "output": "1715"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "71 71\n23 2 43 26 13 6 10 37 38 14 49 22 37 7 2 3 50 15 42 42 49 33 12 39 4 15 40 35 44 19 32 22 19 4 19 4 28 40 24 27 27 36 12 41 2 35 33 5 26 13 49 18 15 32 22 39 10 33 33 32 28 30 22 22 0 27 17 4 3 30 1\n1 0 0 0 1 1 0 1 1 0 1 0 1 1 0 0 1 0 0 0 0 1 0 0 1 1 0 1 1 1 0 0 0 0 1 0 0 1 1 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 1 1 0 1 1 0 1 0 1 0 1 0 1 0 0 1",
+      "output": "1012"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int maxSatisfiedWindow(vector<int>& customers, vector<int>& grumpy) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m; if (!(cin >> n >> m)) return 0;\n    vector<int> a(n), b(m); for (int i = 0; i < n; i++) cin >> a[i]; for (int i = 0; i < m; i++) cin >> b[i];\n    Solution sol;\n    cout << sol.maxSatisfiedWindow(a, b) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int maxSatisfiedWindow(int* customers, int customersSize, int* grumpy, int grumpySize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, m; if (scanf(\"%d %d\", &n, &m) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); int* b = (int*)malloc(sizeof(int)*(m>0?m:1));\n    for (int i=0;i<n;i++) scanf(\"%d\",&a[i]); for (int i=0;i<m;i++) scanf(\"%d\",&b[i]);\n    printf(\"%d\\n\", maxSatisfiedWindow(a, n, b, m));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int maxSatisfiedWindow(int[] customers, int[] grumpy) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt(); int[] a = new int[n], b = new int[m];\n        for (int i=0;i<n;i++) a[i]=sc.nextInt(); for (int i=0;i<m;i++) b[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.maxSatisfiedWindow(a, b));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def maxSatisfiedWindow(self, customers: list[int], grumpy: list[int]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); m = next(it)\n    a = [next(it) for _ in range(n)]\n    b = [next(it) for _ in range(m)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.maxSatisfiedWindow if sol and hasattr(sol, 'maxSatisfiedWindow') else globals().get('maxSatisfiedWindow')\n    print(fn(a, b))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    maxSatisfiedWindow(customers, grumpy) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], m = tokens[idx++]; const a = tokens.slice(idx, idx + n); idx += n; const b = tokens.slice(idx, idx + m);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.maxSatisfiedWindow === 'function') ? sol.maxSatisfiedWindow.bind(sol) : (typeof maxSatisfiedWindow === 'function' ? maxSatisfiedWindow : null);\n    if (fn) console.log(fn(a, b));\n}\nmain();\n"
+    }
+  }
+}

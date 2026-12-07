@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-depth-of-binary-tree",
+  "title": "Minimum Depth of Binary Tree",
+  "difficulty": "Easy",
+  "topic": "Trees",
+  "tags": [
+    "Trees",
+    "Breadth-First Search",
+    "Depth-First Search"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a binary tree, find its minimum depth (number of nodes along the shortest path from the root node down to the nearest leaf node).\n\nInput Format:\nFirst line: n (length of level-order array)\nSecond line: n space-separated integers (-1000000 represents null)\n\nOutput Format:\nSingle integer minimum depth",
+  "examples": [
+    {
+      "order": 0,
+      "input": "root = [3, 9, 20, null, null, 15, 7]",
+      "output": "2",
+      "explanation": "Shortest root-to-leaf path is 3 -> 9."
+    },
+    {
+      "order": 1,
+      "input": "root = [2, null, 3, null, 4, null, 5]",
+      "output": "4",
+      "explanation": "Right-skewed chain of length 4."
+    },
+    {
+      "order": 2,
+      "input": "root = [1]",
+      "output": "1",
+      "explanation": "Root is a leaf."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "7\n3 9 20 -1000000 -1000000 15 7",
+      "output": "2"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "7\n2 -1000000 3 -1000000 4 -1000000 5",
+      "output": "4"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1\n1",
+      "output": "1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "10\n-14 -23 -1000000 -78 86 -73 56 -1000000 -1000000 70",
+      "output": "3"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "21\n-97 91 -22 93 -41 -1000000 69 -1000000 15 -13 46 -15 39 -1000000 -36 34 -27 -1000000 -97 -54 -40",
+      "output": "4"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "13\n66 -86 -88 85 -1000000 38 -27 44 -80 8 -82 18 86",
+      "output": "4"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "1\n69",
+      "output": "1"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "4\n82 50 17 -39",
+      "output": "2"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "3\n3 -1000000 72",
+      "output": "2"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "13\n66 -17 -17 -2 -1000000 -1000000 -3 -1000000 -99 -32 -1000000 33 -7",
+      "output": "4"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "5\n27 -1000000 -96 -1000000 54",
+      "output": "3"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4\n-96 11 -88 -35",
+      "output": "2"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "24\n-85 -91 56 -1000000 -1000000 -3 -31 -38 -1000000 -1000000 -81 88 -1000000 -1000000 -99 -92 -1000000 -1000000 -65 61 9 -87 -1000000 -87",
+      "output": "2"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3\n-4 9 -3",
+      "output": "2"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "2\n25 59",
+      "output": "2"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "132\n-23 -84 -92 92 88 -1000000 -1000000 -77 85 -58 -56 6 44 20 -98 -1000000 66 -1000000 5 34 -1000000 61 22 78 96 93 -94 -1000000 79 -77 5 75 -24 41 -96 -1000000 28 -62 -38 -45 -66 -1000000 88 72 50 -1000000 -60 -1000000 50 85 60 -1000000 -43 17 -36 -1000000 100 -40 16 -1000000 -83 -1000000 69 -21 -96 36 -11 -1000000 -66 -1000000 78 -44 69 17 -1000000 35 100 -50 85 -27 -61 22 -68 -1000000 -1000000 -1000000 -44 65 -30 -20 -1000000 -15 7 -16 -96 -55 -99 -91 -80 -1000000 97 4 -10 -28 -1000000 -1 -44 -62 -1000000 -66 87 -28 -92 10 -82 -62 51 54 -100 76 -1000000 -1000000 -1000000 -1000000 -1000000 -41 -1000000 -1000000 -5 -1000000 25 1",
+      "output": "2"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "1\n57",
+      "output": "1"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "130\n-94 34 -1000000 -57 35 -51 87 -57 -80 32 -15 41 -1000000 -59 -54 -1000000 -1000000 -25 -70 42 -1000000 -47 -1000000 89 82 47 5 -1000000 -12 -1000000 -1000000 5 -21 -30 -97 -1000000 -64 53 17 -100 -61 -25 68 -1000000 -6 -1000000 11 49 -1000000 -3 -48 -76 45 90 -5 -1000000 -1000000 -57 -1000000 88 -1000000 58 -34 -1000000 -42 26 24 6 -1000000 -1000000 -1000000 -4 49 -1000000 65 29 0 -22 -1000000 -1000000 -1000000 27 -1000000 3 79 82 -1000000 -1000000 -94 -1000000 -10 99 -25 -20 71 87 96 -1000000 -51 -1000000 -1000000 18 -1000000 -1000000 -5 -1000000 -26 87 -1000000 -13 99 69 28 -76 -1000000 -1000000 46 37 -1000000 -80 -1000000 -1000000 -49 -2 -35 -1000000 -75 20 100 -76",
+      "output": "4"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "179\n-11 -1000000 24 -64 -1000000 26 17 96 31 36 -1000000 -1000000 49 46 -52 -75 -68 89 -35 74 11 10 65 -8 -87 -19 71 70 -1000000 -81 -11 -1000000 71 91 47 63 75 -46 -76 2 91 29 -1000000 49 -64 73 11 -55 -1000000 -86 -1000000 -47 -1000000 -9 -75 -1000000 -1000000 11 -1000000 -26 17 -54 25 -1000000 -89 -39 -1000000 -35 -1000000 -1000000 -1000000 -54 53 -1000000 -1000000 -1000000 -1 -1000000 -27 38 -2 100 -10 -1000000 -1000000 -1000000 -59 27 -1000000 -1000000 -1000000 -1000000 19 -17 -1000000 -22 -34 -99 32 -79 93 -1000000 85 35 -5 77 50 81 -1000000 -60 -94 -92 57 -87 -1000000 -1000000 -1000000 -72 -1000000 80 -1000000 -64 46 -1000000 27 3 -47 -36 -1000000 -98 84 -22 90 -30 -64 -1000000 33 -85 -1000000 100 -85 74 39 4 -1000000 64 -1000000 98 -1000000 31 -1000000 -16 -1000000 -24 -79 90 -78 -80 -1000000 41 -21 61 -1000000 42 -48 -39 -1000000 -51 -1000000 -1000000 90 -48 12 -1000000 66 -12 97 24 65",
+      "output": "8"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "56\n-48 -97 79 -24 -76 -1000000 -34 -1000000 -1000000 3 87 37 -11 -80 -66 -49 54 -1000000 -85 -1000000 88 -49 -83 -47 -73 86 45 -26 18 -9 8 -1000000 -1000000 44 -52 -81 -21 11 7 97 -1000000 -32 -8 -49 -1000000 75 100 -87 -1000000 -1000000 -1000000 -24 -1000000 -1000000 -74 -41",
+      "output": "3"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "182\n-70 -1000000 57 2 -1000000 42 -94 -1000000 -1000000 -1000000 -97 6 28 85 -82 -62 -1000000 -40 -1000000 -1000000 -1000000 -58 74 -1000000 31 -51 -86 -57 -32 39 40 67 56 -19 -89 -1000000 23 91 -1000000 -1000000 -63 -1000000 -79 -27 -1000000 -1000000 -1000000 -1000000 -1000000 -1000000 -1000000 77 44 63 -75 43 -50 7 2 -1000000 74 16 -1000000 47 -7 -1000000 -17 -1000000 80 -20 7 -1000000 30 90 38 59 -1000000 -1000000 62 -1000000 30 -1000000 -1000000 76 -1000000 -17 89 -1000000 -1000000 -54 -22 -1000000 98 47 -36 79 -1000000 -1000000 -46 -67 -72 -1000000 -1000000 -1000000 -1000000 55 -50 37 -1000000 20 -78 -1000000 -81 -1000000 4 -1000000 6 -1000000 -1000000 -1000000 -1000000 -8 16 -1000000 -40 -1000000 13 -86 -1000000 -63 62 -16 -1000000 -1000000 -34 56 -42 28 32 65 87 -1000000 3 91 -50 -16 -1000000 -79 17 -82 31 29 79 86 -83 17 -71 -28 79 -1000000 20 82 -56 -64 -1000000 -82 -5 -1000000 6 -18 -1000000 63 73 -1000000 97 -95 -1000000 -1000000 25 -31 -1000000 49",
+      "output": "4"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "108\n-3 -25 -1000000 -1000000 -1 -1000000 71 -1000000 -85 15 45 75 -96 -76 -1000000 74 -20 -16 -1000000 -1000000 -1000000 35 -1000000 -16 -2 40 -3 61 -1000000 26 -1000000 -100 -49 -1000000 -1000000 -36 51 -21 61 -1000000 -1000000 -20 66 -48 -55 -97 53 -62 -1000000 75 3 -17 54 -1000000 -70 16 93 35 -93 -1000000 -33 30 -1000000 -1000000 22 40 -19 -67 62 -63 -54 -1000000 -77 -97 -15 -59 -1000000 -1000000 76 -1000000 -73 31 -67 82 -60 -1000000 -1000000 8 11 -42 -61 -1000000 -76 -58 -1000000 25 43 -1000000 53 41 -3 9 31 -1000000 4 -1000000 85 13",
+      "output": "7"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "90\n-83 26 -1000000 -1000000 -30 -1000000 -54 -14 -1000000 -1000000 68 56 -30 -73 -6 28 -47 -1000000 35 -59 -93 -1000000 85 -1000000 -44 -1 -34 -1000000 -1000000 69 84 -1000000 -13 -84 -40 -27 -1000000 44 15 46 23 83 93 0 13 -1000000 -53 -1000000 -100 -1000000 2 -75 72 -78 62 45 96 -34 -99 -31 -34 -1000000 -1000000 50 99 -35 -5 -1000000 -28 -46 -1000000 -61 -1000000 37 -1 -1000000 -41 -9 8 -1000000 79 -1000000 -20 -45 100 -88 -14 -1000000 -44 19",
+      "output": "9"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "166\n36 -1000000 77 0 -1000000 -93 33 92 54 -1000000 -89 -83 84 -1000000 -1000000 -63 27 -44 -26 -1000000 54 -61 -1000000 -8 41 -16 60 -17 -1000000 29 2 -59 -24 2 24 -10 -66 -22 -1000000 41 30 -71 99 -1000000 21 -74 1 -1000000 -1000000 -1000000 4 -70 -64 -64 -14 -1000000 -1000000 93 43 -69 39 15 -66 33 24 -52 -1000000 95 70 -1000000 -81 56 -1000000 5 -1000000 -1000000 -6 70 -8 79 28 24 -1000000 49 -54 -40 19 -77 56 79 -1000000 91 44 2 -1000000 16 -1000000 74 -1000000 99 -65 -1000000 -1000000 -42 -1000000 -79 34 25 54 55 -1000000 -17 -1000000 -1000000 -19 -79 12 82 -1000000 -19 -1000000 -81 -1000000 -35 76 -1000000 72 29 81 28 -93 -11 84 -1000000 99 -40 -1 -13 -1000000 -17 -57 -12 91 -1000000 -88 -62 -1000000 -34 -1000000 -1000000 98 -1000000 58 -1000000 -16 2 -70 -1000000 -86 -1000000 -1000000 -40 -1000000 -93 -21 -52",
+      "output": "5"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "2\n86 -75",
+      "output": "2"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "151\n-57 -1000000 31 45 41 -27 -1000000 -4 -1000000 -60 66 85 11 -1000000 -1000000 59 40 20 -1000000 13 -97 72 -1000000 -35 77 -1000000 41 -92 -1000000 22 -14 99 -42 -1000000 -1000000 -65 -77 -1000000 17 -72 -1000000 6 -1000000 49 100 94 99 -46 -1000000 -32 -90 57 -38 -75 -76 20 -93 29 -1000000 -47 61 -82 -23 71 -1000000 -1000000 49 -45 44 -1000000 -1000000 91 -63 -1000000 -1000000 -100 41 -33 -1000000 -15 -60 45 -1000000 100 -32 -1000000 -56 74 67 -1000000 1 -76 -38 -1000000 82 67 72 -7 1 -1000000 26 -35 -63 -1000000 1 -1000000 14 -1000000 -1000000 -70 32 -83 11 -90 57 37 -54 -81 -73 -51 84 -51 -1000000 -1000000 -91 -1000000 -36 -88 -91 78 -1000000 -1000000 89 -4 71 94 -38 -89 -84 -37 -1000000 -18 -26 -3 95 -1000000 -91 -1000000 14 -76 -61",
+      "output": "5"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "206\n43 2 -1000000 -57 -91 -67 -1000000 -1000000 33 -48 79 -48 -68 61 63 57 -39 -87 13 -35 78 -83 -100 -1000000 2 71 -73 -38 13 77 17 29 -81 -15 -1000000 5 -1000000 -1000000 9 -1000000 -61 -1000000 -64 -1000000 14 78 -48 36 3 -80 -1000000 -90 -1000000 15 -1000000 52 0 -1000000 -1000000 93 -82 -86 -72 -1000000 -1000000 66 -12 -19 56 -81 -69 35 -78 -68 -1000000 -99 -1000000 -84 -66 -1000000 69 -73 -1000000 53 -97 -6 29 -1000000 62 -1000000 -37 -1000000 66 -1000000 28 -3 60 32 -1000000 -1000000 -21 17 -1000000 -36 -1000000 -1000000 72 41 -1000000 -69 -1000000 -1000000 -1000000 83 35 89 58 45 -1000000 -19 -5 -55 -1000000 -36 -1000000 54 19 -19 -46 75 86 -8 -67 -56 93 -47 -46 54 -1000000 -75 -1000000 -92 -5 0 -48 -1000000 -1000000 23 59 -1000000 -87 -47 -1000000 -1000000 27 -1000000 -30 -22 96 -67 -1000000 38 67 84 46 -1000000 -5 -1000000 -1000000 -1000000 -2 -1000000 62 -1000000 59 -87 -45 -28 82 -12 24 -68 67 98 -1000000 51 -60 -48 98 63 -76 80 -1000000 -93 -1000000 -88 -1000000 95 -1000000 -53 -1000000 -50 30 -73 -26 -18",
+      "output": "7"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "65\n66 -38 -60 -1000000 -86 -10 40 -1000000 -2 -1000000 -97 -9 24 -1000000 -1000000 -1000000 -1000000 4 37 58 94 56 28 -1000000 -66 20 -1000000 24 66 3 100 80 11 -23 -25 87 67 79 -1000000 -55 -1000000 -1000000 66 18 26 -1000000 45 -4 -1000000 -29 -30 27 -1000000 -26 -35 -53 -77 28 21 87 12 -1000000 -1000000 -1000000 -15",
+      "output": "4"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "166\n32 -18 -75 -1000000 -30 -33 -1000000 15 19 -93 -14 28 -1000000 -1000000 -1000000 -70 -94 -12 -9 -72 39 10 -1000000 -1000000 84 100 -1000000 -31 -1000000 -1000000 21 -100 -1000000 -1000000 55 -1000000 85 -99 -4 68 84 -1000000 -28 -1000000 -93 24 69 -1000000 -73 -8 -9 -1000000 84 -46 -81 83 47 -1000000 -1000000 86 9 60 67 -1000000 -13 -94 -56 -66 -1000000 -88 -39 14 -58 -25 -38 -1000000 -58 75 69 43 -89 50 -40 63 -1000000 12 -1000000 -12 36 -1000000 74 43 -1000000 55 22 48 45 -15 23 24 -1000000 -74 -69 82 -1000000 -21 25 -27 -84 60 -1000000 85 -1000000 40 9 -1000000 -1000000 -1000000 63 -32 -47 -1000000 -61 10 49 46 -78 -1000000 -1000000 -66 77 25 45 -83 -32 -92 80 -1000000 8 -1000000 -1000000 84 -17 1 -1000000 -1000000 -20 -1000000 90 -1000000 -1000000 -55 34 28 76 -71 -1000000 -54 43 92 21 -72 -88 -47 -39 28",
+      "output": "4"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "58\n41 -97 -29 3 -11 -4 -1000000 74 95 -1000000 -32 -1000000 -1000000 -1000000 15 84 -1000000 -1000000 41 45 13 -91 -1000000 76 -12 -47 12 -84 67 -1000000 42 18 -1000000 -15 -26 -100 -89 -1000000 76 69 -95 -1000000 30 -1000000 6 -1000000 27 -37 97 -85 -1000000 86 -1000000 -1000000 22 -93 -49 -18",
+      "output": "3"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minDepth(TreeNode* root) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\nstruct TreeNode {\n    int val;\n    TreeNode *left;\n    TreeNode *right;\n    TreeNode(int x = 0, TreeNode *l = nullptr, TreeNode *r = nullptr) : val(x), left(l), right(r) {}\n};\n",
+      "footer": "\nTreeNode* buildTree(const vector<int>& v) { if (v.empty() || v[0] == -1000000) return nullptr; TreeNode* root = new TreeNode(v[0]); queue<TreeNode*> q; q.push(root); size_t i = 1; while (!q.empty() && i < v.size()) { TreeNode* cur = q.front(); q.pop(); if (i < v.size() && v[i] != -1000000) { cur->left = new TreeNode(v[i]); q.push(cur->left); } i++; if (i < v.size() && v[i] != -1000000) { cur->right = new TreeNode(v[i]); q.push(cur->right); } i++; } return root; }\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> v(n); for (int i = 0; i < n; i++) cin >> v[i];\n    TreeNode* root = buildTree(v);\n    Solution sol;\n    cout << sol.minDepth(root) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minDepth(struct TreeNode* root) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\nstruct TreeNode {\n    int val;\n    struct TreeNode *left;\n    struct TreeNode *right;\n};\n",
+      "footer": "\nstruct TreeNode* newTreeNode(int x) { struct TreeNode* n = (struct TreeNode*)malloc(sizeof(struct TreeNode)); n->val = x; n->left = NULL; n->right = NULL; return n; }\nstruct TreeNode* buildTree(const int* v, int n) { if (n == 0 || v[0] == -1000000) return NULL; struct TreeNode* root = newTreeNode(v[0]); struct TreeNode** q = (struct TreeNode**)malloc(sizeof(struct TreeNode*) * (n + 1)); int head = 0, tail = 0; q[tail++] = root; int i = 1; while (head < tail && i < n) { struct TreeNode* cur = q[head++]; if (i < n && v[i] != -1000000) { cur->left = newTreeNode(v[i]); q[tail++] = cur->left; } i++; if (i < n && v[i] != -1000000) { cur->right = newTreeNode(v[i]); q[tail++] = cur->right; } i++; } free(q); return root; }\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* v = (int*)malloc(sizeof(int)*(n>0?n:1)); for(int i=0;i<n;i++)scanf(\"%d\",&v[i]);\n    struct TreeNode* root = buildTree(v, n);\n    printf(\"%d\\n\", minDepth(root));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minDepth(TreeNode root) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\nclass TreeNode {\n    int val;\n    TreeNode left;\n    TreeNode right;\n    TreeNode() {}\n    TreeNode(int val) { this.val = val; }\n    TreeNode(int val, TreeNode left, TreeNode right) { this.val = val; this.left = left; this.right = right; }\n}\n",
+      "footer": "\npublic class Main {\n    static TreeNode buildTree(int[] v) { if (v.length == 0 || v[0] == -1000000) return null; TreeNode r = new TreeNode(v[0]); Queue<TreeNode> q = new LinkedList<>(); q.add(r); int i = 1; while (!q.isEmpty() && i < v.length) { TreeNode c = q.poll(); if (i < v.length && v[i] != -1000000) { c.left = new TreeNode(v[i]); q.add(c.left); } i++; if (i < v.length && v[i] != -1000000) { c.right = new TreeNode(v[i]); q.add(c.right); } i++; } return r; }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] v = new int[n]; for(int i=0;i<n;i++) v[i]=sc.nextInt();\n        TreeNode root = buildTree(v);\n        Solution sol = new Solution();\n        System.out.println(sol.minDepth(root));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minDepth(self, root: TreeNode) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\nclass TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n",
+      "footer": "\ndef build_tree(v):\n    if not v or v[0] == -1000000:\n        return None\n    r = TreeNode(v[0])\n    q = deque([r])\n    i = 1\n    while q and i < len(v):\n        c = q.popleft()\n        if i < len(v) and v[i] != -1000000:\n            c.left = TreeNode(v[i])\n            q.append(c.left)\n        i += 1\n        if i < len(v) and v[i] != -1000000:\n            c.right = TreeNode(v[i])\n            q.append(c.right)\n        i += 1\n    return r\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    v = [next(it) for _ in range(n)]\n    root = build_tree(v)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minDepth if sol and hasattr(sol, 'minDepth') else globals().get('minDepth')\n    print(fn(root))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minDepth(root) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\nclass TreeNode {\n    constructor(val = 0, left = null, right = null) {\n        this.val = val;\n        this.left = left;\n        this.right = right;\n    }\n}\n",
+      "footer": "\nfunction buildTree(v) { if (!v.length || v[0] === -1000000) return null; const r = new TreeNode(v[0]); const q = [r]; let h = 0, i = 1; while (h < q.length && i < v.length) { const c = q[h++]; if (i < v.length && v[i] !== -1000000) { c.left = new TreeNode(v[i]); q.push(c.left); } i++; if (i < v.length && v[i] !== -1000000) { c.right = new TreeNode(v[i]); q.push(c.right); } i++; } return r; }\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const root = buildTree(tokens.slice(idx, idx + n));\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minDepth === 'function') ? sol.minDepth.bind(sol) : (typeof minDepth === 'function' ? minDepth : null);\n    if (fn) console.log(fn(root));\n}\nmain();\n"
+    }
+  }
+}

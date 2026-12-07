@@ -1,0 +1,243 @@
+{
+  "slug": "count-reachable-nodes-from-zero",
+  "title": "Count Reachable Nodes From Vertex Zero",
+  "difficulty": "Easy",
+  "topic": "Graphs",
+  "tags": [
+    "Graphs",
+    "Breadth-First Search",
+    "Depth-First Search"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an undirected graph with n vertices labeled 0 to n - 1 and an edge list edges, return the total number of vertices reachable from vertex 0 (including vertex 0 itself).\n\nInput Format:\nFirst line: n m\nNext m lines: u v\n\nOutput Format:\nSingle integer count of reachable vertices",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 5, edges = [[0, 1], [1, 2], [3, 4]]",
+      "output": "3",
+      "explanation": "Vertices 0, 1, 2 are reachable from 0."
+    },
+    {
+      "order": 1,
+      "input": "n = 4, edges = [[1, 2], [2, 3]]",
+      "output": "1",
+      "explanation": "Only vertex 0 is reachable."
+    },
+    {
+      "order": 2,
+      "input": "n = 3, edges = [[0, 1], [0, 2]]",
+      "output": "3",
+      "explanation": "All 3 vertices reachable."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "5 3\n0 1\n1 2\n3 4",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 2\n1 2\n2 3",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 2\n0 1\n0 2",
+      "output": "3"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "8 13\n7 1\n3 5\n4 0\n2 3\n6 0\n3 7\n2 4\n4 3\n6 5\n1 4\n3 4\n0 5\n0 7",
+      "output": "8"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "3 1\n0 1",
+      "output": "2"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "8 3\n7 0\n7 1\n1 3",
+      "output": "4"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5 4\n1 3\n2 0\n2 0\n1 2",
+      "output": "4"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "11 14\n7 9\n9 7\n4 5\n3 10\n1 8\n9 1\n9 0\n7 4\n5 7\n10 2\n8 10\n9 5\n3 9\n4 6",
+      "output": "11"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "12 4\n5 10\n9 5\n10 6\n1 7",
+      "output": "1"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "12 9\n8 7\n8 5\n8 11\n11 7\n1 0\n2 7\n1 8\n1 2\n10 4",
+      "output": "7"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "18 5\n5 8\n2 12\n1 14\n2 1\n3 0",
+      "output": "2"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4 3\n2 1\n2 1\n1 0",
+      "output": "3"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "8 9\n6 2\n7 0\n5 7\n1 5\n3 7\n2 5\n1 7\n1 3\n7 3",
+      "output": "7"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "9 12\n6 8\n6 7\n2 0\n5 6\n4 7\n0 3\n5 4\n6 8\n1 4\n1 0\n1 4\n6 5",
+      "output": "9"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "7 2\n5 1\n1 6",
+      "output": "1"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "85 88\n16 61\n17 38\n79 40\n57 33\n33 12\n40 59\n63 41\n44 4\n33 32\n59 7\n81 51\n28 42\n27 12\n55 40\n22 71\n13 65\n40 68\n68 50\n9 78\n17 12\n15 48\n16 45\n22 2\n60 31\n46 38\n52 25\n7 25\n0 8\n72 55\n13 38\n64 60\n83 18\n82 43\n83 69\n14 51\n61 29\n32 11\n42 15\n62 67\n56 33\n14 36\n68 14\n84 17\n70 9\n64 69\n36 6\n83 3\n51 68\n38 40\n33 68\n37 50\n54 83\n68 10\n55 79\n74 47\n14 17\n67 30\n61 57\n31 78\n51 76\n73 53\n64 9\n20 36\n41 22\n57 59\n68 24\n42 48\n55 23\n63 58\n41 47\n9 18\n70 57\n75 58\n78 67\n11 61\n39 5\n36 80\n2 73\n48 51\n75 10\n27 49\n3 0\n7 75\n69 64\n80 76\n34 30\n48 72\n8 37",
+      "output": "72"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "123 49\n2 63\n49 62\n106 62\n21 63\n86 18\n86 56\n113 76\n4 110\n1 87\n24 61\n60 21\n74 87\n51 21\n8 80\n27 110\n6 41\n87 105\n59 102\n72 47\n31 120\n97 35\n5 1\n63 98\n50 102\n87 19\n120 5\n46 70\n44 115\n9 39\n17 118\n37 26\n100 62\n95 102\n110 107\n91 12\n36 107\n111 15\n92 50\n51 55\n121 117\n23 17\n98 94\n63 31\n39 38\n66 80\n3 31\n33 38\n52 96\n7 60",
+      "output": "1"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "68 62\n53 23\n26 41\n16 0\n44 65\n15 9\n18 14\n41 31\n16 38\n17 52\n1 31\n44 10\n59 61\n7 39\n33 60\n56 4\n33 5\n3 35\n37 56\n18 7\n23 14\n49 65\n11 63\n5 66\n18 66\n32 61\n23 57\n46 27\n46 29\n2 47\n7 6\n26 54\n63 33\n18 54\n12 65\n59 29\n2 49\n51 64\n12 25\n20 12\n40 65\n10 0\n59 67\n29 63\n7 8\n23 20\n65 14\n26 27\n37 6\n32 36\n4 20\n25 43\n24 38\n49 20\n2 43\n5 0\n37 5\n64 6\n39 59\n65 52\n25 67\n8 67\n17 21",
+      "output": "51"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "69 37\n7 42\n38 50\n47 20\n31 42\n13 24\n64 36\n11 40\n55 61\n56 66\n16 22\n33 63\n1 6\n39 53\n29 48\n14 37\n5 30\n46 4\n58 16\n8 59\n31 23\n21 33\n45 37\n3 66\n26 35\n58 54\n14 5\n3 16\n39 68\n15 56\n10 2\n30 39\n45 49\n11 58\n2 31\n28 67\n15 6\n7 45",
+      "output": "1"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "81 11\n51 76\n46 71\n1 34\n77 66\n18 53\n7 77\n38 6\n39 75\n48 78\n66 10\n59 16",
+      "output": "1"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "101 8\n10 81\n33 13\n48 56\n99 40\n55 23\n4 51\n51 10\n50 10",
+      "output": "1"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "71 134\n6 43\n48 28\n63 42\n14 7\n18 60\n56 7\n70 17\n60 18\n62 23\n26 1\n69 59\n55 5\n33 39\n12 29\n8 64\n52 3\n64 67\n22 44\n64 4\n14 50\n64 17\n59 45\n15 61\n58 67\n28 31\n35 61\n24 29\n6 37\n38 30\n65 54\n47 25\n31 42\n51 1\n0 56\n25 40\n40 21\n20 49\n53 12\n47 26\n7 29\n5 54\n20 63\n15 20\n42 7\n58 16\n16 49\n0 24\n58 49\n23 9\n33 9\n15 0\n22 33\n31 30\n6 51\n64 43\n28 45\n62 39\n51 5\n31 27\n20 21\n58 28\n57 3\n53 32\n29 69\n36 61\n46 63\n61 6\n63 40\n68 58\n14 40\n16 26\n53 31\n65 27\n1 22\n31 60\n39 15\n36 63\n31 54\n64 53\n45 46\n69 17\n0 26\n62 21\n42 6\n6 39\n38 26\n66 9\n41 34\n0 60\n11 19\n49 56\n31 64\n26 56\n0 67\n58 18\n59 36\n61 18\n30 35\n70 64\n52 34\n42 21\n51 13\n16 7\n16 33\n19 10\n69 28\n28 37\n44 35\n17 12\n58 25\n69 56\n7 68\n70 68\n61 25\n66 56\n55 50\n41 43\n35 7\n64 20\n70 31\n40 15\n54 4\n45 7\n47 13\n6 18\n13 29\n63 61\n25 41\n62 58\n54 30\n44 59\n6 19\n25 13\n8 50",
+      "output": "70"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "76 51\n10 21\n7 6\n26 30\n32 18\n35 65\n47 67\n56 9\n28 41\n10 63\n37 5\n19 28\n24 74\n31 42\n53 39\n60 38\n21 52\n56 37\n36 4\n29 21\n38 2\n39 15\n19 73\n5 74\n62 24\n53 5\n3 43\n48 5\n32 59\n14 34\n9 70\n15 37\n0 33\n1 36\n74 37\n46 26\n2 8\n32 26\n48 73\n42 30\n42 40\n49 21\n17 5\n44 66\n10 31\n48 69\n70 41\n72 2\n15 50\n31 23\n14 1\n13 12",
+      "output": "2"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "106 117\n49 65\n26 13\n57 24\n0 55\n80 13\n3 59\n27 3\n20 54\n67 4\n29 24\n62 97\n65 51\n60 74\n2 52\n73 15\n86 36\n70 43\n44 49\n32 72\n0 93\n85 30\n24 68\n96 31\n84 12\n15 66\n68 32\n1 2\n32 0\n78 8\n25 66\n24 38\n75 34\n29 78\n11 37\n10 37\n63 48\n21 83\n59 79\n22 47\n44 55\n35 15\n62 78\n26 44\n72 22\n95 18\n33 84\n40 44\n1 7\n84 53\n15 26\n103 104\n97 44\n21 91\n77 25\n61 20\n54 83\n50 100\n88 17\n29 89\n44 48\n97 82\n32 79\n71 52\n82 6\n58 80\n0 102\n60 102\n14 59\n74 97\n6 26\n83 62\n4 104\n82 96\n11 49\n56 52\n54 92\n48 58\n63 8\n54 63\n89 50\n46 69\n0 78\n36 101\n67 22\n93 50\n32 93\n70 79\n32 101\n77 75\n89 49\n10 80\n80 65\n87 1\n46 71\n4 54\n46 62\n92 11\n90 78\n27 91\n72 42\n12 52\n55 90\n26 22\n42 35\n103 71\n68 6\n53 32\n3 19\n37 97\n62 32\n51 55\n90 0\n89 71\n55 47\n54 85\n61 104\n76 47",
+      "output": "88"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "85 74\n31 6\n22 29\n64 26\n66 39\n68 26\n47 24\n70 81\n31 21\n64 3\n17 6\n28 26\n4 28\n43 46\n81 7\n39 57\n55 36\n46 50\n57 83\n23 42\n49 78\n21 52\n73 80\n41 57\n59 28\n41 52\n35 80\n20 30\n47 75\n74 43\n64 8\n47 38\n76 11\n0 11\n19 2\n54 46\n37 57\n28 60\n70 37\n1 43\n6 72\n0 81\n22 44\n37 46\n20 52\n36 62\n24 55\n56 76\n65 33\n57 17\n30 1\n83 10\n73 84\n58 59\n56 23\n49 68\n47 55\n27 76\n29 38\n65 84\n32 5\n14 75\n12 59\n78 5\n31 45\n15 41\n28 18\n27 24\n33 13\n18 28\n75 23\n64 67\n67 6\n17 36\n5 14",
+      "output": "61"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "138 38\n44 103\n45 44\n39 54\n123 120\n54 58\n121 105\n30 99\n93 70\n95 66\n133 2\n48 69\n86 80\n2 136\n9 91\n96 122\n111 15\n69 34\n46 136\n133 27\n84 17\n15 59\n108 135\n131 47\n0 87\n65 36\n31 109\n33 39\n91 26\n3 106\n7 117\n42 74\n129 135\n59 16\n113 70\n109 113\n77 73\n48 61\n91 30",
+      "output": "2"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "54 72\n10 48\n29 45\n26 17\n4 11\n45 27\n11 17\n0 22\n43 46\n0 27\n37 51\n32 6\n37 13\n29 46\n50 37\n38 5\n6 50\n41 30\n22 51\n37 9\n31 18\n27 3\n26 47\n49 19\n32 41\n52 19\n39 38\n49 39\n18 3\n37 33\n41 42\n39 38\n32 40\n6 41\n48 34\n14 15\n39 19\n25 49\n39 50\n11 15\n13 12\n53 51\n23 45\n2 42\n21 3\n19 8\n27 22\n21 42\n33 47\n1 51\n15 49\n33 6\n12 17\n36 21\n4 35\n24 40\n31 20\n9 34\n0 8\n7 51\n38 21\n10 50\n6 46\n12 44\n19 12\n5 8\n30 41\n0 6\n24 13\n0 12\n41 13\n36 30\n34 14",
+      "output": "52"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "90 170\n0 83\n29 77\n41 73\n53 37\n41 43\n68 4\n52 25\n55 12\n25 67\n11 60\n37 13\n7 50\n24 58\n25 29\n14 26\n41 17\n57 33\n12 76\n85 37\n15 32\n19 40\n57 5\n45 39\n23 37\n81 3\n58 4\n88 2\n84 55\n45 14\n59 5\n16 12\n83 44\n71 8\n22 77\n4 60\n53 74\n84 66\n38 74\n45 11\n85 12\n21 9\n64 34\n52 35\n32 70\n14 78\n8 15\n76 45\n18 51\n62 82\n68 65\n20 55\n20 3\n0 4\n60 64\n89 74\n69 11\n38 61\n81 61\n18 23\n72 52\n69 56\n76 43\n34 10\n67 72\n79 85\n20 14\n48 68\n12 29\n53 78\n76 42\n43 88\n5 73\n84 66\n22 78\n39 15\n41 62\n62 4\n13 17\n5 60\n21 17\n22 51\n60 70\n53 15\n8 16\n66 41\n35 22\n48 9\n26 27\n49 48\n21 67\n41 15\n16 82\n10 47\n13 79\n23 84\n45 37\n89 36\n49 6\n54 35\n51 20\n26 74\n63 51\n74 60\n19 27\n36 54\n74 2\n0 76\n51 18\n5 18\n86 49\n37 60\n58 67\n59 32\n70 40\n31 45\n68 21\n83 68\n12 35\n8 20\n65 16\n84 64\n35 25\n34 23\n79 57\n33 88\n59 50\n7 57\n82 12\n9 54\n67 15\n16 8\n48 11\n14 71\n87 0\n12 25\n86 85\n84 83\n72 89\n44 2\n9 41\n63 50\n25 61\n75 57\n70 15\n46 51\n24 38\n3 25\n44 84\n29 22\n42 11\n77 35\n20 22\n45 49\n31 47\n73 23\n85 2\n52 34\n72 4\n33 43\n83 3\n38 86\n56 24\n39 61\n81 77\n53 17\n74 77\n21 12\n5 33\n6 14\n71 12",
+      "output": "86"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "72 84\n55 61\n23 46\n10 16\n31 70\n16 44\n49 53\n39 47\n33 30\n55 16\n68 35\n15 49\n22 5\n13 18\n28 45\n24 71\n64 10\n50 43\n6 24\n14 10\n64 70\n54 29\n32 9\n15 32\n57 13\n56 37\n15 53\n53 34\n15 58\n39 32\n41 3\n46 7\n34 44\n36 3\n61 14\n57 8\n46 23\n59 39\n18 46\n20 25\n49 8\n25 24\n2 22\n33 38\n11 69\n20 13\n2 57\n60 31\n69 11\n49 10\n32 53\n53 62\n49 65\n64 58\n64 2\n60 1\n68 66\n40 31\n64 24\n28 34\n29 10\n51 22\n36 39\n34 56\n51 34\n33 67\n35 16\n54 36\n5 41\n47 45\n40 23\n29 68\n0 56\n16 50\n6 54\n37 28\n24 1\n27 21\n6 12\n41 62\n47 56\n53 47\n34 50\n40 38\n71 19",
+      "output": "61"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "28 2\n20 22\n0 15",
+      "output": "2"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int countReachableFromZero(int n, vector<vector<int>>& edges) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m; if (!(cin >> n >> m)) return 0;\n    vector<vector<int>> e(m, vector<int>(2)); for (int i = 0; i < m; i++) for (int j = 0; j < 2; j++) cin >> e[i][j];\n    Solution sol;\n    cout << sol.countReachableFromZero(n, e) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int countReachableFromZero(int n, int** edges, int edgesSize, int* edgesColSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, m; if (scanf(\"%d %d\", &n, &m) != 2) return 0;\n    int** e = (int**)malloc(sizeof(int*)*(m>0?m:1)); int* cs = (int*)malloc(sizeof(int)*(m>0?m:1));\n    for (int i=0;i<m;i++){cs[i]=2;e[i]=(int*)malloc(sizeof(int)*2);for(int j=0;j<2;j++)scanf(\"%d\",&e[i][j]);}\n    printf(\"%d\\n\", countReachableFromZero(n, e, m, cs));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int countReachableFromZero(int n, int[][] edges) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt(); int[][] e = new int[m][2];\n        for (int i=0;i<m;i++) for (int j=0;j<2;j++) e[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.countReachableFromZero(n, e));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def countReachableFromZero(self, n: int, edges: list[list[int]]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); m = next(it)\n    e = [[next(it) for _ in range(2)] for _ in range(m)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.countReachableFromZero if sol and hasattr(sol, 'countReachableFromZero') else globals().get('countReachableFromZero')\n    print(fn(n, e))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    countReachableFromZero(n, edges) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], m = tokens[idx++]; const e = []; for (let i=0;i<m;i++) e.push([tokens[idx++], tokens[idx++]]);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.countReachableFromZero === 'function') ? sol.countReachableFromZero.bind(sol) : (typeof countReachableFromZero === 'function' ? countReachableFromZero : null);\n    if (fn) console.log(fn(n, e));\n}\nmain();\n"
+    }
+  }
+}

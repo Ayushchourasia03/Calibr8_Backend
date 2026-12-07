@@ -1,0 +1,243 @@
+{
+  "slug": "partition-array-into-three-parts-with-equal-sum",
+  "title": "Partition Array Into Three Parts With Equal Sum",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Greedy",
+    "Prefix Sum"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an array of integers arr, return true if we can partition the array into three non-empty contiguous parts with equal sums.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated integers\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "arr = [0,2,1,-6,6,-7,9,1,2,0,1]",
+      "output": "true",
+      "explanation": "Three parts each sum to 3."
+    },
+    {
+      "order": 1,
+      "input": "arr = [0,2,1,-6,6,7,9,-1,2,0,1]",
+      "output": "false",
+      "explanation": "Cannot split into 3 equal sums."
+    },
+    {
+      "order": 2,
+      "input": "arr = [3,3,6,5,-2,2,5,1,-9,4]",
+      "output": "true",
+      "explanation": "Three parts sum to 6."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "11\n0 2 1 -6 6 -7 9 1 2 0 1",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "11\n0 2 1 -6 6 7 9 -1 2 0 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "10\n3 3 6 5 -2 2 5 1 -9 4",
+      "output": "true"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "14\n0 -2 5 0 5 2 2 -3 0 -3 -2 -5 3 -3",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "3\n-3 -1 -3",
+      "output": "false"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "12\n3 2 0 -2 1 -5 4 0 2 -4 3 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "11\n3 1 2 -1 -2 -3 -5 -1 5 -2 -2",
+      "output": "false"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "18\n-3 -2 2 -2 -3 -3 -1 -1 3 -4 4 0 -1 -3 5 1 1 2",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "7\n4 2 -2 -4 4 4 2",
+      "output": "false"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "9\n-4 -3 3 0 1 2 -2 -1 -1",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "8\n4 3 1 -3 -5 -3 4 3",
+      "output": "false"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "18\n1 5 1 4 -3 -4 1 -3 2 -5 1 -2 1 -1 0 0 -5 -5",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "15\n-5 5 4 -4 4 -2 -3 -1 -5 4 -4 2 3 -4 0",
+      "output": "false"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "6\n2 5 -4 -1 -3 -2",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "9\n0 5 -4 0 -1 3 3 2 -1",
+      "output": "false"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "56\n5 4 5 2 -1 1 1 -4 4 -5 -5 -3 -2 3 5 -3 -5 4 -4 -5 -5 -4 2 -2 -2 5 3 -1 1 -1 -1 0 -1 -2 2 2 3 2 -5 -2 -5 0 -5 -5 1 2 5 -2 -5 4 -3 -2 1 3 -3 -1",
+      "output": "true"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "226\n4 1 3 -1 3 4 -3 -4 -4 5 -1 -3 4 -4 -3 1 4 -2 -1 -1 5 4 -1 3 3 -5 2 5 5 -4 0 4 -3 -2 0 2 -5 -2 4 -1 5 -2 -2 -1 0 -3 -3 1 4 -1 -5 -3 2 5 3 -1 2 2 4 -1 -3 1 -5 4 5 1 2 -5 3 -5 2 1 -3 5 1 -4 5 0 -3 2 0 -1 -5 -3 1 3 -4 4 5 -5 -1 4 -2 2 1 -1 2 -4 -5 4 -2 3 2 5 -2 5 0 0 2 1 -4 -4 -5 0 -4 0 -5 0 -2 0 0 3 3 -2 5 0 -5 3 4 -4 1 1 0 0 2 -4 -2 -5 0 -3 -1 2 -3 4 -3 -2 -4 -4 5 5 0 2 -5 -2 -1 -1 -4 -4 0 5 5 -4 4 -2 4 -5 4 4 -3 3 1 -4 1 -3 4 0 -5 1 2 5 3 -3 2 4 -2 3 4 -4 2 5 -5 2 4 2 3 -4 -2 2 1 5 3 -1 5 4 -4 1 2 -4 3 -1 3 3 1 -5 1 4 3 -4 -1 2 2 4 -2 -3 4 3",
+      "output": "false"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "269\n-4 0 -5 -1 0 3 -5 3 -5 2 -1 -2 2 -5 -5 2 -1 -5 3 2 -1 2 -5 -2 5 -4 -3 3 -1 0 1 5 -4 1 0 -4 0 -1 0 -4 4 -3 4 5 1 4 -4 -1 -3 -2 -5 -5 0 -4 5 -5 5 -1 -3 -1 3 2 2 -1 5 -2 3 2 -2 -3 0 4 4 2 1 3 -5 0 0 -4 4 -2 -2 0 -4 -4 -3 2 -3 0 -5 -2 2 1 1 5 -3 -4 -5 -3 -1 -4 -3 -5 -5 -3 -5 -4 2 2 -2 2 1 -3 -4 1 2 -2 3 0 1 5 4 1 3 3 1 4 0 4 -2 -3 -3 -3 5 2 2 3 2 1 -5 -3 5 -3 3 -4 -5 -1 0 0 -2 2 -1 -5 -4 4 1 -5 2 4 -3 5 3 -5 1 -4 0 -1 1 1 5 -5 -4 0 5 0 -1 1 3 -4 5 5 0 -4 -2 -2 4 2 -2 3 1 -5 3 0 -3 3 -4 1 1 -3 4 -5 0 1 2 -5 -1 1 1 1 1 -4 5 5 0 -4 0 -2 1 5 1 -2 -5 -5 -2 -3 -4 -5 -4 4 1 4 5 -2 4 -3 4 5 -1 -5 -3 4 0 5 -5 2 0 0 -3 2 -1 3 5 2 -4 4 -5 -3 -2 -1 -1 -2 3 -4 3 -5 0 1 3",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "121\n-1 5 -3 3 2 0 -1 5 -2 -3 0 -4 3 -1 -2 4 -3 -5 4 0 -4 5 -1 5 5 0 2 1 -5 -2 5 4 -5 3 -4 5 -3 1 4 1 -1 -2 0 0 4 -1 -1 0 3 1 3 -3 0 0 0 3 -5 4 -2 2 -4 -5 3 -1 0 0 2 -5 0 1 4 -5 -3 1 3 2 -3 -2 1 0 3 4 0 0 3 2 -3 -1 -1 1 4 3 -3 5 -5 -2 4 -2 -2 5 -2 3 2 4 5 4 0 1 -5 -5 2 4 -2 2 3 3 5 1 -3 0 -2",
+      "output": "false"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "124\n1 3 -5 -3 -3 -4 2 -2 -2 -3 -3 4 3 -4 -2 3 -5 -3 3 3 0 -4 4 -1 -4 -4 0 -2 -2 -1 4 1 0 0 -2 -2 1 3 3 2 -5 -5 -5 -1 4 -5 -4 -3 -4 3 3 3 -4 -3 5 4 -5 -1 -2 0 0 -2 3 2 3 3 0 4 4 0 -5 -4 2 -4 -1 4 2 -1 3 3 5 -1 0 0 -1 -3 1 -3 4 3 4 -1 5 -2 2 -3 -4 1 -2 3 1 3 -5 4 -3 4 -4 5 -3 5 -1 -4 -3 -1 -1 2 -5 2 5 -3 4 -4 -4 -3",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "237\n-2 3 -1 0 -4 0 -5 4 1 -4 2 2 -5 4 -1 -1 -4 -5 4 3 -5 3 -4 -5 -2 -1 4 -4 4 3 2 -1 5 -3 1 -2 -2 3 4 -2 -4 -3 0 3 -4 0 2 1 -1 -2 -1 -4 3 -3 -4 -2 -3 4 4 2 5 1 -4 -1 3 5 5 0 1 3 4 -1 5 -1 5 -3 -2 2 4 -4 5 3 -2 4 -4 -3 4 -3 5 -4 -4 0 -4 -3 4 0 -4 -1 4 -4 -5 -3 0 -4 5 -5 -5 3 -5 -2 0 -2 4 1 -5 -3 2 -4 3 4 -2 1 -3 -2 -1 3 3 -2 -2 -4 -1 3 -3 5 3 -5 -2 4 -3 3 1 -4 -2 -5 4 4 -5 2 -5 0 3 5 -1 2 -4 4 0 3 -2 5 -3 -4 2 0 -1 1 3 2 1 2 0 2 3 -5 -1 4 2 -1 0 -3 -5 5 1 5 2 -3 -3 2 4 -3 5 -1 2 -1 3 2 -3 -5 2 3 1 2 -3 4 4 2 1 3 4 1 3 -3 0 4 0 3 5 -2 -2 -2 -2 4 0 -5 0 2 2 -5 -3 -4 5 5 1 -2 -4 -2 4",
+      "output": "false"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "110\n0 4 3 5 -3 -3 -4 4 2 -5 -3 -4 2 -4 -2 2 2 -5 -5 -2 0 3 -4 0 -2 -1 -4 -2 1 -3 -2 -2 -1 -3 -1 -1 4 0 -4 0 3 -4 5 -1 -3 -1 -5 -1 5 -5 3 0 5 -1 3 -5 2 -5 5 0 -3 1 -3 5 -2 -3 5 4 -5 -1 -1 -1 0 5 -5 5 5 -3 5 -4 -2 2 2 -2 -4 3 4 1 -5 -1 -2 -2 -2 -4 -2 4 -5 -1 -4 4 3 4 -5 -4 2 -4 -1 3 2 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "130\n1 2 3 4 -1 3 -2 -2 -5 2 1 2 -5 0 1 3 -2 3 -2 1 4 -4 -4 -1 -3 1 2 1 -2 -1 1 -5 4 0 -4 -4 -2 2 3 -3 -3 -3 -2 4 1 4 2 0 3 2 2 4 -5 -4 5 3 0 0 1 -3 -2 3 4 -2 2 4 5 -5 -1 1 -3 1 -4 -3 -5 -4 5 4 4 5 2 2 0 -3 -3 2 -2 -2 -1 5 -1 -1 1 4 -2 -4 -3 4 0 -4 1 -3 -5 1 0 2 4 3 -1 1 1 5 1 -4 2 3 -5 4 2 2 1 2 -4 2 -2 -5 -2 -4 -3 5",
+      "output": "false"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "278\n3 2 -3 -2 0 -3 1 -1 4 0 0 -5 -3 3 -2 0 0 -5 -1 3 -3 5 3 1 1 5 -3 1 -3 -5 1 4 5 -2 -4 -4 0 -1 -2 -4 -2 -5 0 1 3 -5 -4 -3 -3 -2 -3 -5 2 5 -4 -3 -2 -3 4 -2 -3 -2 2 5 2 3 1 -2 -4 5 -2 5 3 -4 4 -4 -1 1 -2 -2 0 5 -5 4 2 -1 -2 -4 -3 -5 3 5 -1 -2 5 4 2 -3 -5 4 3 3 -2 -1 4 -3 0 3 -1 -3 5 -2 4 1 2 -1 4 -5 3 4 -5 2 -3 1 0 3 4 2 2 -1 -5 -3 5 3 -2 5 4 4 1 -2 1 -3 -3 -5 0 4 2 5 -3 0 -2 4 3 2 5 -3 5 -3 0 -2 -4 -4 5 -3 -3 -4 -2 -1 -3 4 4 1 -1 -1 3 -1 0 4 4 -1 1 1 4 -5 3 3 -3 4 4 -3 3 -5 -4 2 -4 -5 0 3 1 -3 2 0 0 -5 5 -5 -4 -2 5 2 2 4 5 -4 2 -5 3 5 1 -2 1 -3 -5 -4 4 -3 4 0 -2 1 3 2 -2 -4 -3 -1 4 -4 -1 -5 -1 -4 3 5 -1 4 -5 -4 3 2 -4 -1 0 -4 3 -3 -2 2 0 -1 2 4 1 1 2 -1 5 -5 -3 4 -2 3 1 3 1 0 -5 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "182\n-3 -3 -2 0 1 -4 -4 2 3 -4 4 -3 -3 0 0 4 0 -1 -2 -2 -3 4 -4 1 5 3 -5 2 -5 -4 -4 5 4 2 3 2 0 5 -2 1 1 -5 -4 -3 3 3 1 3 -2 3 -4 -3 -4 -5 0 -2 -2 -1 3 -3 -4 5 -2 -2 -4 -3 -3 -4 0 2 5 3 0 -3 2 2 -3 1 -3 2 -5 5 -3 -4 5 4 2 0 -1 -1 -4 4 -5 4 5 3 5 -3 5 2 4 4 -5 -3 3 -4 0 1 -4 -4 0 -4 4 5 0 -5 2 1 -4 2 -3 3 0 3 -3 -2 4 2 3 -3 1 3 3 1 4 2 -2 2 0 -5 1 1 1 3 4 2 3 -4 -5 0 4 -1 2 -4 -2 -4 1 5 -4 2 2 -1 -5 -4 -2 -1 0 2 2 3 -5 -5 3 -3 1 1 3 2 -1 -2 5 -4",
+      "output": "false"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "101\n2 5 -5 4 -2 0 -3 -1 0 -1 5 0 -3 -1 0 -1 -1 -4 -3 0 1 0 2 2 3 4 1 5 3 -5 3 -2 -4 -2 -5 5 -1 1 5 2 -3 -2 1 -1 1 -5 2 -1 1 -1 1 4 -1 4 -3 5 2 -4 0 -3 -4 3 -3 -1 -2 -3 -4 -2 2 5 3 5 5 0 -3 -2 0 3 -2 -3 5 -2 -4 -5 1 0 0 2 3 -5 3 -2 3 2 3 3 -1 -4 0 -1 5",
+      "output": "true"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "55\n2 -4 -4 0 -3 -2 0 -1 -2 2 1 0 -4 1 2 -2 -5 5 4 5 -3 1 -5 -5 1 2 -3 5 5 -1 0 3 0 -4 -1 2 -3 1 3 -2 -5 -2 1 -3 0 3 2 0 2 -4 4 2 4 0 -3",
+      "output": "false"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "67\n-5 -2 -2 -2 -4 -2 -4 -1 -2 5 1 -5 -3 2 3 -5 4 -3 0 0 -2 3 -4 4 -3 -2 5 3 -5 -5 2 5 -2 -4 -4 -2 3 5 5 0 -5 0 1 -4 -1 -3 0 3 -3 5 4 3 -5 0 3 -1 -1 3 0 -1 1 -2 0 2 -4 -2 -1",
+      "output": "false"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "70\n5 2 3 -4 -5 5 2 -3 0 -2 0 3 -1 1 2 -1 -1 1 -2 3 -2 3 -4 -2 -2 3 5 -5 3 -2 5 5 -5 4 -2 3 0 -4 -2 -5 -1 -3 1 -4 -3 2 2 5 1 0 -4 1 4 2 0 5 3 -5 -5 4 -5 -3 -4 -4 5 1 1 -3 1 -4",
+      "output": "false"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "66\n-3 -1 1 -5 4 -4 -2 -1 -3 3 -3 4 -1 -2 1 2 -1 1 -5 -5 4 0 2 -5 -2 1 2 -2 2 4 -4 4 4 -5 -5 3 3 -4 -4 -5 -5 -5 5 5 1 2 -5 3 -1 2 -5 2 0 5 4 0 -3 1 2 -5 2 2 -5 0 3 -1",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool canThreePartsEqualSum(vector<int>& arr) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << (sol.canThreePartsEqualSum(a) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool canThreePartsEqualSum(int* arr, int arrSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%s\\n\", canThreePartsEqualSum(a, n) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean canThreePartsEqualSum(int[] arr) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.canThreePartsEqualSum(a) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def canThreePartsEqualSum(self, arr: list[int]) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.canThreePartsEqualSum if sol and hasattr(sol, 'canThreePartsEqualSum') else globals().get('canThreePartsEqualSum')\n    print(\"true\" if fn(a) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    canThreePartsEqualSum(arr) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.canThreePartsEqualSum === 'function') ? sol.canThreePartsEqualSum.bind(sol) : (typeof canThreePartsEqualSum === 'function' ? canThreePartsEqualSum : null);\n    if (fn) console.log(fn(a) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

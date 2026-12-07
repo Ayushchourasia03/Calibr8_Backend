@@ -1,0 +1,242 @@
+{
+  "slug": "sum-of-squares-of-special-elements",
+  "title": "Sum of Squares of Special Elements",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Math"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a 1-indexed array of length n, an element nums[i] is special if n % i == 0. Return the sum of squares of all special elements.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer sum of squares",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 2, 3, 4]",
+      "output": "21",
+      "explanation": "Divisors of 4 are 1, 2, 4: 1^2 + 2^2 + 4^2 = 21."
+    },
+    {
+      "order": 1,
+      "input": "nums = [2, 7, 1, 19, 18, 3]",
+      "output": "63",
+      "explanation": "Indices 1,2,3,6: 4+49+1+9 = 63."
+    },
+    {
+      "order": 2,
+      "input": "nums = [5]",
+      "output": "25",
+      "explanation": "5^2 = 25."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4\n1 2 3 4",
+      "output": "21"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "6\n2 7 1 19 18 3",
+      "output": "63"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1\n5",
+      "output": "25"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "14\n40 38 42 26 26 38 10 50 41 30 39 38 11 21",
+      "output": "3585"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "3\n31 50 12",
+      "output": "1105"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "19\n2 41 21 9 3 39 45 24 21 30 9 48 28 29 35 49 37 33 14",
+      "output": "200"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "13\n22 15 27 32 37 13 20 19 20 30 22 33 46",
+      "output": "2600"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "8\n18 26 26 26 1 32 12 44",
+      "output": "3612"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "15\n31 7 47 26 12 34 37 21 46 29 13 42 28 31 1",
+      "output": "3315"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "3\n29 30 48",
+      "output": "3145"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "4\n44 44 1 13",
+      "output": "4041"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4\n34 25 33 16",
+      "output": "2037"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "16\n38 12 44 11 48 43 27 40 3 2 30 21 2 40 34 18",
+      "output": "3633"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "5\n44 46 49 42 50",
+      "output": "4436"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "3\n1 3 32",
+      "output": "1025"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "53\n38 1 21 19 41 50 3 45 4 30 45 18 12 5 45 47 45 21 43 7 3 4 26 47 41 46 13 11 3 37 46 26 48 37 49 37 18 49 44 6 21 36 21 33 42 24 25 50 45 25 23 5 6",
+      "output": "1480"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "135\n4 24 41 37 36 39 24 22 15 48 18 39 5 16 32 36 32 10 22 3 38 46 10 45 12 30 16 42 9 38 2 22 48 29 5 36 38 37 22 39 40 43 3 30 33 4 1 44 32 6 38 12 43 9 29 14 16 18 46 17 32 16 31 37 43 30 15 10 19 31 40 22 15 25 5 4 29 47 6 39 28 5 22 40 11 46 46 32 38 29 25 15 29 48 39 21 43 6 24 21 6 23 7 13 25 41 24 22 41 45 37 16 17 31 3 8 47 10 46 8 22 20 37 22 39 47 36 48 16 2 6 23 3 40 37",
+      "output": "6956"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "71\n47 29 5 18 26 47 45 7 13 22 30 31 33 29 47 6 3 36 16 43 4 25 38 27 48 25 12 17 48 35 28 26 47 16 44 43 39 3 41 21 48 30 24 18 31 6 3 49 5 8 42 1 24 45 24 49 40 44 10 47 3 37 14 17 35 15 33 18 44 14 45",
+      "output": "4234"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "36\n20 17 30 24 33 20 4 17 46 8 45 40 48 21 33 33 12 43 46 3 11 1 14 7 11 28 11 35 6 31 38 27 41 13 16 48",
+      "output": "10434"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "57\n27 22 46 34 43 1 23 32 16 14 35 46 19 35 17 45 6 33 22 17 47 17 3 45 7 12 1 43 7 23 34 6 6 19 29 21 13 34 33 36 47 24 40 45 31 16 19 5 9 10 47 36 49 36 4 34 45",
+      "output": "5354"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "91\n15 23 4 12 18 3 15 37 17 46 1 14 22 22 29 34 16 25 3 2 31 21 43 20 24 43 3 50 35 1 49 18 40 43 21 19 35 6 35 8 19 44 33 12 11 7 30 21 14 22 21 25 20 1 13 22 1 4 14 41 16 27 25 33 29 32 39 3 10 2 26 45 47 37 20 44 43 12 17 26 14 33 35 44 47 32 6 12 35 27 25",
+      "output": "1559"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "148\n37 47 27 45 18 38 1 44 16 3 20 49 24 43 12 25 27 12 9 48 32 28 9 37 21 31 28 19 36 9 19 10 4 1 11 46 24 21 16 45 18 4 28 5 29 17 48 16 45 36 25 45 13 37 18 8 40 44 16 8 27 42 15 38 45 32 36 38 48 12 3 33 27 27 35 33 47 9 5 29 45 15 34 39 35 12 2 30 1 44 30 31 32 8 23 42 8 36 9 33 19 4 46 6 48 22 2 39 21 8 49 20 48 37 8 9 9 17 15 1 43 34 8 22 36 28 40 38 9 15 38 4 4 10 43 35 30 20 16 12 1 46 33 44 42 41 18 44",
+      "output": "8844"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "116\n36 22 42 1 47 11 2 29 18 50 46 34 24 34 34 46 8 4 15 19 30 41 30 44 45 48 5 36 23 38 46 11 16 3 46 3 43 27 27 10 34 26 27 39 20 6 15 23 41 2 13 2 39 14 2 13 19 25 2 7 30 38 24 19 23 1 27 24 12 21 38 33 23 32 44 50 17 15 50 46 21 24 17 14 15 49 26 29 24 33 34 4 14 45 49 40 38 21 24 31 23 32 11 10 23 16 7 11 32 23 2 6 25 21 40 31",
+      "output": "3896"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "37\n38 32 20 7 27 47 43 31 32 1 43 9 33 48 37 23 26 8 10 16 17 23 36 34 44 44 26 47 5 16 26 27 46 36 21 6 2",
+      "output": "1448"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "143\n11 42 25 22 31 50 20 33 49 39 44 25 9 21 12 46 9 49 39 10 14 46 5 3 16 40 15 40 25 1 43 36 14 9 50 12 38 43 28 34 19 26 4 43 40 2 15 29 34 4 24 44 6 48 9 30 12 27 12 31 29 13 20 42 28 2 35 32 31 33 16 30 42 19 48 30 43 14 29 22 34 31 14 49 22 48 21 50 21 46 30 31 40 4 43 38 47 40 6 4 7 36 6 23 9 30 44 37 14 3 47 22 50 17 23 38 14 3 9 39 42 40 39 47 21 28 11 9 37 1 44 9 47 30 33 37 6 3 38 1 9 4 47",
+      "output": "4347"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "116\n46 1 19 36 17 39 50 44 21 26 34 20 43 31 9 36 32 12 26 39 15 12 48 18 13 7 49 45 37 48 48 25 1 28 19 28 45 50 40 36 47 2 34 28 31 50 12 48 35 9 34 45 3 44 13 37 2 43 23 26 18 3 5 12 19 45 41 6 48 42 34 9 4 47 36 35 21 12 34 23 20 27 48 39 39 7 2 34 45 39 33 36 26 32 14 24 18 4 3 27 6 40 1 27 20 15 14 36 4 37 24 35 30 8 50 44",
+      "output": "8567"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "135\n44 5 26 3 4 25 4 43 36 7 46 39 11 26 3 29 37 26 30 20 40 13 16 27 36 24 7 26 47 22 41 20 19 24 48 34 24 24 42 10 11 6 14 42 24 30 11 13 39 4 30 20 38 9 41 46 12 10 8 42 43 49 24 29 10 24 12 42 15 28 48 21 41 19 8 6 8 36 36 33 21 45 8 33 50 1 16 24 9 48 6 27 49 13 43 12 11 35 50 23 20 12 6 30 4 44 7 30 30 16 21 49 24 22 23 15 47 14 28 28 11 43 17 4 21 1 13 5 33 47 16 18 14 27 33",
+      "output": "5647"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "192\n19 18 38 31 10 43 23 48 3 20 4 18 31 48 1 37 44 37 4 13 21 46 6 28 5 17 41 13 49 49 34 42 44 14 25 48 25 40 7 6 32 40 2 37 29 32 43 33 28 12 26 13 12 37 5 31 19 13 23 39 6 31 46 36 31 46 40 38 3 32 49 24 2 43 41 12 1 18 49 7 22 36 43 35 14 9 3 47 37 17 36 21 44 1 44 11 23 13 2 28 27 43 33 40 17 7 20 30 34 33 46 5 25 17 11 27 49 2 3 41 35 24 27 29 4 12 37 7 4 5 30 13 33 1 7 22 1 20 7 17 42 33 50 33 31 1 32 8 42 4 19 10 7 42 14 26 3 44 18 19 48 49 37 10 14 30 26 20 43 35 46 50 22 47 9 2 24 20 8 17 25 4 24 32 12 43 37 22 37 2 18 48",
+      "output": "16294"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "110\n11 37 5 12 9 6 17 47 17 50 45 47 31 7 30 27 49 39 10 32 43 3 18 26 12 12 19 32 18 50 5 39 45 40 2 28 16 24 27 36 46 9 17 19 17 15 43 8 47 20 15 49 11 49 12 41 48 25 16 44 49 14 6 43 43 3 25 13 31 17 47 47 14 33 22 21 11 37 24 25 13 46 28 20 2 16 38 17 11 35 3 5 27 45 25 27 35 33 19 24 32 30 4 35 27 4 13 12 48 12",
+      "output": "6393"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "68\n26 35 9 17 40 7 19 3 28 26 23 19 28 10 12 42 23 41 31 47 20 50 20 10 22 3 28 35 32 35 15 3 3 37 49 17 9 20 32 47 16 33 45 45 5 34 22 45 5 17 50 43 17 17 6 7 44 26 34 31 49 8 8 3 37 34 1 33",
+      "output": "5177"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int sumOfSquares(vector<int>& nums) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.sumOfSquares(a) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int sumOfSquares(int* nums, int numsSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", sumOfSquares(a, n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int sumOfSquares(int[] nums) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.sumOfSquares(a));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def sumOfSquares(self, nums: list[int]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.sumOfSquares if sol and hasattr(sol, 'sumOfSquares') else globals().get('sumOfSquares')\n    print(fn(a))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    sumOfSquares(nums) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.sumOfSquares === 'function') ? sol.sumOfSquares.bind(sol) : (typeof sumOfSquares === 'function' ? sumOfSquares : null);\n    if (fn) console.log(fn(a));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "slug": "factorial-trailing-zeroes",
+  "title": "Factorial Trailing Zeroes",
+  "difficulty": "Medium",
+  "topic": "Math",
+  "tags": [
+    "Math"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an integer n, return the number of trailing zeroes in n!.\n\nInput Format:\nSingle non-negative integer n\n\nOutput Format:\nSingle integer trailing zeroes",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 3",
+      "output": "0",
+      "explanation": "3! = 6."
+    },
+    {
+      "order": 1,
+      "input": "n = 5",
+      "output": "1",
+      "explanation": "5! = 120."
+    },
+    {
+      "order": 2,
+      "input": "n = 25",
+      "output": "6",
+      "explanation": "25/5 + 25/25 = 6."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3",
+      "output": "0"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "5",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "25",
+      "output": "6"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "0",
+      "output": "0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "1000",
+      "output": "249"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "54579",
+      "output": "13641"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "844919",
+      "output": "211225"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "923405",
+      "output": "230848"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "846432",
+      "output": "211604"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "960814",
+      "output": "240199"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "787159",
+      "output": "196786"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "693939",
+      "output": "173480"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "555091",
+      "output": "138769"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "914140",
+      "output": "228531"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "913016",
+      "output": "228250"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "65295",
+      "output": "16320"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "60869",
+      "output": "15212"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "744764",
+      "output": "186186"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "123936",
+      "output": "30980"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "232697",
+      "output": "58169"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "907865",
+      "output": "226962"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "169430",
+      "output": "42355"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "414734",
+      "output": "103679"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "993876",
+      "output": "248466"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "525576",
+      "output": "131390"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "100567",
+      "output": "25138"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "236210",
+      "output": "59049"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "931758",
+      "output": "232935"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "697461",
+      "output": "174360"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "956405",
+      "output": "239099"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int trailingZeroes(int n) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    Solution sol;\n    cout << sol.trailingZeroes(n) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int trailingZeroes(int n) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%d\\n\", trailingZeroes(n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int trailingZeroes(int n) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.trailingZeroes(n));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def trailingZeroes(self, n: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.trailingZeroes if sol and hasattr(sol, 'trailingZeroes') else globals().get('trailingZeroes')\n    print(fn(n))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    trailingZeroes(n) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.trailingZeroes === 'function') ? sol.trailingZeroes.bind(sol) : (typeof trailingZeroes === 'function' ? trailingZeroes : null);\n    if (fn) console.log(fn(n));\n}\nmain();\n"
+    }
+  }
+}

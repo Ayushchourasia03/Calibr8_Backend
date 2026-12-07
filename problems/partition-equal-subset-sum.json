@@ -1,0 +1,241 @@
+{
+  "slug": "partition-equal-subset-sum",
+  "title": "Partition Equal Subset Sum",
+  "difficulty": "Medium",
+  "topic": "Dynamic Programming",
+  "tags": [
+    "Dynamic Programming"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a positive integer array nums, return true if you can partition the array into two subsets such that the sum of elements in both subsets is equal.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated positive integers\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 5, 11, 5]",
+      "output": "true",
+      "explanation": "[1, 5, 5] and [11]."
+    },
+    {
+      "order": 1,
+      "input": "nums = [1, 2, 3, 5]",
+      "output": "false",
+      "explanation": "Odd sum 11."
+    },
+    {
+      "order": 2,
+      "input": "nums = [2, 2, 3, 5]",
+      "output": "false",
+      "explanation": "Cannot form 6."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4\n1 5 11 5",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4\n1 2 3 5",
+      "output": "false"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4\n2 2 3 5",
+      "output": "false"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "3\n28 12 17",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "10\n17 24 6 24 20 14 17 13 10 2",
+      "output": "false"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "9\n15 29 26 7 7 16 29 27 21",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "9\n21 12 26 19 4 5 7 22 30",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "12\n11 14 11 20 16 29 12 29 30 6 8 19",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "4\n23 17 3 15",
+      "output": "false"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "8\n18 3 12 8 25 17 10 21",
+      "output": "true"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "4\n3 15 10 23",
+      "output": "false"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "2\n5 29",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "5\n7 21 30 29 4",
+      "output": "false"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "2\n1 14",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "7\n19 8 22 21 6 18 12",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "26\n6 24 30 10 4 6 24 20 11 22 5 15 19 29 3 1 2 29 1 4 6 2 24 3 30 7",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "72\n26 25 10 4 23 27 13 15 29 25 6 15 25 9 5 10 9 18 22 11 28 26 18 23 30 16 17 24 27 17 24 7 24 4 14 14 11 23 2 23 17 24 18 7 20 23 30 2 4 5 2 12 8 29 14 12 13 4 22 11 5 16 5 19 3 2 5 29 23 19 10 9",
+      "output": "false"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "24\n5 11 12 9 8 27 22 28 23 5 14 30 20 24 8 2 22 20 23 8 4 25 17 18",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "76\n5 3 16 24 16 25 9 26 10 20 26 9 18 12 30 1 22 20 20 22 15 27 10 26 14 20 22 21 14 3 15 9 19 4 21 3 22 6 23 15 11 5 21 12 6 22 29 27 25 3 11 17 7 29 14 26 7 4 4 13 28 1 10 27 4 11 28 27 20 12 28 17 5 13 4 3",
+      "output": "true"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "73\n2 22 15 3 19 23 30 9 8 17 23 27 19 2 21 9 22 29 26 22 27 13 1 22 16 1 6 16 12 19 29 3 11 19 10 15 3 5 12 23 23 17 11 14 1 9 24 25 8 17 14 29 22 1 27 3 25 6 12 4 8 19 17 14 8 5 3 18 7 11 20 11 15",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "29\n9 25 17 18 1 2 9 20 11 22 22 2 12 19 23 8 27 17 24 24 15 24 30 11 24 7 17 25 7",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "51\n21 30 28 26 26 26 23 18 5 3 11 14 22 17 28 25 25 30 5 14 2 22 11 4 14 13 19 26 19 17 29 13 23 12 11 10 27 1 12 12 24 30 19 1 13 30 14 30 22 30 14",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "40\n15 7 23 22 4 28 4 10 24 3 10 27 5 19 15 2 5 5 7 15 25 28 17 23 10 15 11 1 8 18 25 21 29 4 11 30 8 24 3 27",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "37\n18 8 15 16 23 30 23 12 10 21 7 14 20 23 13 29 24 20 18 12 1 1 30 22 8 23 19 19 9 16 9 10 25 8 15 21 19",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "35\n2 24 23 6 1 19 11 7 8 20 4 24 3 8 11 19 18 13 19 21 13 20 28 24 24 28 2 8 25 17 30 15 20 30 22",
+      "output": "false"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "29\n21 24 16 4 27 19 11 24 16 3 14 28 26 2 10 24 14 14 20 12 29 2 7 24 6 5 11 20 2",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "74\n16 1 1 5 29 28 15 1 27 3 22 8 1 2 4 2 14 23 30 24 20 8 30 15 23 27 28 23 3 14 26 28 19 8 6 16 24 9 20 28 23 24 3 10 18 26 20 8 8 11 14 1 15 12 11 30 22 1 3 19 13 11 15 24 16 10 14 9 14 9 12 5 17 12",
+      "output": "false"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "72\n27 16 28 19 25 30 7 16 4 2 8 5 5 22 9 15 10 10 20 13 21 24 22 12 19 25 4 6 18 13 28 26 25 30 20 7 12 2 6 2 25 17 13 24 15 29 7 18 14 22 10 2 4 3 27 20 6 28 11 30 27 3 30 21 2 2 6 17 27 26 29 4",
+      "output": "true"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "40\n16 25 7 11 8 28 17 24 7 5 22 30 5 13 6 12 9 22 7 20 28 20 20 21 15 14 21 21 29 11 30 20 25 20 24 3 28 28 9 7",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "42\n22 21 21 24 25 3 6 20 9 21 11 23 16 20 28 1 4 21 19 29 4 5 10 19 9 11 25 27 13 12 25 16 10 8 26 28 19 22 9 5 12 22",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool canPartition(vector<int>& nums) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << (sol.canPartition(a) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool canPartition(int* nums, int numsSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%s\\n\", canPartition(a, n) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean canPartition(int[] nums) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.canPartition(a) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def canPartition(self, nums: list[int]) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.canPartition if sol and hasattr(sol, 'canPartition') else globals().get('canPartition')\n    print(\"true\" if fn(a) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    canPartition(nums) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.canPartition === 'function') ? sol.canPartition.bind(sol) : (typeof canPartition === 'function' ? canPartition : null);\n    if (fn) console.log(fn(a) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

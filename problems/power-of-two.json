@@ -1,0 +1,242 @@
+{
+  "slug": "power-of-two",
+  "title": "Power of Two",
+  "difficulty": "Easy",
+  "topic": "Math",
+  "tags": [
+    "Math",
+    "Bit Manipulation"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an integer n, return true if it is a power of two. Otherwise, return false.\n\nInput Format:\nSingle integer n\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 1",
+      "output": "true",
+      "explanation": "2^0 = 1."
+    },
+    {
+      "order": 1,
+      "input": "n = 16",
+      "output": "true",
+      "explanation": "2^4 = 16."
+    },
+    {
+      "order": 2,
+      "input": "n = 3",
+      "output": "false",
+      "explanation": "Not a power of 2."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "1",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "16",
+      "output": "true"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3",
+      "output": "false"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "0",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "-8",
+      "output": "false"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "1024",
+      "output": "true"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "2",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "937882",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "4",
+      "output": "true"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "476269",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "256",
+      "output": "true"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "310051",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "2048",
+      "output": "true"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "393562",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "16777216",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "338531",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "32768",
+      "output": "true"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "212747",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "536870912",
+      "output": "true"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "605759",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "268435456",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "246913",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "524288",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "262731",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "1",
+      "output": "true"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "657769",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "32",
+      "output": "true"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "607922",
+      "output": "false"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "64",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "980366",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool isPowerOfTwo(int n) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    Solution sol;\n    cout << (sol.isPowerOfTwo(n) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool isPowerOfTwo(int n) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%s\\n\", isPowerOfTwo(n) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean isPowerOfTwo(int n) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.isPowerOfTwo(n) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.isPowerOfTwo if sol and hasattr(sol, 'isPowerOfTwo') else globals().get('isPowerOfTwo')\n    print(\"true\" if fn(n) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    isPowerOfTwo(n) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.isPowerOfTwo === 'function') ? sol.isPowerOfTwo.bind(sol) : (typeof isPowerOfTwo === 'function' ? isPowerOfTwo : null);\n    if (fn) console.log(fn(n) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

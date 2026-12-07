@@ -1,0 +1,243 @@
+{
+  "slug": "remove-k-digits-string",
+  "title": "Remove K Digits",
+  "difficulty": "Medium",
+  "topic": "Stack",
+  "tags": [
+    "Stack",
+    "Greedy",
+    "String"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given string num representing a non-negative integer and an integer k, remove k digits from num so that the new number is the smallest possible (strip leading zeros; return \"0\" if empty).\n\nInput Format:\nSingle line: k num\n\nOutput Format:\nSmallest resulting numeric string",
+  "examples": [
+    {
+      "order": 0,
+      "input": "num = \"1432219\", k = 3",
+      "output": "1219",
+      "explanation": "Remove 4, 3, 2."
+    },
+    {
+      "order": 1,
+      "input": "num = \"10200\", k = 1",
+      "output": "200",
+      "explanation": "Remove 1, strip leading zero."
+    },
+    {
+      "order": 2,
+      "input": "num = \"10\", k = 2",
+      "output": "0",
+      "explanation": "All digits removed."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3\n1432219",
+      "output": "1219"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "1\n10200",
+      "output": "200"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2\n10",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "2\n05290",
+      "output": "20"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "10\n14270415940703",
+      "output": "3"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "3\n5128",
+      "output": "1"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5\n485919840457919135",
+      "output": "1840457919135"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "2\n99536582676",
+      "output": "536582676"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "2\n72812",
+      "output": "212"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "8\n32217203205242",
+      "output": "5242"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "10\n1540975572496",
+      "output": "24"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "10\n1555068733971",
+      "output": "31"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "2\n89515556190018",
+      "output": "515556190018"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "10\n85491439270460",
+      "output": "460"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "5\n73567171",
+      "output": "171"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "90\n73597097171715508125947120484149389452403260106702637289325248275370241724870618909013150241024872219536448",
+      "output": "1344"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "55\n96283347139852338156400982792293644831327177866014349648583251175792783378427",
+      "output": "1251175792783378427"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "53\n661073763318294926670362240924273295750426713224099946281744036107438940832258521621342953346681328720723283808422078722023413",
+      "output": "14036107438940832258521621342953346681328720723283808422078722023413"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "42\n49380104249232276170721765163436428467244037942160590",
+      "output": "2160590"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "40\n245914730944295556508571487325764543410653356191511691068819497236112480885661630267732198307194829",
+      "output": "33191511691068819497236112480885661630267732198307194829"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "90\n87011912954757421079750279473971425287105291621409751137354107897423096574305258953125077977689046007930442159812123240",
+      "output": "30442159812123240"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "56\n976625500885182383085237065751754977337339271712735056675342",
+      "output": "0"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "135\n501808653650838118313849604928589160409615482182465523250792035213331673336185401456954185789230577302383577465106842038455988448790244482",
+      "output": "0"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "27\n5361684101893202103985237360718771163479084137707591035269063943725628300944549396065207052703842664134908414",
+      "output": "171163479084137707591035269063943725628300944549396065207052703842664134908414"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "29\n3737443120771601369277460771045236427570",
+      "output": "2327570"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "59\n36714230533427813596157347423962141837985182000033312995382926374502034859619334708372512165124449411767108926418",
+      "output": "1202034859619334708372512165124449411767108926418"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "31\n96205430003348186928442507412952975184259677925708224396576457314976500",
+      "output": "11259677925708224396576457314976500"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "62\n883267401818427503419810914798301495242413719047740967245028580344404883958384166749023747209",
+      "output": "3958384166749023747209"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "32\n923707622846177965791512123389774018882",
+      "output": "18882"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "5\n88952396338769225784992950969728233127856645490807832064061799667661573933387749028860541076422760617091030588801893718717",
+      "output": "236338769225784992950969728233127856645490807832064061799667661573933387749028860541076422760617091030588801893718717"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    string removeKdigits(string num, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int k; string s; if (!(cin >> k >> s)) return 0;\n    Solution sol;\n    cout << sol.removeKdigits(s, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "char* removeKdigits(char* num, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int k; char* s = (char*)malloc(200005); if (scanf(\"%d %200000s\", &k, s) != 2) return 0;\n    printf(\"%s\\n\", removeKdigits(s, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public String removeKdigits(String num, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int k = sc.nextInt(); String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.removeKdigits(s, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def removeKdigits(self, num: str, k: int) -> str:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    k = int(tokens[0]); s = tokens[1]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.removeKdigits if sol and hasattr(sol, 'removeKdigits') else globals().get('removeKdigits')\n    print(fn(s, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    removeKdigits(num, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const k = Number(rawTokens[0]), s = rawTokens[1];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.removeKdigits === 'function') ? sol.removeKdigits.bind(sol) : (typeof removeKdigits === 'function' ? removeKdigits : null);\n    if (fn) console.log(fn(s, k));\n}\nmain();\n"
+    }
+  }
+}

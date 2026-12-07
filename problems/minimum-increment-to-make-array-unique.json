@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-increment-to-make-array-unique",
+  "title": "Minimum Increment to Make Array Unique",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Greedy",
+    "Sorting"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "In one move you can pick any element and increment it by 1. Return the minimum number of moves to make every value in nums unique.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer minimum increments",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 2, 2]",
+      "output": "1",
+      "explanation": "Increment one 2 to 3."
+    },
+    {
+      "order": 1,
+      "input": "nums = [3, 2, 1, 2, 1, 7]",
+      "output": "6",
+      "explanation": "Result [1,2,3,4,5,7]."
+    },
+    {
+      "order": 2,
+      "input": "nums = [1, 2, 3]",
+      "output": "0",
+      "explanation": "Already unique."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3\n1 2 2",
+      "output": "1"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "6\n3 2 1 2 1 7",
+      "output": "6"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3\n1 2 3",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "14\n34 16 2 25 28 12 45 12 41 3 18 37 0 14",
+      "output": "1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "13\n47 15 10 3 8 40 36 21 13 10 1 10 44",
+      "output": "3"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "7\n14 22 18 16 13 13 13",
+      "output": "6"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5\n22 18 8 35 10",
+      "output": "0"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "3\n14 8 47",
+      "output": "0"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "19\n15 19 7 22 14 16 16 14 24 32 30 38 26 23 33 6 19 10 37",
+      "output": "6"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "5\n49 4 5 36 11",
+      "output": "0"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "4\n45 41 4 21",
+      "output": "0"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "16\n30 45 41 3 30 40 45 20 9 23 15 27 7 5 48 22",
+      "output": "2"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "6\n25 50 27 8 28 2",
+      "output": "0"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "16\n44 41 29 44 50 39 4 43 46 38 22 43 30 0 2 38",
+      "output": "7"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "10\n6 4 2 35 49 6 11 30 32 10",
+      "output": "1"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "94\n26 16 45 48 48 47 42 11 23 41 3 41 43 7 46 10 23 37 19 6 25 3 8 28 13 12 44 5 43 43 8 3 25 0 24 10 12 11 49 13 27 28 42 38 4 21 38 29 8 5 28 19 2 25 2 37 5 50 38 36 13 15 3 9 14 34 40 5 16 50 22 28 48 13 22 15 1 5 15 7 34 33 18 14 48 14 32 29 50 9 43 10 43 17",
+      "output": "2159"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "269\n21 2 42 45 11 46 7 50 48 47 5 26 30 38 43 35 46 41 18 32 36 14 47 2 14 3 33 42 10 13 22 22 18 45 18 45 7 47 13 37 29 5 6 15 16 4 22 46 30 24 25 13 26 17 27 41 19 50 7 47 46 48 11 18 21 46 26 50 25 25 27 4 41 32 11 27 32 25 41 39 37 21 41 13 28 31 47 38 32 43 14 50 50 50 21 9 34 3 50 25 46 50 43 39 15 3 12 31 12 9 1 48 30 21 20 36 36 41 26 2 2 9 29 21 33 8 47 7 5 19 40 38 0 47 34 45 47 20 44 24 18 4 15 43 10 6 38 37 45 39 17 9 46 50 22 9 30 0 40 21 16 39 20 11 23 3 8 42 45 7 38 32 35 40 0 42 18 11 40 30 0 33 6 49 41 37 8 44 4 37 9 49 40 4 31 20 48 18 2 16 32 10 17 10 24 30 32 50 33 16 38 29 50 37 10 27 27 16 47 29 43 12 20 29 36 8 35 44 7 47 39 22 44 49 2 43 25 28 41 14 21 47 16 3 40 25 28 19 11 4 43 3 7 8 47 42 3 41 12 17 39 8 20 28 27 14 7 42 0",
+      "output": "28915"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "133\n15 24 38 31 28 28 19 34 42 14 9 42 44 31 39 41 18 11 28 37 13 28 27 31 30 19 46 21 39 50 40 22 2 11 26 41 46 27 37 8 13 20 2 44 43 4 0 9 21 0 36 32 7 16 8 1 36 50 24 5 0 37 7 46 5 46 18 47 11 34 42 4 38 8 37 44 28 47 34 2 50 14 40 7 34 29 22 19 36 36 1 28 40 3 46 30 33 43 33 17 37 32 35 39 45 19 18 1 30 10 4 41 3 50 42 45 1 15 6 42 11 14 28 21 49 26 21 3 2 5 30 19 2",
+      "output": "5428"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "98\n17 35 41 7 18 48 27 25 5 31 43 44 31 20 39 28 49 39 25 35 20 39 12 14 25 25 38 30 4 16 10 13 41 31 19 46 20 36 40 0 3 14 31 26 36 8 45 24 41 38 22 17 5 9 13 3 27 44 21 5 42 19 29 36 9 22 3 22 23 44 34 24 43 18 41 18 22 33 35 14 22 28 30 45 26 33 26 8 20 41 39 9 14 37 49 29 26 16",
+      "output": "2400"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "285\n43 36 19 19 13 44 4 1 32 46 13 48 15 36 8 5 17 37 32 21 23 24 33 37 12 35 27 29 47 45 28 39 27 34 34 0 14 50 21 49 20 49 18 39 45 22 39 42 3 5 3 13 21 36 24 17 27 1 43 49 47 20 36 49 14 4 33 28 2 33 50 25 28 12 13 34 25 25 38 11 35 14 14 10 4 25 50 39 4 3 38 5 44 10 26 27 8 49 33 45 31 39 7 32 42 7 12 30 33 39 35 18 13 6 5 16 3 41 33 17 42 16 10 17 1 20 45 7 29 28 24 39 32 43 49 25 41 40 25 42 50 8 20 0 3 42 42 30 28 4 33 27 23 4 8 22 41 7 0 7 14 22 18 44 18 40 9 20 42 7 11 2 10 28 43 27 38 41 7 44 16 15 41 49 27 20 27 26 36 32 10 22 16 20 0 36 31 6 14 37 7 44 27 17 1 44 13 49 17 37 13 44 36 49 36 17 21 5 8 6 14 0 0 32 5 26 29 38 38 42 20 4 38 21 27 10 17 3 0 49 5 30 40 13 35 2 31 29 17 39 43 9 8 25 10 50 18 7 34 17 38 21 21 9 28 0 11 24 3 5 37 42 35 30 42 27 36 5 25 35 15 39 19 49 3",
+      "output": "33483"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "114\n38 17 6 44 18 33 8 46 46 42 11 32 30 22 9 47 11 27 4 12 45 7 45 8 0 42 8 10 22 10 39 31 40 12 40 28 8 42 6 44 7 1 15 2 31 36 39 28 25 32 28 13 50 18 45 39 27 17 32 48 36 50 7 37 34 41 3 19 0 43 16 18 4 47 7 39 6 17 1 49 38 18 37 35 27 20 47 0 8 33 11 33 41 40 8 46 0 44 49 36 17 32 1 48 22 39 46 2 1 38 8 9 21 29",
+      "output": "3560"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "186\n41 24 17 44 22 34 18 13 38 14 24 42 20 26 43 45 11 2 48 5 37 28 49 32 49 4 38 24 12 6 40 16 8 5 8 3 9 27 8 48 21 35 17 12 25 10 41 25 43 22 24 0 15 28 4 6 16 2 29 19 9 34 8 32 30 14 37 25 42 48 49 13 29 25 50 31 27 12 25 42 41 14 38 36 40 10 40 2 36 32 41 18 4 6 24 20 7 10 41 37 27 40 39 2 49 6 25 8 40 50 13 10 27 42 13 43 43 50 48 47 22 26 21 48 1 34 7 47 10 32 3 46 48 33 37 47 2 50 15 14 33 2 4 17 39 38 17 29 31 5 26 3 33 13 42 38 4 39 13 38 18 35 50 36 11 44 7 22 3 19 11 16 21 9 32 11 27 9 11 33 39 24 29 30 10 24",
+      "output": "12540"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "243\n26 20 3 26 43 24 0 3 23 1 19 21 43 1 32 23 42 26 21 8 9 2 38 1 19 25 35 21 26 37 33 22 0 3 18 13 22 38 33 29 0 28 48 7 16 36 48 32 18 14 46 30 44 44 23 39 34 25 2 22 32 34 14 18 4 13 37 26 4 27 7 38 39 27 47 2 42 33 29 38 29 7 2 26 14 39 41 19 1 49 27 7 29 8 39 24 35 6 20 44 35 28 23 36 41 9 24 48 7 8 31 9 9 26 23 5 38 43 40 32 24 34 46 11 40 8 25 6 43 42 43 31 26 36 1 21 35 11 18 44 47 15 10 36 50 41 47 11 46 19 38 11 35 43 27 25 29 19 40 2 32 28 35 34 4 12 36 38 32 47 6 48 31 46 18 26 46 25 23 17 37 49 30 37 45 12 29 46 3 13 47 17 13 27 41 30 16 30 44 26 18 3 49 23 24 30 7 7 44 1 13 29 26 25 31 32 42 8 42 29 9 2 8 26 48 49 12 29 20 26 14 19 11 47 42 40 33 36 24 28 48 45 38",
+      "output": "23077"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "223\n45 2 29 15 47 20 41 36 37 38 35 23 1 4 13 22 46 1 9 43 6 15 17 27 2 20 15 4 12 29 26 6 41 2 34 48 5 11 38 35 14 6 31 23 46 8 17 33 34 19 13 21 28 27 41 19 23 29 24 23 48 29 20 46 29 5 31 37 46 26 29 3 13 36 3 10 5 23 6 18 47 5 34 21 30 22 13 8 22 44 41 41 18 22 21 35 40 8 25 35 22 30 47 24 49 40 4 39 8 12 25 15 9 1 0 2 44 18 22 44 23 37 5 32 41 36 39 43 20 21 45 39 19 15 7 37 23 22 34 29 36 42 28 45 15 9 16 23 32 9 40 30 37 17 3 44 38 46 46 17 34 15 43 37 50 1 13 38 33 25 39 25 25 27 27 7 24 47 6 33 34 13 23 32 18 35 19 39 34 33 23 38 10 26 42 16 7 34 1 31 14 26 15 40 16 34 47 38 10 43 19 26 19 26 13 19 12 24 34 2 9 26 11",
+      "output": "19204"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "133\n47 3 40 6 11 31 43 29 47 46 6 2 1 31 22 1 17 41 24 42 35 18 38 18 6 10 28 39 47 4 13 1 5 10 5 31 13 40 47 49 0 39 2 16 30 35 47 48 1 48 16 15 8 35 10 13 27 6 28 20 34 50 42 15 14 20 31 9 41 32 4 16 37 50 42 50 3 15 25 4 40 32 9 25 47 50 28 47 46 13 8 40 11 44 16 17 21 24 31 4 1 4 44 12 7 11 11 45 27 42 22 36 22 28 43 44 32 10 22 15 22 21 42 10 25 18 21 49 36 23 44 24 32",
+      "output": "5455"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "206\n28 27 7 46 44 9 10 35 12 34 6 32 29 39 30 40 13 24 9 7 49 13 24 7 49 32 38 32 28 21 50 12 5 7 22 11 20 24 16 15 31 27 17 3 50 23 32 39 2 37 0 38 46 0 9 46 50 22 22 31 17 43 47 21 8 5 28 5 21 37 13 4 23 21 45 14 13 2 9 31 29 21 31 17 49 43 40 17 38 5 50 11 16 29 48 8 6 32 45 15 21 16 21 27 44 8 45 1 48 29 14 18 15 5 28 37 20 30 25 7 37 0 47 29 4 17 4 1 1 4 31 14 47 50 17 5 8 10 43 14 5 48 23 28 21 21 8 29 21 22 30 2 29 8 9 1 31 38 49 2 34 48 38 15 18 45 28 14 43 31 27 15 10 50 47 12 40 9 33 12 10 50 23 41 6 11 47 10 19 15 40 39 26 42 9 19 5 29 38 27 32 6 3 30 11 18",
+      "output": "16235"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "146\n0 0 17 1 45 43 11 26 10 24 24 35 2 15 19 17 14 37 25 28 14 27 47 34 22 23 4 45 49 26 34 10 45 16 50 6 21 23 26 16 49 45 45 19 35 39 14 49 9 12 45 20 29 46 15 5 25 21 27 41 24 48 21 12 27 37 18 32 26 1 31 23 46 42 0 7 29 30 8 31 28 29 2 1 28 26 20 49 13 43 5 46 20 42 48 50 2 47 41 1 31 27 35 32 43 49 3 26 21 3 5 41 3 3 7 32 15 27 15 11 14 14 5 31 18 46 26 24 2 15 43 34 47 48 14 29 30 10 47 17 8 46 3 31 41 35",
+      "output": "6923"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "180\n9 33 6 26 46 8 21 21 36 9 20 14 18 34 48 8 35 23 5 16 7 49 30 4 41 3 15 44 36 24 7 34 26 12 21 47 9 25 12 33 14 50 48 14 43 31 33 25 5 47 44 6 12 44 23 33 22 30 45 13 18 10 42 8 14 22 23 39 11 45 43 50 37 7 35 22 36 1 47 41 35 43 2 21 45 6 12 23 0 26 39 43 19 35 43 40 48 19 13 38 15 49 30 16 42 16 9 29 16 31 49 9 5 24 17 16 6 32 34 45 37 44 24 9 9 7 50 21 42 48 42 46 42 18 0 4 32 20 23 21 32 30 34 41 41 45 24 15 6 15 31 0 3 48 0 34 37 14 39 5 2 43 2 34 10 38 43 23 28 29 49 28 8 34 34 2 6 43 4 13",
+      "output": "11516"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "67\n2 9 27 43 15 42 29 31 16 20 0 28 25 40 45 49 40 3 10 16 14 33 25 0 4 13 20 7 49 40 25 19 40 34 41 10 38 42 5 48 1 40 22 9 5 47 39 35 9 41 36 50 11 46 31 43 31 23 26 43 27 7 33 17 24 30 40",
+      "output": "448"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "204\n20 19 17 23 34 28 44 25 33 11 47 4 32 21 3 48 19 27 9 48 26 50 6 0 35 32 40 21 4 33 7 46 30 13 12 22 0 2 45 50 44 19 19 44 44 24 47 46 50 43 19 7 29 13 10 11 15 38 19 10 30 38 5 8 49 39 35 39 17 12 11 46 11 7 26 45 30 37 34 48 28 29 11 41 5 21 39 48 49 45 12 14 49 50 29 45 20 31 21 45 24 45 39 18 1 5 6 2 31 7 12 19 43 46 36 50 46 13 1 23 6 22 31 18 13 36 5 42 1 48 4 43 38 21 28 13 14 46 20 16 32 46 13 48 45 25 33 11 17 17 16 41 46 36 6 11 23 22 46 6 14 20 10 12 0 49 36 20 41 3 44 41 25 18 0 34 0 22 39 33 11 45 7 49 13 49 39 35 32 43 39 10 43 3 9 12 30 17 28 17 7 4 26 32",
+      "output": "15437"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minIncrementForUnique(vector<int>& nums) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.minIncrementForUnique(a) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minIncrementForUnique(int* nums, int numsSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", minIncrementForUnique(a, n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minIncrementForUnique(int[] nums) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minIncrementForUnique(a));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minIncrementForUnique(self, nums: list[int]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minIncrementForUnique if sol and hasattr(sol, 'minIncrementForUnique') else globals().get('minIncrementForUnique')\n    print(fn(a))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minIncrementForUnique(nums) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minIncrementForUnique === 'function') ? sol.minIncrementForUnique.bind(sol) : (typeof minIncrementForUnique === 'function' ? minIncrementForUnique : null);\n    if (fn) console.log(fn(a));\n}\nmain();\n"
+    }
+  }
+}

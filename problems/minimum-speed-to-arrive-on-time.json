@@ -1,0 +1,242 @@
+{
+  "slug": "minimum-speed-to-arrive-on-time",
+  "title": "Minimum Time to Complete Trips",
+  "difficulty": "Medium",
+  "topic": "Binary Search",
+  "tags": [
+    "Binary Search",
+    "Array"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given bus trip durations time and totalTrips, return the minimum time required for all buses to complete at least totalTrips trips.\n\nInput Format:\nFirst line: n totalTrips\nSecond line: n space-separated positive integers\n\nOutput Format:\nSingle integer minimum time",
+  "examples": [
+    {
+      "order": 0,
+      "input": "time = [1, 2, 3], totalTrips = 5",
+      "output": "3",
+      "explanation": "At t=3: 3 + 1 + 1 = 5 trips."
+    },
+    {
+      "order": 1,
+      "input": "time = [2], totalTrips = 1",
+      "output": "2",
+      "explanation": "One trip takes 2."
+    },
+    {
+      "order": 2,
+      "input": "time = [5, 10, 10], totalTrips = 9",
+      "output": "25",
+      "explanation": "At t=25: 5 + 2 + 2 = 9 trips."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3 5\n1 2 3",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "1 1\n2",
+      "output": "2"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 9\n5 10 10",
+      "output": "25"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "4 1764\n97 66 92 24",
+      "output": "22632"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "10 4799\n49 2 10 73 82 83 72 51 28 97",
+      "output": "6510"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "5 292\n68 74 53 34 14",
+      "output": "1988"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "8 300\n97 4 1 48 6 3 92 39",
+      "output": "168"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "7 3515\n81 2 14 82 29 98 76",
+      "output": "5382"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "4 1112\n2 24 27 46",
+      "output": "1854"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "13 430\n21 52 98 35 89 45 58 62 95 9 87 10 99",
+      "output": "1050"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "6 3976\n36 70 8 44 52 71",
+      "output": "17832"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "7 4781\n71 76 66 21 2 19 27",
+      "output": "7038"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "12 4918\n84 75 90 72 71 92 30 13 9 67 49 8",
+      "output": "10777"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "4 4339\n47 70 8 57",
+      "output": "24368"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "13 965\n45 52 42 28 91 63 96 29 64 50 72 86 41",
+      "output": "3752"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "82 3761\n86 66 29 77 11 27 57 23 97 64 33 72 10 44 75 97 26 34 64 77 48 37 87 84 5 75 92 18 85 47 56 33 23 80 59 79 48 58 4 84 34 8 49 8 39 51 5 79 5 71 52 79 68 59 60 30 90 15 4 19 19 38 50 43 38 20 4 79 50 37 79 96 31 95 21 70 21 76 87 75 56 89",
+      "output": "1116"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "84 4147\n53 31 50 69 1 100 5 72 21 24 63 18 94 97 9 84 78 24 98 14 60 42 82 87 7 43 54 68 19 24 13 52 5 52 72 24 14 97 84 87 7 94 50 33 62 22 37 63 23 7 23 81 48 16 29 3 26 53 34 81 45 13 62 15 58 48 85 8 59 25 2 90 72 10 64 4 19 6 72 54 9 2 60 29",
+      "output": "710"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "66 2052\n34 75 93 83 53 72 90 95 43 30 76 73 93 22 29 53 89 20 99 15 52 88 52 66 18 54 93 48 61 79 10 74 37 74 5 87 30 43 20 8 95 53 59 5 47 58 72 3 45 32 51 24 56 78 56 16 100 27 67 15 24 42 29 52 50 87",
+      "output": "871"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "146 3038\n80 32 7 95 77 5 39 51 40 94 92 48 43 91 73 32 14 7 31 73 62 100 54 95 92 16 1 43 52 11 66 18 13 17 32 100 70 69 80 42 14 1 55 14 23 81 95 9 58 49 88 58 70 65 8 9 52 91 45 74 97 61 22 35 35 15 84 66 74 95 79 39 53 35 83 77 97 96 28 2 18 14 44 89 10 76 19 6 39 43 35 22 5 65 40 7 47 82 59 41 9 94 68 25 90 44 54 64 46 46 67 35 16 52 24 90 86 54 9 58 30 40 6 16 69 64 29 71 45 12 62 71 17 43 7 15 1 64 6 56 24 55 89 6 71 54",
+      "output": "344"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "129 183\n26 82 32 66 50 36 48 35 51 14 84 41 21 40 4 7 59 83 94 45 7 19 35 82 53 60 55 94 98 49 97 97 75 7 75 57 68 77 10 12 84 85 81 7 61 39 4 99 17 19 57 82 75 25 92 27 26 15 8 51 7 3 79 54 1 42 58 85 98 95 100 29 71 61 80 34 49 21 92 100 92 18 58 17 17 84 90 24 6 83 73 7 1 23 65 84 90 61 34 29 1 15 82 23 86 40 23 67 60 38 1 65 7 13 90 69 91 89 96 58 26 47 59 67 82 56 18 18 50",
+      "output": "27"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "134 4313\n96 82 47 79 79 72 33 35 23 69 80 76 48 4 3 80 83 100 21 38 67 91 98 58 16 45 86 11 87 9 76 39 20 91 93 71 36 44 67 24 100 42 76 67 7 46 46 89 29 93 50 99 41 74 47 44 12 80 37 24 23 15 44 38 61 24 42 96 83 85 82 80 71 45 95 33 1 16 68 8 7 61 36 21 18 21 14 74 91 73 72 45 61 35 40 69 4 22 74 50 62 50 33 78 84 34 44 41 90 18 59 64 40 45 28 5 93 45 37 87 66 7 93 68 38 59 61 49 62 73 57 87 64 64",
+      "output": "789"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "114 2452\n65 65 70 65 36 76 71 15 80 29 63 7 7 33 64 8 25 58 42 98 91 95 65 27 75 6 47 18 36 23 26 4 16 88 58 88 2 33 21 52 5 42 67 44 56 39 62 40 35 97 98 46 60 74 78 87 10 1 91 14 72 92 48 94 17 45 34 100 55 54 91 98 19 59 57 89 88 89 8 73 38 92 81 30 84 43 87 44 58 79 25 100 20 7 63 46 23 78 61 98 59 24 25 11 53 99 37 73 99 80 94 77 52 6",
+      "output": "468"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "121 1331\n8 74 46 44 38 8 72 62 79 74 95 50 66 22 41 88 84 48 33 79 64 29 1 84 40 77 28 7 73 97 100 24 74 56 69 71 98 100 46 44 99 70 82 75 55 8 18 85 99 51 89 26 36 58 32 70 12 17 29 99 73 18 69 10 28 1 38 36 8 15 49 44 84 42 78 74 74 60 71 8 76 78 29 6 80 44 3 35 69 8 33 73 99 17 33 87 17 38 97 87 67 56 74 23 85 6 49 83 86 2 21 88 87 97 56 8 33 87 73 41 14",
+      "output": "210"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "135 4036\n32 78 39 6 14 90 19 55 4 2 72 100 97 10 50 77 22 29 49 27 61 6 92 34 51 59 34 94 9 5 21 58 60 10 23 41 54 97 15 83 97 63 57 97 38 14 33 54 91 17 13 86 73 11 72 94 90 48 76 4 17 47 8 18 26 74 3 32 84 90 18 19 13 30 51 23 80 7 81 92 76 42 1 37 75 77 62 28 11 16 52 31 100 1 77 61 80 25 10 9 83 22 41 64 29 8 39 28 12 47 94 12 42 73 16 56 28 85 9 96 34 8 44 94 52 78 85 90 57 93 67 45 42 48 15",
+      "output": "498"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "91 4153\n27 51 47 82 47 40 52 42 53 55 58 1 15 82 18 9 92 79 98 24 39 63 25 72 87 96 48 57 24 93 1 35 47 63 6 94 70 58 62 6 4 13 96 69 50 69 80 23 66 32 38 27 99 8 99 24 91 13 68 33 9 49 15 46 53 95 21 12 30 58 9 52 23 76 66 16 72 77 33 93 53 19 99 26 22 91 59 97 66 29 92",
+      "output": "819"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "101 2368\n76 81 96 55 13 94 57 94 18 70 77 85 30 99 34 68 34 90 68 1 6 56 46 27 52 67 55 49 49 48 29 45 86 20 28 91 30 21 8 79 90 40 64 40 52 66 23 25 91 29 33 88 1 69 71 82 100 98 45 55 77 2 97 19 15 17 15 27 2 81 2 54 94 26 75 16 18 80 89 30 15 92 4 17 59 92 41 6 16 40 98 74 8 59 24 50 16 21 65 52 30",
+      "output": "360"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "60 3437\n41 19 48 58 16 97 88 48 74 96 87 29 15 80 64 53 71 50 99 28 73 35 63 55 3 64 45 20 85 63 80 51 13 27 43 42 22 54 81 23 49 44 82 90 40 8 16 65 1 24 90 30 96 46 98 41 45 54 67 51",
+      "output": "1218"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "141 4646\n28 69 92 50 61 41 90 49 85 44 47 89 12 2 74 34 66 91 70 30 46 84 64 24 86 42 45 2 27 64 76 59 30 53 55 88 64 50 53 38 68 50 64 82 76 11 25 94 23 1 6 28 12 51 73 47 88 24 75 41 31 99 3 43 12 30 29 13 30 46 23 73 36 88 96 92 35 99 30 69 83 25 85 51 49 76 97 89 5 64 5 30 49 27 73 75 93 83 93 68 51 91 86 98 34 10 40 12 17 78 50 85 32 51 37 100 28 86 85 18 76 45 10 42 15 53 37 27 76 53 76 66 33 29 4 57 46 81 97 51 12",
+      "output": "720"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "116 4257\n13 45 24 44 50 40 92 65 99 81 57 65 76 24 12 72 20 58 40 61 88 96 86 18 85 95 68 66 43 74 24 18 72 88 48 38 42 84 87 40 91 36 99 47 48 40 77 81 19 21 99 81 88 73 71 45 14 43 51 52 38 22 82 22 22 12 81 3 90 78 46 89 50 99 77 33 94 89 48 95 32 38 47 22 89 13 78 76 74 91 13 56 10 39 11 57 72 60 45 74 78 51 28 68 25 65 7 5 73 58 63 70 16 72 54 19",
+      "output": "1211"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "121 2236\n80 83 85 80 50 87 50 72 87 15 74 64 14 40 59 48 74 10 61 69 9 42 62 4 88 90 71 73 53 60 41 43 36 10 67 90 60 50 71 32 22 20 27 43 23 40 57 26 10 25 1 86 15 29 58 43 27 64 42 81 30 87 90 98 87 81 32 39 54 54 7 92 57 18 74 8 64 62 67 57 41 99 78 27 61 50 81 57 11 28 21 25 32 88 37 49 56 95 90 83 48 10 11 94 67 86 4 58 88 51 54 28 58 94 27 46 93 92 69 93 10",
+      "output": "470"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    long long minimumTime(vector<int>& time, int totalTrips) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.minimumTime(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "long long minimumTime(int* time, int timeSize, int totalTrips) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%lld\\n\", minimumTime(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public long minimumTime(int[] time, int totalTrips) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minimumTime(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minimumTime(self, time: list[int], totalTrips: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minimumTime if sol and hasattr(sol, 'minimumTime') else globals().get('minimumTime')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minimumTime(time, totalTrips) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minimumTime === 'function') ? sol.minimumTime.bind(sol) : (typeof minimumTime === 'function' ? minimumTime : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

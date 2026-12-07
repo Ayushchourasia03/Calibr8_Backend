@@ -1,0 +1,242 @@
+{
+  "slug": "longest-common-subsequence",
+  "title": "Longest Common Subsequence",
+  "difficulty": "Medium",
+  "topic": "String",
+  "tags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given two strings text1 and text2, return the length of their longest common subsequence.\n\nInput Format:\nSingle line: text1 text2\n\nOutput Format:\nSingle integer LCS length",
+  "examples": [
+    {
+      "order": 0,
+      "input": "text1 = \"abcde\", text2 = \"ace\"",
+      "output": "3",
+      "explanation": "LCS is \"ace\"."
+    },
+    {
+      "order": 1,
+      "input": "text1 = \"abc\", text2 = \"abc\"",
+      "output": "3",
+      "explanation": "Identical strings."
+    },
+    {
+      "order": 2,
+      "input": "text1 = \"abc\", text2 = \"def\"",
+      "output": "0",
+      "explanation": "No common characters."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "abcde\nace",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "abc\nabc",
+      "output": "3"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "abc\ndef",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "fabf\nafdbabafdeafc",
+      "output": "4"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "edddcdceeebb\nafaffddefa",
+      "output": "3"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "ecbffb\nfcfebbf",
+      "output": "3"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "bddb\nfbacb",
+      "output": "2"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "feddbccef\nfdeddbadcbf",
+      "output": "7"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "dfcbdfdfda\nddcecebb",
+      "output": "3"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "cefbcbcfca\ndaafabddacccda",
+      "output": "6"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "adbbdabc\naddeffbfddc",
+      "output": "5"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "bafee\nbeecaab",
+      "output": "3"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "aeafaaedfdb\neaedec",
+      "output": "4"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "babaddbadaf\nfdcdbfffbabac",
+      "output": "5"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "fbedeb\nbeddeaabceaa",
+      "output": "5"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "acdaaaafdbeeaceffbccbccfedcbbcfcdfffbdabdeaeeecaafeabdcccddbecddfddccebdbbff\ndebdcdceccdfbfffabccdacafcaffef",
+      "output": "23"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "bdebedaaccecedddebebedbffdcacabfdffdaccbdcbeeecddeeadbccaacddaadfeadeeddcfdccafecbbfbeebfafcaebbfdbd\ncefeeefededaaeedfdfcfacafccdbffafcbfedfccdf",
+      "output": "32"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "ffeaafabebbeacccddfaaacafbddfacecfbefcdecabbfaeadce\ndfcefaeaccdabaaaabcdbecadddafeacfba",
+      "output": "24"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "beacebedabfeabdeeecfbebeaabeedcdfdffeedcfefebfcfeedbaaebfeeefdeeafbfaacfeebcefaeafbbdfcffbfdaca\naddcadeccccbebeccffdebbcafebdbeccd",
+      "output": "26"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "fbcecaeafdadffbbddfcaacbacffbbabdddfafafccfffccdceefcbedbaadfdfdcafbfae\ndbdbaffedaedbafadfadaeaeecdafbfbbfeafecbdeacb",
+      "output": "28"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "accbfbecfbfcbdccebafaafbcdbcabedeceaeabcb\ncbddfbcaaefbcccebdffaceab",
+      "output": "19"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "accecdfbfcdcddaeacefabdebbfbb\ncbbdbbbbadaaecbecfdcfaafcbbfecaeaedfdfaaaaaccaeaacfefdfeaafebdedfbadbefafccbefdefecd",
+      "output": "25"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "fccfaeafadbbedddafbecdecbfdfdbaffadcadefddfecacafcaabdbceaccbcbcbecbedbd\nbcafdfcacbbbcabcdcfbaceffabbdf",
+      "output": "22"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "badcacbecabfcddddfedccccedadfccffeecafcfefdaedcdbbbbefbdfaeaefadbaffdaccdeabedcaeaacae\nebcbbeabeadbddfefcbcfbeaecfdceeaebbcacaaeeafbaffbacfabcfaeaeabceffccddfadcabddbbb",
+      "output": "45"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "ddabccfabedfdefeddabfbcbdfbccedafcdaeabaebbdedefefceefdebf\nbafdcaefedaedbfebccfcdfebc",
+      "output": "20"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "ccebbffddaaeaedabaaeccbcbaaeacfaadfbeca\naccbffcbacedbabcfbeccafdcfdcbdcfacbfcbbefdfafaaedbfec",
+      "output": "25"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "eddbcbfaacfcbaffcefdbdeffcbafacbecaacedecfaecedbcddbafdcebbdbdab\ncfdbfefdbfadcaebcefafadeaedceceefccfadfabedfeeafaeeaecfbabbccfcacadbeeddfdfaddfedbfcfcbf",
+      "output": "38"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "fdbdbefebbaefbafdeafccdabafddcdbcfabadcdbdcdfafbbffbbebdabbfffdebccaafcdbeaecbeaaaddb\nadebfddcbcfddbdfdbbafcfeceabfaeebbdddfdbbdfdcebdfcfaffcffbbbbcaddbefbaaddfcbadaefbdfbbcfcdfcbdababe",
+      "output": "50"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "cefadaefdeefaccceaccffcccecebaeffe\nfecdbfebdbccfcefbaaafbeebabcacfbceccbbbaafcec",
+      "output": "20"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "cefaaaecfcefcbfecbbdddbdebcfeadadaece\necccabbdadeedefaefcdcdebacfeadfeff",
+      "output": "18"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int longestCommonSubsequence(string text1, string text2) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s, t; if (!(cin >> s >> t)) return 0;\n    Solution sol;\n    cout << sol.longestCommonSubsequence(s, t) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int longestCommonSubsequence(char* text1, char* text2) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); char* t = (char*)malloc(200005); if (scanf(\"%200000s %200000s\", s, t) != 2) return 0;\n    printf(\"%d\\n\", longestCommonSubsequence(s, t));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int longestCommonSubsequence(String text1, String text2) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next(); String t = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.longestCommonSubsequence(s, t));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def longestCommonSubsequence(self, text1: str, text2: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]; t = tokens[1]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.longestCommonSubsequence if sol and hasattr(sol, 'longestCommonSubsequence') else globals().get('longestCommonSubsequence')\n    print(fn(s, t))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    longestCommonSubsequence(text1, text2) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0], t = rawTokens[1];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.longestCommonSubsequence === 'function') ? sol.longestCommonSubsequence.bind(sol) : (typeof longestCommonSubsequence === 'function' ? longestCommonSubsequence : null);\n    if (fn) console.log(fn(s, t));\n}\nmain();\n"
+    }
+  }
+}

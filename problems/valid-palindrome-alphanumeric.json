@@ -1,0 +1,242 @@
+{
+  "slug": "valid-palindrome-alphanumeric",
+  "title": "Valid Palindrome String",
+  "difficulty": "Easy",
+  "topic": "String",
+  "tags": [
+    "String",
+    "Two Pointers"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a string s consisting of lowercase English letters, return true if it is a palindrome, or false otherwise.\n\nInput Format:\nSingle string s\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"racecar\"",
+      "output": "true",
+      "explanation": "Reads the same forward and backward."
+    },
+    {
+      "order": 1,
+      "input": "s = \"hello\"",
+      "output": "false",
+      "explanation": "Not a palindrome."
+    },
+    {
+      "order": 2,
+      "input": "s = \"a\"",
+      "output": "true",
+      "explanation": "Single character."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "racecar",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "hello",
+      "output": "false"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "a",
+      "output": "true"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "abba",
+      "output": "true"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "uxxu",
+      "output": "true"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "azuwwlnsbbsnlwwuzb",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "mxeeeexm",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "awcktntyiiytntkcwb",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "nzjddjzn",
+      "output": "true"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "aytdbppbdtyb",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "ttyginojmbbmjonigytt",
+      "output": "true"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "abzrvvrzbb",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "iisdjlljdsii",
+      "output": "true"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "auhhzlkrykkyrklzhhub",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "nipzrxotsstoxrzpin",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "aoezyzxreezarjvyzylfdulvdbxkaovdnzsjnqvjcpdheliokbpidsqpbzmiyddfyoqkggkqoyfddyimzbpqsdipbkoilehdpcjvqnjszndvoakxbdvludflyzyvjrazeerxzyzeob",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "kimpcxetuhfybytkphuuhqxkqteyrunvdxjhhcxgobbkpzpalqdycddcydqlapzpkbbogxchhjxdvnuryetqkxqhuuhpktybyfhutexcpmik",
+      "output": "true"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "aqtmulfhragutxitxcpvdptqejgvzvzjbliybviwuqbdxremduehdkserreskdheudmerxdbquwivbyilbjzvzvgjeqtpdvpcxtixtugarhflumtqb",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "alhycklrsptiyrvxvllvxvryitpsrlkcyhla",
+      "output": "true"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "atumtbcflbkzhkrjjrkhzkblfcbtmutb",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "uwanlpvgumwpwtollloixpbyybpxiolllotwpwmugvplnawu",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "alqyqeaqvxqdehwmmfwqgxvpyqesplieqewjokbbkojweqeilpseqypvxgqwfmmwhedqxvqaeqyqlb",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "pahrljxagbfkplxznbmcsrhdsqlewcqjogqrgzxylrnffkwdnngazyhnzokuadhfivbcttvyyjpbbpjyyvttcbvifhdaukoznhyzagnndwkffnrlyxzgrqgojqcwelqsdhrscmbnzxlpkfbgaxjlrhap",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "auesecujnhiogjvleexaldngkkgndlaxeelvjgoihnjuceseub",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "mhbekxgnqkvdgirfmaxfaghyuelupsxfovsvambnnbvagizsqiwyicdbojzzjobdciywiqszigavbnnbmavsvofxspuleuyhgafxamfrigdvkqngxkebhm",
+      "output": "true"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "aojfiszivrjasmnmncijdokobitebkfowgnqkisuhszevmtemujxkzuxxssrorrorssxxuzkxjumetmvezshusikqngwofkbetibokodjicnmnmsajrvizsifjob",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "xmhsqhwqoapnmraugzxbavkqhihkqaixpbtxzgoxorbbroxogzxtbpxiaqkhihqkvabxzguarmnpaoqwhqshmx",
+      "output": "true"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "aoyutejrejdjptbbbxxbbbtpjdjerjetuyob",
+      "output": "false"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "nmheniucoghkvlvibvhbawwpdzskbsyozfqsanhyxysgvkmmkgaukptwapflogekqbitjjcmppmcjjtibqkegolfpawtpkuagkmmkvgsyxyhnasqfzoysbkszdpwwabhvbivlvkhgocuinehmn",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "ajvemmytlvmbfkcexszyipsagcmgdawkrfmzcngntegtwpvnxgltodtvyqjbifpbeujrjdxlsnixziizxinslxdjrjuebpfibjqyvtdotlgxnvpwtgetngnczmfrkwadgmcgaspiyzsxeckfbmvltymmevjb",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool isPalindrome(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << (sol.isPalindrome(s) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool isPalindrome(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%s\\n\", isPalindrome(s) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean isPalindrome(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.isPalindrome(s) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.isPalindrome if sol and hasattr(sol, 'isPalindrome') else globals().get('isPalindrome')\n    print(\"true\" if fn(s) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    isPalindrome(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.isPalindrome === 'function') ? sol.isPalindrome.bind(sol) : (typeof isPalindrome === 'function' ? isPalindrome : null);\n    if (fn) console.log(fn(s) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

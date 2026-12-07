@@ -1,0 +1,241 @@
+{
+  "slug": "three-consecutive-odds",
+  "title": "Three Consecutive Odds",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an integer array arr, return true if there are three consecutive odd numbers in the array. Otherwise, return false.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated integers\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "arr = [2, 6, 4, 1]",
+      "output": "false",
+      "explanation": "Only one odd number."
+    },
+    {
+      "order": 1,
+      "input": "arr = [1, 2, 34, 3, 4, 5, 7, 23, 12]",
+      "output": "true",
+      "explanation": "[5, 7, 23] are three consecutive odds."
+    },
+    {
+      "order": 2,
+      "input": "arr = [1, 3, 5]",
+      "output": "true",
+      "explanation": "All three are odd."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4\n2 6 4 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "9\n1 2 34 3 4 5 7 23 12",
+      "output": "true"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3\n1 3 5",
+      "output": "true"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "2\n1 1",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "14\n53 64 91 85 82 97 29 28 38 25 66 34 42 71",
+      "output": "false"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "10\n79 61 76 75 76 75 66 39 12 73",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "19\n29 17 15 48 8 47 41 75 92 33 11 82 97 13 6 54 73 64 27",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "11\n84 95 73 62 15 65 78 54 23 39 41",
+      "output": "true"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "9\n51 5 90 71 73 2 48 35 51",
+      "output": "false"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "9\n96 55 4 77 62 20 41 99 64",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "18\n88 54 97 98 16 14 49 24 69 51 60 32 21 93 87 37 22 98",
+      "output": "true"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "8\n68 22 38 13 78 76 75 66",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "15\n55 76 9 37 38 4 55 75 55 64 91 13 87 10 80",
+      "output": "true"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "4\n70 38 19 89",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "11\n17 24 76 55 27 43 14 55 22 7 91",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "124\n22 79 88 91 12 52 58 3 96 16 60 4 38 84 41 77 86 54 24 18 54 55 40 96 29 76 29 8 1 11 78 82 53 46 90 71 54 77 88 29 29 42 6 72 25 86 15 62 72 20 89 67 21 26 15 82 5 11 89 18 56 33 66 91 73 42 39 76 23 1 86 95 22 96 94 60 22 35 53 95 22 3 83 3 41 26 31 51 60 53 63 90 96 64 11 35 77 55 87 71 26 78 46 58 71 14 68 57 47 12 99 87 47 43 56 100 55 24 99 32 34 16 20 50",
+      "output": "true"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "241\n25 99 25 47 33 34 92 84 45 40 73 13 36 72 75 78 30 27 98 51 44 11 7 13 73 3 52 10 21 31 43 92 72 38 17 55 80 32 48 32 21 16 88 24 15 55 44 61 37 34 31 26 62 2 40 83 11 5 31 6 97 69 36 86 92 67 12 62 58 88 15 17 9 100 46 17 7 65 16 4 11 48 35 51 14 33 87 46 54 44 87 83 81 9 14 44 7 50 58 19 88 56 40 3 93 94 87 48 79 51 62 81 65 18 5 96 75 62 5 96 6 33 31 38 18 27 85 94 70 75 46 65 47 45 43 66 43 74 45 8 4 67 74 26 43 25 79 20 76 97 24 43 50 65 70 8 61 100 74 32 67 61 12 27 71 13 10 99 8 97 50 30 64 64 63 42 23 72 43 72 6 98 40 9 55 8 8 70 69 8 31 14 18 50 41 23 54 72 2 5 23 92 28 83 48 99 63 92 17 93 28 86 14 77 22 31 68 5 41 39 12 30 21 62 75 13 60 60 47 83 45 3 3 69 99 79 53 27 25 6 67",
+      "output": "true"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "125\n8 91 5 96 11 61 25 79 63 70 66 50 33 62 21 46 41 33 60 61 41 27 49 11 78 65 84 6 23 77 49 11 5 100 41 70 15 64 40 27 62 55 13 51 75 64 76 71 4 26 60 71 57 25 42 79 78 30 55 97 51 61 74 5 84 17 45 66 13 18 12 22 22 29 46 18 76 83 90 40 12 13 71 29 34 56 48 12 3 1 85 59 21 80 81 63 58 36 93 2 57 17 22 17 22 61 64 39 84 95 45 27 75 56 76 5 83 97 13 22 56 44 3 57 68",
+      "output": "true"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "68\n48 52 82 39 24 46 65 69 34 37 37 63 75 2 68 43 58 36 46 8 16 19 83 37 69 1 34 64 45 54 46 25 79 60 60 97 32 19 29 94 96 88 36 84 94 96 18 34 78 95 26 9 89 43 85 79 28 16 29 6 55 16 30 14 17 7 38 70",
+      "output": "true"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "180\n95 9 29 37 50 84 14 43 14 43 37 86 62 60 88 51 98 11 41 87 10 30 53 85 10 14 62 34 36 10 8 44 97 37 23 69 79 41 80 53 49 75 87 97 18 38 65 15 62 51 54 26 5 18 26 94 6 14 10 36 17 13 48 25 100 14 39 88 10 64 49 63 95 62 82 59 71 96 48 55 59 68 64 5 96 72 89 51 73 65 65 61 49 30 19 39 32 12 55 72 51 3 27 19 49 75 85 51 59 15 33 99 68 92 31 69 57 66 40 29 85 23 95 82 55 91 37 69 72 74 63 83 91 4 59 76 8 6 22 86 43 21 7 34 18 28 28 46 39 69 20 14 14 65 33 3 85 69 7 56 50 11 68 63 93 9 28 94 73 66 84 11 11 86 44 6 90 47 44 46",
+      "output": "true"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "176\n44 8 94 36 86 78 60 17 84 24 99 47 7 91 40 96 54 60 45 43 87 24 3 79 26 9 18 18 92 79 61 45 53 20 69 28 3 91 24 53 1 72 54 97 14 65 23 16 73 14 6 22 20 63 74 88 5 55 31 84 77 50 69 53 48 14 46 67 54 98 98 25 28 24 38 86 56 38 4 48 92 94 61 14 37 82 69 8 29 25 63 25 84 88 27 47 81 86 38 34 95 88 17 88 22 41 22 49 27 73 59 59 34 38 5 24 31 29 64 32 52 49 90 29 69 35 77 60 96 70 68 11 5 15 50 26 83 75 36 74 91 44 44 97 18 27 39 60 16 13 69 83 72 49 48 34 54 51 43 1 36 41 66 80 82 98 97 49 56 65 69 3 81 44 2 84",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "152\n80 70 30 24 11 27 8 32 33 27 30 35 7 32 55 35 10 70 26 44 18 94 92 34 40 67 24 4 75 55 19 58 52 17 45 8 62 13 83 21 100 78 60 77 89 34 87 25 32 25 35 29 21 6 20 52 18 33 82 32 56 9 79 28 42 2 17 43 67 35 7 73 39 9 17 14 99 23 34 33 96 84 94 96 17 33 20 92 7 29 71 13 19 55 14 64 84 60 59 22 94 35 10 68 24 85 46 52 49 52 12 81 32 9 94 25 81 9 11 82 3 74 37 62 11 63 56 63 54 29 86 60 75 87 45 30 23 29 44 66 69 62 14 87 11 68 24 16 50 98 33 94",
+      "output": "true"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "228\n46 76 63 92 88 7 13 65 58 14 92 5 97 93 30 90 22 59 4 2 72 9 62 40 40 78 87 27 98 56 45 44 80 39 75 37 69 52 100 71 2 63 73 42 4 62 82 68 4 91 80 3 88 40 15 66 7 49 80 78 40 76 99 28 68 25 22 34 25 48 5 62 25 52 78 11 82 86 49 92 70 92 82 44 95 32 50 77 63 33 55 33 89 15 64 93 61 88 3 86 60 31 3 70 98 2 2 99 34 25 35 82 77 64 67 8 63 81 64 97 8 26 93 88 39 22 93 83 68 30 83 9 59 12 66 66 1 35 62 57 100 66 92 50 35 62 62 95 45 63 52 92 49 28 94 100 22 73 86 26 55 7 1 35 91 80 61 57 20 77 95 100 50 23 17 96 16 91 65 18 75 30 3 64 4 39 81 91 99 68 87 44 46 25 65 9 9 100 48 93 50 54 56 9 87 36 51 9 46 10 43 4 73 9 2 57 95 59 94 50 65 38 86 44 22 44 52 88",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "131\n12 87 60 94 92 22 27 48 73 82 68 13 28 35 92 38 6 27 52 54 94 97 26 47 36 17 24 24 73 11 47 20 35 28 85 62 21 91 62 2 26 42 39 59 6 50 39 55 1 56 70 20 48 71 34 8 45 61 72 50 74 60 71 31 64 20 33 73 72 81 85 51 15 10 79 87 55 66 14 90 53 57 71 41 26 20 53 39 73 43 62 53 59 89 63 61 69 6 8 52 77 28 32 30 87 9 33 54 39 33 99 92 95 96 54 71 38 65 26 67 55 34 61 48 94 58 37 77 99 24 55",
+      "output": "true"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "102\n70 92 4 6 15 6 36 79 75 69 91 93 40 36 57 74 92 52 60 51 51 51 22 6 95 94 23 26 77 9 55 59 85 51 64 80 99 16 12 36 29 65 3 8 73 32 56 19 100 42 25 83 50 54 88 55 29 99 64 41 4 89 30 77 61 3 41 86 64 99 73 58 20 81 59 35 60 36 69 85 75 20 57 88 67 51 91 81 15 43 17 35 58 88 41 47 35 68 25 89 64 58",
+      "output": "true"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "74\n35 17 48 98 54 41 95 50 58 30 91 55 23 42 94 52 30 26 67 53 5 92 26 88 32 48 85 75 88 77 43 45 16 43 65 75 29 33 51 93 33 82 79 83 78 42 79 83 4 83 81 59 31 37 19 8 6 41 14 9 15 11 49 28 6 71 5 56 6 30 42 33 11 49",
+      "output": "true"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "91\n67 77 63 51 81 62 59 66 33 76 1 76 81 50 57 35 12 34 96 17 36 70 25 8 23 14 3 1 40 2 48 5 98 76 25 96 36 22 82 74 89 84 66 4 23 52 41 48 33 43 92 33 29 30 83 86 72 65 98 57 27 23 1 94 33 62 74 49 25 60 28 27 55 85 93 2 90 8 40 74 83 72 85 27 52 65 71 22 13 52 38",
+      "output": "true"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "99\n45 99 29 2 90 59 86 88 14 10 25 18 72 88 18 68 77 22 1 54 40 84 87 75 43 11 69 67 68 55 24 46 82 64 57 54 54 19 59 36 59 62 54 7 97 89 55 93 18 7 74 49 44 75 36 100 25 66 9 44 77 32 32 13 67 58 9 97 71 31 22 64 5 67 48 30 99 63 95 64 86 82 9 41 99 72 98 69 14 81 73 46 90 27 15 42 68 31 12",
+      "output": "true"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "244\n53 14 28 86 85 29 88 87 62 70 2 62 94 75 59 32 74 39 65 93 13 67 96 37 74 66 4 39 92 38 95 43 76 22 57 61 22 16 11 53 84 52 20 67 93 22 79 43 2 67 54 31 14 93 62 49 9 57 4 3 85 44 88 40 80 38 15 95 28 48 2 72 77 35 69 49 72 65 24 18 80 86 12 84 97 86 10 87 88 92 97 30 31 21 21 18 69 83 36 39 4 6 100 57 67 25 45 78 63 55 51 19 69 54 8 2 35 29 28 25 21 45 45 11 54 49 29 23 10 8 80 89 40 29 95 93 95 15 20 17 32 52 19 30 92 65 42 77 86 65 57 7 28 74 82 32 18 15 45 25 36 95 32 85 14 12 27 35 13 76 43 25 88 22 89 54 41 43 38 50 98 93 88 49 47 17 21 74 24 17 5 11 42 63 6 14 96 10 90 7 92 67 42 55 76 39 22 14 66 47 47 3 9 72 66 35 28 99 51 14 14 55 48 91 88 61 41 8 41 33 28 5 12 25 17 57 84 87 81 56 86 69 47 66",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "133\n16 85 20 35 23 38 25 68 43 13 94 99 71 4 44 97 51 37 94 72 73 47 76 35 54 33 42 82 31 42 15 26 99 92 31 46 80 23 72 4 99 40 70 63 9 86 44 98 91 64 11 80 15 89 52 94 39 43 59 99 91 63 68 52 53 85 64 54 39 26 20 82 49 72 88 32 22 8 77 69 39 8 60 61 39 75 20 62 48 80 11 46 38 68 92 19 65 14 85 65 55 43 25 99 29 52 39 22 92 14 54 23 37 20 20 54 16 12 11 83 93 13 23 96 94 40 98 8 83 81 30 1 65",
+      "output": "true"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool threeConsecutiveOdds(vector<int>& arr) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << (sol.threeConsecutiveOdds(a) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool threeConsecutiveOdds(int* arr, int arrSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%s\\n\", threeConsecutiveOdds(a, n) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean threeConsecutiveOdds(int[] arr) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.threeConsecutiveOdds(a) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def threeConsecutiveOdds(self, arr: list[int]) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.threeConsecutiveOdds if sol and hasattr(sol, 'threeConsecutiveOdds') else globals().get('threeConsecutiveOdds')\n    print(\"true\" if fn(a) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    threeConsecutiveOdds(arr) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.threeConsecutiveOdds === 'function') ? sol.threeConsecutiveOdds.bind(sol) : (typeof threeConsecutiveOdds === 'function' ? threeConsecutiveOdds : null);\n    if (fn) console.log(fn(a) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

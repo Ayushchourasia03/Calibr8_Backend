@@ -1,0 +1,242 @@
+{
+  "slug": "remove-all-adjacent-duplicates-in-string",
+  "title": "Remove All Adjacent Duplicates In String",
+  "difficulty": "Easy",
+  "topic": "Stack",
+  "tags": [
+    "Stack",
+    "String"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Repeatedly remove two adjacent and equal letters from lowercase string s until no more can be removed. Return the final string (or \"NONE\" if empty).\n\nInput Format:\nSingle string s\n\nOutput Format:\nFinal string or NONE",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"abbaca\"",
+      "output": "ca",
+      "explanation": "bb removed -> aaca -> aa removed -> ca."
+    },
+    {
+      "order": 1,
+      "input": "s = \"azxxzy\"",
+      "output": "ay",
+      "explanation": "xx -> azzy -> zz -> ay."
+    },
+    {
+      "order": 2,
+      "input": "s = \"abba\"",
+      "output": "NONE",
+      "explanation": "All removed."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "abbaca",
+      "output": "ca"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "azxxzy",
+      "output": "ay"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "abba",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "acdbca",
+      "output": "acdbca"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "adcdbdddbbada",
+      "output": "adcdbdada"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "dbbdaacdcbddacba",
+      "output": "cdcbacba"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "dadbc",
+      "output": "dadbc"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "ababdabaccbaccbacaa",
+      "output": "ababdabababac"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "addc",
+      "output": "ac"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "caccacbdaddbadcacabb",
+      "output": "bdabadcaca"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "bdcadaa",
+      "output": "bdcad"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "adabbdd",
+      "output": "ada"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "bcbdddabba",
+      "output": "bcbd"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "daacbbcaacdd",
+      "output": "dc"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "bbacababaccabd",
+      "output": "acabad"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "abdcddcbbddcabbbccbcdadabaadbdcccbcdcbbacaacbacdcdcdcdabdbcdccbaacbdabcbabdbcabbcabbabaabdaadaccacdcbdabadcabdbbacdca",
+      "output": "abdcacdadabdbdcbcdcabacdcdcdcdabdbcdbcbdabcbabdbcadcbdabadcabdacdca"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "abbbbdadabbbcaddccdadbbaaaddacdbdacbca",
+      "output": "adadabcadadcdbdacbca"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "dbdaaabaacbabbcddbadccddaabcacdaadbabda",
+      "output": "dbdabcbacbadbcacbabda"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "dcbcdbcdcbbabcdbbacbcccbbacbbdbabacabadcadccb",
+      "output": "dcbcdbcdcabcdacbcacdbabacabadcadb"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "bbdbddbcbbbdbcaacbdcbcadddcbcbcbdcbbacbdbdccdccaaddbdaaaabdaddccddcbbadbddacabcdcadcdccbcaaacbdbdbbdcbbcdcdcaaacbcaaabbddadbadacddadb",
+      "output": "dcbcbcadcbcbcbdcacdacadbacabcdcadcdbcacbdbdcdcacbcdbadacadb"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "abcadcbadabbdcccacbdddaaadcbbdbcaacbdabadadaddacabaddbdcbddcbddbacabccaaabcd",
+      "output": "abcadcbadadcacbdadcabadadcababdcbcacababcd"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "bccbbacccaddbacdababccbbdcdbaddbcabaabcccacdabddbaaccbabbbadaabbccbcaacaadcaabacbcbabaaabbbabcbbbdad",
+      "output": "bacabacdababdcdbabcacacdababadbdcbacbcbabababcbdad"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "acdcacddcbcbbaadcccbaacdcabcdbadadadbc",
+      "output": "acdcabcdcbcdcabcdbadadadbc"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "cdaccccadbaadbbbdbcbdadddcbdbdccacccabacacddaccdaddcbbbabbdddbbbdccacddccdbcab",
+      "output": "cbdbdbcbdadcbdbdacabacacadacbadbdacdbcab"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "cabbdbcaaaccdcbcbcadbdbcbbcdacddcdadbbcddcacdbcababaccdccadbdbcadcacabadbabbbadacbdcccddaabdbdddbccccccadbdcdcdbbbdccccdbcbaadcababacba",
+      "output": "cadbcadcbcbcadbdbdadadacdbcababadadbdbcadcacabadbabadacbdcbdbdbadbdcdcdcbdcababacba"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "dbdaaabacccdcacbadccacbcdbcdacad",
+      "output": "dbdabacdcacbadacbcdbcdacad"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "bdacccdccbabccbddddddcdaaabbacddb",
+      "output": "bdacdbacdcb"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "dbcbbaadadddcccacddbbababdcadbacababacbaddadbacccdbbbbcdacbcaaaacabaaccdaddccddcbcabbcab",
+      "output": "dbcdadcacababdcadbacababacbdbacdcdacbabdacbcacab"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "bcdbacaabbddcdacddbbdbacaaabbabadadccbcbbbbccdbadcbbcbadbaaccbcabcbaacabdddbaccccabbabdccddbdcbbadcacbaccbbdbacbdbdadcc",
+      "output": "bcdbadacdbacbadadbcdbadbadcabcbcabdbabdbdcadcacbadbacbdbdad"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "ddcbadabdddbbdbaabbcdbbbccbdabddccdbcbbbaacdababddccbdcaddbcbbadaacbdddcdadaadabdcabaaadcbbcdabbdbcdabcccbadbccddbcbdbacbadcd",
+      "output": "cbadacabdbcbcdabadcabcadcbdcdbdcabdbcdabcbadcbdbacbadcd"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    string removeDuplicatesStr(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.removeDuplicatesStr(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "char* removeDuplicatesStr(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%s\\n\", removeDuplicatesStr(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public String removeDuplicatesStr(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.removeDuplicatesStr(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def removeDuplicatesStr(self, s: str) -> str:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.removeDuplicatesStr if sol and hasattr(sol, 'removeDuplicatesStr') else globals().get('removeDuplicatesStr')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    removeDuplicatesStr(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.removeDuplicatesStr === 'function') ? sol.removeDuplicatesStr.bind(sol) : (typeof removeDuplicatesStr === 'function' ? removeDuplicatesStr : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

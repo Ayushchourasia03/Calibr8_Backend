@@ -1,0 +1,243 @@
+{
+  "slug": "maximum-sum-of-3-non-overlapping-subarrays",
+  "title": "Max Sum of 3 Non-Overlapping Subarrays",
+  "difficulty": "Hard",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Dynamic Programming",
+    "Sliding Window"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given an integer array nums and an integer k, find three non-overlapping contiguous subarrays of length k with maximum total sum, and return that maximum sum.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated non-negative integers\n\nOutput Format:\nSingle integer maximum sum",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 2, 1, 2, 6, 7, 5, 1], k = 2",
+      "output": "23",
+      "explanation": "[1,2], [2,6], [7,5] -> 3 + 8 + 12 = 23."
+    },
+    {
+      "order": 1,
+      "input": "nums = [1, 2, 1, 2, 1, 2, 1, 2, 1], k = 2",
+      "output": "9",
+      "explanation": "Three windows summing to 3 each."
+    },
+    {
+      "order": 2,
+      "input": "nums = [5, 5, 5], k = 1",
+      "output": "15",
+      "explanation": "All 3 elements."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "8 2\n1 2 1 2 6 7 5 1",
+      "output": "23"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "9 2\n1 2 1 2 1 2 1 2 1",
+      "output": "9"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 1\n5 5 5",
+      "output": "15"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "18 5\n84 17 48 38 46 86 99 64 18 89 81 97 46 77 80 59 29 56",
+      "output": "970"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "6 2\n3 45 13 33 38 64",
+      "output": "196"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "19 6\n65 48 28 27 64 77 22 22 91 68 70 42 22 82 1 10 28 26 33",
+      "output": "804"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "6 1\n68 53 98 92 82 56",
+      "output": "272"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "5 1\n96 86 40 63 18",
+      "output": "245"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "17 4\n78 45 95 44 79 99 83 2 16 36 18 26 43 16 91 46 64",
+      "output": "742"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "14 3\n97 29 8 42 8 73 84 26 78 100 72 40 26 69",
+      "output": "568"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "20 6\n51 28 47 63 29 100 59 55 33 24 83 55 61 95 89 30 92 72 89 66",
+      "output": "1142"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "8 2\n95 17 82 72 69 50 92 80",
+      "output": "445"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "4 1\n24 83 24 23",
+      "output": "131"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "14 4\n25 51 3 78 57 68 72 95 29 57 6 5 36 10",
+      "output": "557"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "13 1\n64 78 89 51 61 33 89 58 91 55 77 17 89",
+      "output": "269"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "26 4\n88 83 58 87 91 63 11 1 34 9 72 94 37 5 46 72 18 99 45 19 85 97 63 67 49 89",
+      "output": "866"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "85 6\n28 46 82 27 49 50 44 22 24 25 4 78 86 96 76 43 6 96 35 60 11 78 66 74 100 22 56 85 2 46 27 41 43 43 53 27 10 12 88 27 17 57 6 38 25 76 35 76 76 57 27 100 28 47 5 39 96 73 64 9 67 34 38 44 13 75 49 87 30 27 87 3 83 71 15 27 26 55 79 45 38 80 62 70 74",
+      "output": "1180"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "50 2\n82 52 87 80 11 96 45 60 10 17 82 27 37 15 25 48 35 14 76 69 97 68 60 1 36 7 1 68 7 11 1 55 54 23 93 37 74 42 91 93 16 59 48 36 67 27 2 95 90 79",
+      "output": "536"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "65 5\n9 29 39 58 69 27 4 62 3 48 32 63 89 40 15 4 87 60 4 2 74 71 4 13 26 77 28 65 18 22 61 53 32 91 59 74 96 68 16 50 10 47 47 80 3 10 75 92 46 8 37 17 26 13 25 83 18 27 42 9 52 63 31 53 40",
+      "output": "920"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "17 3\n32 2 27 11 28 38 24 46 38 95 18 88 50 58 41 62 29",
+      "output": "507"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "89 3\n32 62 7 93 53 92 8 100 74 38 18 45 93 85 4 27 6 80 52 42 99 87 48 26 66 66 35 21 74 97 52 46 91 53 14 40 41 93 84 9 72 39 57 7 44 44 53 17 67 80 80 20 44 86 27 70 14 67 97 9 86 40 77 88 15 49 17 87 56 5 62 39 5 27 58 7 10 89 33 73 1 91 2 25 92 10 79 64 34",
+      "output": "699"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "92 2\n66 32 45 99 57 58 34 52 2 17 36 5 18 46 15 27 35 58 62 58 99 64 63 59 78 24 50 34 100 24 26 98 58 66 59 24 43 24 77 16 8 17 8 60 49 67 51 79 79 80 68 78 23 55 39 50 51 91 9 7 45 75 34 17 50 62 97 94 66 61 39 58 75 15 55 58 14 31 24 38 32 84 79 75 2 19 47 31 66 12 4 93",
+      "output": "517"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "101 3\n26 82 9 16 35 81 68 60 69 91 29 42 27 11 69 99 62 34 87 1 27 63 17 47 6 16 99 80 67 70 10 10 24 53 5 42 15 92 21 60 7 80 45 1 89 14 49 27 32 5 39 81 12 90 79 74 25 77 76 57 43 2 49 54 89 96 8 77 43 64 22 44 79 53 49 63 16 45 62 65 40 98 83 94 97 35 21 82 1 42 75 74 92 33 30 83 23 87 90 76 87",
+      "output": "774"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "128 5\n41 1 92 22 70 2 66 96 60 30 68 19 32 6 12 8 96 19 100 25 34 88 89 5 64 64 9 25 15 81 14 88 25 80 39 92 35 52 20 14 54 88 75 44 6 32 67 26 89 54 95 8 9 18 82 99 64 91 54 88 91 24 33 82 15 10 93 42 41 85 34 56 83 36 90 61 47 28 77 92 77 72 31 56 43 85 4 15 40 22 19 56 20 75 97 78 76 75 11 6 39 36 17 39 79 36 91 71 8 13 55 48 23 24 68 53 47 4 31 34 47 14 11 7 40 62 10 6",
+      "output": "1146"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "62 2\n7 67 55 53 62 55 71 90 63 79 60 71 45 61 34 53 26 35 7 6 21 11 37 62 44 21 7 74 5 24 96 89 54 64 82 98 43 74 80 38 98 91 97 47 23 26 63 92 80 90 76 34 17 80 55 1 42 79 1 64 53 15",
+      "output": "554"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "63 1\n82 83 84 46 19 42 25 60 99 13 30 53 100 66 8 59 64 56 78 47 42 50 40 6 33 65 17 51 53 87 7 72 80 65 94 88 30 81 19 73 74 55 94 64 17 27 13 65 71 23 8 16 4 6 30 89 55 63 76 17 41 79 77",
+      "output": "293"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "127 5\n1 18 28 99 92 71 36 39 27 41 18 51 86 67 7 51 34 29 28 92 12 55 3 54 59 15 7 83 52 57 2 26 33 31 85 33 49 86 45 20 41 46 18 10 42 3 75 11 83 79 84 79 5 43 38 83 40 93 32 79 95 29 35 40 56 78 90 22 5 62 35 48 10 3 32 35 24 2 44 17 14 61 97 21 3 16 24 4 97 91 65 60 26 19 78 53 15 74 90 37 90 95 82 63 50 25 92 100 87 87 80 92 23 52 97 56 97 90 32 86 20 6 46 94 87 2 17",
+      "output": "1232"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "19 3\n6 46 32 7 73 99 14 76 48 91 11 10 30 38 17 61 98 25 6",
+      "output": "585"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "106 4\n68 4 2 60 75 77 46 93 27 47 87 29 32 45 41 83 39 56 8 27 89 8 1 45 62 31 25 15 38 73 25 90 81 45 36 92 20 40 100 56 70 56 48 71 37 98 48 6 94 53 64 37 11 63 94 93 84 31 68 90 7 46 27 27 58 100 17 63 12 48 70 100 99 21 45 27 63 92 65 16 95 76 67 74 42 81 51 81 27 72 93 80 16 92 59 88 22 70 44 54 43 96 6 79 56 49",
+      "output": "963"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "94 5\n27 14 3 86 11 4 39 53 35 2 57 59 2 65 53 11 65 66 96 67 40 62 14 66 73 15 83 90 70 9 15 25 60 33 50 82 53 24 5 12 5 94 27 24 8 81 56 83 65 2 91 54 15 93 28 20 25 66 3 79 63 23 49 10 7 100 71 65 68 31 90 6 32 62 1 18 36 48 58 62 44 18 71 33 89 86 88 58 85 44 95 35 42 74",
+      "output": "1075"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int maxSumOfThreeSubarraysSum(vector<int>& nums, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.maxSumOfThreeSubarraysSum(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int maxSumOfThreeSubarraysSum(int* nums, int numsSize, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", maxSumOfThreeSubarraysSum(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int maxSumOfThreeSubarraysSum(int[] nums, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.maxSumOfThreeSubarraysSum(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def maxSumOfThreeSubarraysSum(self, nums: list[int], k: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.maxSumOfThreeSubarraysSum if sol and hasattr(sol, 'maxSumOfThreeSubarraysSum') else globals().get('maxSumOfThreeSubarraysSum')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    maxSumOfThreeSubarraysSum(nums, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.maxSumOfThreeSubarraysSum === 'function') ? sol.maxSumOfThreeSubarraysSum.bind(sol) : (typeof maxSumOfThreeSubarraysSum === 'function' ? maxSumOfThreeSubarraysSum : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

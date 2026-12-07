@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-window-substring",
+  "title": "Minimum Window Substring",
+  "difficulty": "Hard",
+  "topic": "String",
+  "tags": [
+    "String",
+    "Sliding Window",
+    "Hash Table"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given two strings s and t, return the minimum window substring of s such that every character in t (including duplicates) is included in the window (earliest on tie). If none exists, return \"NONE\".\n\nInput Format:\nSingle line: s t\n\nOutput Format:\nMinimum window substring or NONE",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+      "output": "BANC",
+      "explanation": "BANC is the shortest window."
+    },
+    {
+      "order": 1,
+      "input": "s = \"a\", t = \"a\"",
+      "output": "a",
+      "explanation": "Exact match."
+    },
+    {
+      "order": 2,
+      "input": "s = \"a\", t = \"aa\"",
+      "output": "NONE",
+      "explanation": "Not enough a in s."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "ADOBECODEBANC\nABC",
+      "output": "BANC"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "a\na",
+      "output": "a"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "a\naa",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "ADBBB\nEDCAD",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "EAEBFADADFEDDDBBACDC\nEFD",
+      "output": "DFE"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "CEBEABACACCAD\nDCCA",
+      "output": "CCAD"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "ADCFDBCD\nDFEE",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "EBFEDCDFBC\nFECB",
+      "output": "BFEDC"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "FDDADECDBEBBEC\nBA",
+      "output": "ADECDB"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "ECFAFCFCC\nEDBA",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "CDDECAEAEBAD\nEDD",
+      "output": "DDE"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "CDFFBAEEF\nEB",
+      "output": "BAE"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "BDCBCFAFABDCAACADD\nDBCF",
+      "output": "DCBCF"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "CBBBAEDEBAADFC\nECDFF",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "FEFCBCDDFBEEABCFACBA\nBDA",
+      "output": "DFBEEA"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "ADFDFCABAEFAFCEAFAFAEFFDABDFCABFDBAEFEEEEDABFADEFEFFECBDFEBDCAACFFEBBAECCBFEDFFCECDEACBAEFFFBFFEB\nFFEAF",
+      "output": "FAEFF"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "CACAFBEAADBDEBDCADEAECBDEDBCFAEEEADFFBBBDFCCDCFDD\nEEB",
+      "output": "EAECB"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "DEDDCCCCBCEFCBACDFDCAECFCFEEFDFDAFFDCFEFBEBFEAEBBCFAEAFEBEECBABFAFACAADFFAEFDBCBAABAEBFFAFDEBFDEECBADCFFBBDEABADFBAEABFCEAEBCDFBFDEEEEEABAECABFCFBBCBEEDABDCFBDCDEFDBAFFCFEEBCBA\nBFECA",
+      "output": "EFCBA"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "DCFBEADDEFBBADDAAFCBDACACCEBDFDFCCACBDDAABDFEBAAEAAFEAFBBBACDEBBFEABFCCFFCEECFADECDFABABBBDDFEDBABDBFFDCFBDFEBABEDACAECDBAEAECABBDDFBFEBBFBFEDFECBFFFBBCFFFCACAFBFDBDCACAFBDDFEDCFFFAEEDBDDCEFDBC\nFFACD",
+      "output": "FDFCCA"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "DEEDCBABFCCCABEEFCFFBBBDCAFBFFFAFCEADDBBCEBCEDFFADFBAAEAFAAECFFFEBAAFBDAFEAAFDEDEBCCADCFDEEEFCDBABEBFFAAECDFEBBDFECDDABABDCCBCBDDBFBBEADDFBDADECCDBECBFF\nEDCFE",
+      "output": "CFDEE"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "DECCAAFCEECAFDACEBBCDFACBABDAFDBEACCCCCBFCACFCACBFBBEDAEFFFFFFEDEFEEFDACCDBDFCACAADEAFEAADFACEAFEDCDFECEADDDCAAEAACADEBDDFDDCAFEDB\nAAEE",
+      "output": "EAFEA"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "BBBFADBABBABEEFEAAFFFEFAAEFBBFCAFCFEEDAACEBBFFBFCCDEBAFBBAEBDBDCFEBCCCCFBFFCDBDCBFFDEAADEBCBBEADCEFBCBCEDDAEFCFBCFCAAACEAEEAFBECBAEDBEECBEABFCAFDADDAECECBBCBAAFBAEEEAADEBECAFFBACAEDEDEABEFAECDCFEAC\nDDE",
+      "output": "EDD"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "EADEFADDFCADCDEAFACDAABFEFEBEDECBEBDDEEADAACFEFFFFFBAADFAEEFDBCBFCFCAAEDACFABBABDFDECAAADFAAAEABFCABCCBCDADBFDEEAADDDBBAEFBD\nFCFAF",
+      "output": "ACFEFF"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "CCACEFDBEFBBDBECBBDFEFACBCDCBABFCFCDFBFACCFFCEFDEEEDDCFDABBECDDAECFAEFECCFACACCABCBDBEFFDDADADCAFBDFCAD\nBC",
+      "output": "CB"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "CBAAEDABCFDDBDCAABEDEEEDDEBBFAAEDBECABEFCBEBFAEFDDBADBDFFCDEFCCEFDCDBFFEFFDEABFCADBDFDFEBFADBBBBDDBAFECECCACEBFCEEDFFFBECAFDEFFDDCBBFCAEACBECDEDECEBFDAB\nFFD",
+      "output": "DFF"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "FFBAFFCDCDBFAFCBEEAEAFFDBFCAAFDBAFCFBCFDFDECEBFCCFABDCCFBECDDDABEBBABCCFDAACCBFDBAEDBFAEEDFCCAABACCDDAAFEECABBAFCFAAEECCCCCEEADCFABAFBCECEBCACFFAAABA\nFCCD",
+      "output": "FCDC"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "FBACEEDBCFBEFCEACEAAFBCCFECECFEAAEFC\nCCCCD",
+      "output": "CEEDBCFBEFCEAC"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "EBDEFFFFBECECFDCEBCAACAECBFCCDDFEEBEFACBACBCDAAFBFBFFFCBDFBDFFAFDDFCCBBDCFAECDCEEDAFDEBCE\nECB",
+      "output": "BEC"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "FCBAECCDAFEEFFABAEEAEBCEAFEBFEEEBCDDCCDEADFCEFDEAAEEBABCABEDFEEBFAACEBCCCEEEDCECDACDCBEEAADDDFCAEDBFDCBBABEDEAADCECDDEBDCACCEFFBAAEFFEADBAEACDDFDEFBAE\nAEFAE",
+      "output": "FABAEE"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "FDCEBABFFECCADEBFFDDFAEBBDCFEFACCFEAAFEECDFCEBBEBBABBAAFAAECADDBABDCDFAAFBEEABAFDDCFFEFFCEDABDAAACBFED\nCDE",
+      "output": "DCE"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    string minWindow(string s, string t) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s, t; if (!(cin >> s >> t)) return 0;\n    Solution sol;\n    cout << sol.minWindow(s, t) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "char* minWindow(char* s, char* t) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); char* t = (char*)malloc(200005); if (scanf(\"%200000s %200000s\", s, t) != 2) return 0;\n    printf(\"%s\\n\", minWindow(s, t));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public String minWindow(String s, String t) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next(); String t = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.minWindow(s, t));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]; t = tokens[1]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minWindow if sol and hasattr(sol, 'minWindow') else globals().get('minWindow')\n    print(fn(s, t))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minWindow(s, t) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0], t = rawTokens[1];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minWindow === 'function') ? sol.minWindow.bind(sol) : (typeof minWindow === 'function' ? minWindow : null);\n    if (fn) console.log(fn(s, t));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "asteroid-collision",
+  "title": "Asteroid Collision",
+  "difficulty": "Medium",
+  "topic": "Stack",
+  "tags": [
+    "Stack",
+    "Array"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Positive values move right, negative move left. When two collide, the smaller explodes (both if equal). Return surviving asteroids (or [-1] if none survive).\n\nInput Format:\nFirst line: n\nSecond line: n space-separated non-zero integers\n\nOutput Format:\nSpace-separated survivors or -1",
+  "examples": [
+    {
+      "order": 0,
+      "input": "asteroids = [5, 10, -5]",
+      "output": "5 10",
+      "explanation": "-5 explodes against 10."
+    },
+    {
+      "order": 1,
+      "input": "asteroids = [8, -8]",
+      "output": "-1",
+      "explanation": "Both explode."
+    },
+    {
+      "order": 2,
+      "input": "asteroids = [10, 2, -5]",
+      "output": "10",
+      "explanation": "2 explodes, -5 explodes against 10."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3\n5 10 -5",
+      "output": "5 10"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "2\n8 -8",
+      "output": "-1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3\n10 2 -5",
+      "output": "10"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5\n22 31 -36 -25 -42",
+      "output": "-36 -25 -42"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "13\n-47 -37 -27 -5 47 -32 13 -29 23 -16 -9 32 -28",
+      "output": "-47 -37 -27 -5 47 23 32"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "7\n-39 47 33 -42 -9 33 29",
+      "output": "-39 47 33 29"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "10\n1 -38 -30 16 4 3 -25 -6 -33 -1",
+      "output": "-38 -30 -25 -6 -33 -1"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "18\n7 -27 18 44 6 -40 25 9 -44 -40 -30 1 -14 -25 -2 45 50 50",
+      "output": "-27 -40 -30 -14 -25 -2 45 50 50"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "11\n-36 -42 38 -37 -37 48 -33 -28 -19 -32 -49",
+      "output": "-36 -42 -49"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "15\n-33 36 3 16 -49 -30 48 -29 23 3 40 41 19 49 39",
+      "output": "-33 -49 -30 48 23 3 40 41 19 49 39"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "5\n7 -47 -15 13 9",
+      "output": "-47 -15 13 9"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "6\n-15 4 -6 44 13 -20",
+      "output": "-15 -6 44"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "18\n-36 -40 44 16 -39 14 -16 41 35 30 -32 -39 25 44 -47 27 7 29",
+      "output": "-36 -40 -47 27 7 29"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3\n48 22 -13",
+      "output": "48 22"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "7\n4 5 -49 1 39 -29 20",
+      "output": "-49 1 39 20"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "51\n28 -44 48 -38 20 29 -17 -38 -30 31 17 46 32 6 -37 17 -40 12 22 -9 -39 42 -28 25 -23 -4 -4 42 -13 -18 42 42 -7 25 -36 -10 -21 15 18 36 -13 50 -32 1 -44 15 -33 33 -2 26 -1",
+      "output": "-44 48 31 17 46 42 25 42 42 42 15 18 36 50 33 26"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "195\n6 32 -15 40 45 39 30 -13 46 10 10 -50 2 -41 -33 -44 -41 32 49 33 29 38 -4 2 -26 1 1 -2 -48 16 39 22 2 46 -5 49 14 -17 14 -37 33 -30 34 6 -36 -43 12 16 -10 23 33 31 21 1 -37 -12 36 -5 -18 8 -20 -43 24 -29 36 -34 -2 25 -21 40 -37 -28 -19 -37 -5 26 28 25 -44 41 -38 -38 -44 -50 -21 2 -17 -30 6 16 11 50 -27 37 40 -21 -42 13 17 -13 27 -26 44 -19 39 -29 -43 20 -19 -28 -40 25 35 -38 32 -44 6 -39 24 26 -37 -40 -39 7 -35 44 -31 -24 -18 35 3 1 29 14 -30 31 -34 -42 -44 -6 -50 22 -15 -20 28 -38 -6 -38 -4 -41 2 6 1 11 -15 -42 27 -23 1 10 -13 16 31 -28 49 39 14 31 40 -28 7 -49 4 2 -7 44 26 38 10 24 30 32 -13 32 29 31 7 -20 -31 46 23 50 13 -29 4",
+      "output": "-50 -41 -33 -44 -41 -50 -21 -17 -30 -38 -6 -38 -4 -41 -15 -42 27 16 31 44 26 38 10 24 30 32 32 29 46 23 50 4"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "46\n38 -9 -7 -38 48 44 1 -12 46 48 49 -33 -22 -5 -31 43 -20 -28 1 -8 -36 -33 34 41 43 -36 26 -15 -33 -49 -50 -44 37 -32 -20 -24 -7 -14 2 -3 19 4 18 26 -1 -23",
+      "output": "-50 -44 37 19 4 18 26"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "117\n-34 7 35 14 49 47 50 44 4 35 -45 1 25 21 37 28 13 -26 27 -2 -7 -5 -4 -44 -34 8 23 -33 15 -36 -46 16 -11 -42 28 -48 32 23 -10 -5 32 -26 -50 40 1 6 43 18 20 -29 -20 23 4 -16 -49 -15 -23 36 -38 -33 49 17 35 19 47 -26 19 -10 45 -42 -14 22 -20 27 -13 39 -38 23 16 30 10 35 1 -22 -29 6 16 -17 9 -37 -8 -13 -36 -40 -45 -5 25 -19 35 -44 -42 29 14 33 -1 1 13 -5 -21 34 37 -1 -34 -39 18 46 26",
+      "output": "-34 -38 -33 49 17 35 19 47 18 46 26"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "186\n32 26 35 -10 -14 1 16 -34 -11 -31 -50 -4 -41 28 15 28 35 15 35 38 -20 4 45 -37 18 -13 14 38 18 -49 -29 2 28 -39 25 -44 27 -22 -19 -34 39 -9 -2 25 33 36 27 -41 -8 33 29 25 -48 -33 -33 4 6 -17 26 39 49 -22 -20 37 14 17 42 42 7 -2 -46 -42 43 38 -13 -39 -47 -39 -23 45 14 25 18 -16 -2 -15 -19 11 -22 3 18 29 10 -42 -6 28 -17 -3 47 -38 24 36 -45 5 -29 12 -18 -11 -20 39 18 17 9 9 36 -22 -3 -41 37 1 48 -13 -48 -40 -36 -24 28 -10 11 -21 -7 -24 -16 -30 19 31 26 46 -8 -18 27 -48 -26 25 -31 -24 8 7 32 -5 7 -44 -44 5 38 -24 31 -33 -37 -45 -43 21 31 -22 2 -19 2 26 44 -7 -26 1 -34 40 39 30 -30 -3 -43 13 -2 -2 -17 27 -17 -49",
+      "output": "-50 -4 -41 -49 -29 -39 -44 -34 -41 -8 -48 -33 -33 -17 26 39"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "197\n8 -16 19 -44 -34 -39 -45 7 4 1 50 -16 45 -8 40 28 -3 28 -12 -25 8 -31 19 4 -27 -4 -26 -21 20 38 48 16 -25 -40 -30 30 -19 -50 -9 -39 27 9 -42 -38 4 -28 -5 -1 11 1 38 18 50 8 -38 -40 8 34 34 29 13 -39 42 -50 -11 -50 12 -22 -28 29 14 31 -41 -36 -8 -45 -13 19 -6 -21 -30 30 -22 -27 -42 9 28 35 -26 29 -14 -16 45 32 8 19 47 4 -15 -33 26 -12 -13 46 -45 14 39 1 39 -2 1 4 -6 20 -46 14 -47 -22 -10 31 -32 5 45 20 16 -46 49 -46 36 30 -16 32 43 1 50 33 4 10 -17 -41 -30 10 3 -44 -10 32 -41 -13 -33 6 3 49 27 -5 21 30 -3 -28 -10 39 33 -7 -47 -24 36 21 17 15 37 14 17 9 -46 -13 19 -38 -48 -15 40 7 46 -36 -6 -17 23 40 31 28 17 -41 -12 -5 5 16 -9 -23 36",
+      "output": "-16 -44 -34 -39 -45 -9 -39 -42 -38 -28 -5 -1 -50 -22 -28 -41 -36 -8 -45 -13 -21 -30 -42 -46 49 36 30 32 43 1 50 6 3 49 40 7 46 36"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "114\n-19 8 22 -5 29 50 30 -6 -10 -5 -31 -42 -8 -41 49 6 -30 24 -29 -15 -9 50 -30 22 22 -7 6 -19 44 -20 -18 24 11 27 -32 30 14 1 1 31 -14 -29 12 -16 -34 2 -50 -30 12 -44 25 -11 20 50 19 -1 1 49 -21 27 11 2 35 32 -49 -22 24 3 -37 3 29 26 2 -45 46 -43 -38 -41 42 -22 -21 -39 -24 14 37 4 -16 -38 -44 23 -42 50 46 30 -38 -2 25 -35 -26 6 -26 17 50 45 -39 -45 23 28 34 31 24 31 6 15",
+      "output": "-19 8 22 29 50 49 25 20 50 46 50 46 17 50 23 28 34 31 24 31 6 15"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "39\n31 -37 7 -46 19 -49 21 -35 4 -50 20 50 -7 30 -13 46 41 45 23 -46 -18 11 25 -16 4 -18 -19 13 16 5 -12 31 20 22 -24 -19 6 -28 -5",
+      "output": "-37 -46 -49 -35 -50 20 50 30 11 25 13 16 31"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "164\n3 -21 1 -5 -31 42 37 2 15 -30 23 2 -30 28 -38 -39 -48 -36 49 41 1 -37 47 14 -33 38 47 -22 -6 33 42 -5 16 39 -33 13 -39 11 4 47 44 -47 38 17 -32 14 12 -28 -3 -14 42 -49 39 48 -47 -48 -32 36 -25 28 -14 -28 2 8 -29 -15 -10 29 -13 -34 -26 23 -49 -4 9 -17 -27 -4 -36 28 19 8 38 4 -38 -2 -35 34 25 45 40 -28 20 -41 -36 27 -46 30 6 -17 49 13 26 12 -31 1 1 -47 12 32 -46 24 -41 37 -15 -28 -9 32 35 -16 48 -7 37 19 -37 -15 -40 19 10 32 24 33 28 31 35 36 37 -28 -9 42 46 1 -39 49 15 37 3 43 23 46 10 -33 -45 11 -17 40 20 -29 -32 42 39 4 23 46",
+      "output": "-21 -5 -31 -48 -36 -49 -4 -17 -27 -4 -36 -35 -46 30 49 37 32 35 48 19 10 32 24 33 28 31 35 36 37 42 46 49 15 37 3 43 23 46 40 42 39 4 23 46"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "124\n-21 -29 -48 1 17 -14 27 -33 12 11 -23 41 20 -20 16 42 9 34 -10 -27 32 17 -29 23 -36 12 39 1 11 -48 5 -9 -8 1 -37 16 44 9 -48 3 1 -25 -26 -50 -50 -24 7 13 -30 45 -6 37 -11 -3 14 41 36 -41 47 10 -34 32 8 -43 -21 -14 4 46 -39 1 24 12 28 -32 -5 15 46 21 47 -15 -47 -24 -37 -15 17 2 30 -27 -14 25 -13 46 39 50 -34 4 30 -19 -48 -40 -19 28 13 -14 -20 -47 -19 -38 -28 13 -24 -10 -42 -43 18 -31 -47 31 48 -46 43 -34 -26 37",
+      "output": "-21 -29 -48 -33 -23 -48 -9 -8 -37 -48 -25 -26 -50 -50 -24 -30 45 37 14 47 4 46 15 46 17 2 30 25 46 39 50 31 48 43 37"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "243\n-32 4 30 7 39 26 39 16 -29 -45 -50 -26 37 -35 -20 -50 24 -47 42 -36 14 20 48 38 1 -40 -50 -44 -11 9 -24 -41 16 -39 15 -49 7 -23 -35 -20 38 50 -38 50 -29 -31 13 -50 -7 -49 37 25 -37 -33 -17 8 -47 24 -41 7 43 -18 12 -1 -5 -8 23 -19 27 3 37 -10 -50 -42 11 -25 -48 3 -39 -5 34 -47 -46 -32 22 1 50 8 48 -43 14 1 22 -27 49 40 -24 -37 1 -11 36 35 -47 -38 -45 10 21 44 25 -34 -13 -42 25 -40 -43 4 -1 -3 27 -21 -38 47 -23 -29 -32 -49 -49 5 1 -44 -24 46 -33 47 25 15 16 -5 48 -24 -25 47 8 -34 19 -14 -8 15 2 -27 6 -34 1 39 49 -25 -34 -26 43 -29 -22 -33 -39 -3 -50 49 -32 -30 19 -31 -21 20 38 21 -2 -5 37 -44 -14 -39 31 -15 -20 17 -20 47 -44 1 48 -11 1 -34 -6 5 -50 -32 8 -9 10 -50 -30 -49 39 50 -9 -43 -8 -26 -28 15 -50 -21 -19 28 -45 -22 44 47 -36 -44 -12 33 -38 -29 -1 -6 22 -42 -41 -36 -19 -23 -4 27 -21 -36 -41 11 -20 -16 -13 16 -22",
+      "output": "-32 -45 -50 -26 -50 -47 -50 -44 -11 -24 -41 -39 -49 -23 -35 -20 -42 -25 -48 -39 -5 -47 -46 -32 -50 -32 -9 -50 -30 -49 -45 -22 44 47"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "101\n46 36 44 -1 -49 -21 -33 -17 10 29 25 16 16 -28 36 45 18 -2 26 -23 43 41 -13 -8 11 26 14 -45 13 31 48 -40 10 -18 -36 32 -13 -50 -4 48 -20 -8 40 -18 37 -9 35 -21 -7 -43 -11 -23 -25 7 -16 -14 -39 36 -3 -27 -46 43 17 -19 -43 -21 46 28 -50 27 10 39 10 27 18 6 27 17 44 -8 -9 -50 30 5 -17 -1 23 27 -30 -37 -4 -29 -15 49 28 -15 -36 -23 22 42 -36",
+      "output": "-49 -21 -33 -17 -50 -4 -50 -50 -37 -4 -29 -15 49 22 42"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "233\n3 -24 -42 24 28 -28 17 29 -27 -10 11 24 12 -10 -27 -42 -12 20 44 22 34 37 47 -38 7 -6 5 -32 37 29 -29 -7 4 5 28 -36 -3 19 14 22 13 -45 49 -39 7 -35 -28 -12 -2 1 30 10 -10 7 -45 9 -39 3 48 -20 42 47 34 41 -29 -3 -35 21 8 34 -11 4 39 48 -5 -14 -5 -38 30 -44 6 25 27 20 2 -27 -6 28 -19 -15 -47 -18 -6 -47 37 9 -2 50 -34 -50 5 -43 -11 -3 6 3 36 -37 -36 17 13 -5 -7 -17 -25 29 -33 -25 18 -25 41 -12 -17 -19 -37 11 -19 -12 10 -12 -33 3 -14 -18 28 37 -44 34 -49 -6 10 -36 10 1 -22 -14 -39 6 39 6 -48 18 -4 41 -10 25 21 -20 -8 31 -35 -38 -45 16 10 -49 -9 -26 11 29 21 19 36 43 31 31 10 -27 17 8 28 10 -8 39 -13 43 24 -2 -49 24 14 -47 -46 -49 -43 15 -9 -40 34 -26 -23 -46 15 18 -48 -9 4 13 -29 12 19 -19 4 -17 3 34 35 -27 30 26 44 9 11 39 1 -41 50 17 4 -44 -20 14 42",
+      "output": "-24 -42 -42 -12 -48 -45 -49 -9 -26 -49 -47 -46 -49 -43 -40 -46 -48 -9 -29 -17 3 34 35 30 26 44 50 14 42"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "33\n1 12 -21 -50 -20 34 -22 -7 -10 -40 -5 -27 21 14 44 -11 47 -29 -4 1 -33 30 -37 17 -49 27 -21 38 30 -13 -24 41 42",
+      "output": "-21 -50 -20 -40 -5 -27 -49 27 38 30 41 42"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "46\n44 -38 28 45 -23 38 -2 -30 -15 -22 -49 3 1 22 10 39 15 -34 -11 38 30 -20 29 38 5 -48 46 -1 35 16 -5 -48 -21 -28 38 -37 -50 -10 -45 25 19 -50 -29 41 -21 -21",
+      "output": "-49 -48 -48 -21 -28 -50 -10 -45 -50 -29 41"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    vector<int> asteroidCollision(vector<int>& asteroids) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    auto res = sol.asteroidCollision(a);\n    for (size_t i = 0; i < res.size(); i++) { if (i) cout << \" \"; cout << res[i]; }\n    cout << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int* asteroidCollision(int* asteroids, int asteroidsSize, int* returnSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    int retSize = 0;\n    int* res = asteroidCollision(a, n, &retSize);\n    for (int i = 0; i < retSize; i++) { if (i) printf(\" \"); printf(\"%d\", res[i]); }\n    printf(\"\\n\");\n    free(res);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int[] asteroidCollision(int[] asteroids) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        int[] res = sol.asteroidCollision(a);\n        StringBuilder sb = new StringBuilder();\n        for (int i=0;i<res.length;i++){if(i>0)sb.append(\" \");sb.append(res[i]);}\n        System.out.println(sb.toString());\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def asteroidCollision(self, asteroids: list[int]) -> list[int]:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.asteroidCollision if sol and hasattr(sol, 'asteroidCollision') else globals().get('asteroidCollision')\n    res = fn(a)\n    print(\" \".join(str(x) for x in res))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    asteroidCollision(asteroids) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.asteroidCollision === 'function') ? sol.asteroidCollision.bind(sol) : (typeof asteroidCollision === 'function' ? asteroidCollision : null);\n    if (fn) console.log((fn(a) || []).join(' '));\n}\nmain();\n"
+    }
+  }
+}

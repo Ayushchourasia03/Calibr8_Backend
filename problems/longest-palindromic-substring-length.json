@@ -1,0 +1,242 @@
+{
+  "slug": "longest-palindromic-substring-length",
+  "title": "Longest Palindromic Substring",
+  "difficulty": "Medium",
+  "topic": "String",
+  "tags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a string s, return the longest palindromic substring in s (if multiple have maximum length, return the one with the smallest starting index).\n\nInput Format:\nSingle string s\n\nOutput Format:\nLongest palindromic substring",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"babad\"",
+      "output": "bab",
+      "explanation": "bab starts earliest among length-3 palindromes."
+    },
+    {
+      "order": 1,
+      "input": "s = \"cbbd\"",
+      "output": "bb",
+      "explanation": "bb is longest."
+    },
+    {
+      "order": 2,
+      "input": "s = \"a\"",
+      "output": "a",
+      "explanation": "Single char."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "babad",
+      "output": "bab"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "cbbd",
+      "output": "bb"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "a",
+      "output": "a"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "cdac",
+      "output": "c"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "aacaadad",
+      "output": "aacaa"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "dcdddb",
+      "output": "dcd"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "abacaaacad",
+      "output": "acaaaca"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "dabaadabadacbb",
+      "output": "adabada"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "bcdbbbabbdbd",
+      "output": "bbabb"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "bbdaacdc",
+      "output": "cdc"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "ccdbc",
+      "output": "cc"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "caddbbbbd",
+      "output": "dbbbbd"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "caadcbbbbb",
+      "output": "bbbbb"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "dddddcad",
+      "output": "ddddd"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "adbbaac",
+      "output": "bb"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "adbacbcbbccaadddaccabbdbbabbdacdabaaaacbcad",
+      "output": "abbdbba"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "aabbbbacdaacdabcaacdadcadcbabaacbccababaaaccbccbaaacddaabccdcaabcababddcbadccaabbdbabbacccabdddcccdacaaabdabaaddbadcbcb",
+      "output": "acdadca"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "dacbabaabcbacdbccbbccbbcbbdbcbcbbbbdbbbcbabdbcbacbdcadbacbcbbbccaccbddbabdbdbdacacbddbdbadcddbcacdacbbabddbbbc",
+      "output": "bccbbccb"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "caabacaddabadbabaabbbadccdbcbdacba",
+      "output": "dabad"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "cbabccbccdbabbbabcbddaabbcdbccbbcbaddbcaaaddbacaaaacbdacddacdcdcccabdabaabbbdbadabaabbbcaabadaaddddbcbbcdbabbccbaddbaaaa",
+      "output": "babbbab"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "accabbdbdadcbcaadcaaddcccadbbcaccbbbdabbdabadddadc",
+      "output": "dabad"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "babbccadbbbbbbcadbddaaddbddabdacbcdaabacaabbbbddbdacddcbdccabdddadbddacaddcaddbacdbbccbdcdbbababdcdbabcca",
+      "output": "dbddaaddbd"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "dcbabddbdcaaddcbcdbabbcdaaddddcacbbbdccddbcdacabdaccddddcbcddddb",
+      "output": "ddddcbcdddd"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "bdbccddcabdadbbbdacbacdbaabcdbacdcccddbdcaacaacbcccacdbcbcccbbacabddcdaaaaddbbaadacbacdcdbdadddabdcddddccdbbbabaabcdbbcd",
+      "output": "adbbbda"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "cacbcacbcbdcadcaabbdadaacaddbbdcdcabcbcb",
+      "output": "cacbcac"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "cdbbdbcbddabccbcabaabbcdbcaccdacdcdddbddabcadabddcdbdccbccdadacbccdbbdbddaddaccabaabbcdbddaabbccbcbcdbddaddd",
+      "output": "dccbccd"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "dbcbcbbaaddadcacaccacbdadabacddcdabccdcdabbbbcdbbdacdabbbbaddaabcdadadcdbbbdabddbbaabdbdadcaadcbacccdadaacacbccdbbcddcacdadcdcbabaacabcdacbdbdbdbbdbd",
+      "output": "dabbbbad"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "cdbabbddbcadbcddcaacadaaadcaccdaabdbcabacdbdbadddcabdd",
+      "output": "daaad"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "cbbbacdaccaaccbaadccadabbcbbcbcaabcbaadccadbdcbcddaabaaddbdbbcdcccddbaabbcdadcaaabb",
+      "output": "ddaabaadd"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "caaaaabcccbbbddcdcdaaddbabcbdaacaabadaddddbbdadaacccbdbcaaaabccddcddcabcdcbdcccbdccdabbababbcddbac",
+      "output": "cddcddc"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    string longestPalindrome(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.longestPalindrome(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "char* longestPalindrome(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%s\\n\", longestPalindrome(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public String longestPalindrome(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.longestPalindrome(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def longestPalindrome(self, s: str) -> str:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.longestPalindrome if sol and hasattr(sol, 'longestPalindrome') else globals().get('longestPalindrome')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    longestPalindrome(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.longestPalindrome === 'function') ? sol.longestPalindrome.bind(sol) : (typeof longestPalindrome === 'function' ? longestPalindrome : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "kth-node-from-end-of-linked-list",
+  "title": "Kth Node Value From End",
+  "difficulty": "Easy",
+  "topic": "Linked List",
+  "tags": [
+    "Linked List",
+    "Two Pointers"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given the head of a singly linked list of length n and an integer k (1 <= k <= n), return the value of the kth node from the end of the list.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer node value",
+  "examples": [
+    {
+      "order": 0,
+      "input": "head = [1, 2, 3, 4, 5], k = 2",
+      "output": "4",
+      "explanation": "2nd node from the end is 4."
+    },
+    {
+      "order": 1,
+      "input": "head = [10, 20, 30], k = 1",
+      "output": "30",
+      "explanation": "Last node is 30."
+    },
+    {
+      "order": 2,
+      "input": "head = [10, 20, 30], k = 3",
+      "output": "10",
+      "explanation": "3rd from end is head (10)."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "5 2\n1 2 3 4 5",
+      "output": "4"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 1\n10 20 30",
+      "output": "30"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 3\n10 20 30",
+      "output": "10"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "7 1\n809 -981 817 -651 -154 184 165",
+      "output": "165"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "4 2\n-28 -582 909 -186",
+      "output": "909"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "15 2\n-101 -52 901 -907 977 365 -219 -128 851 380 923 704 70 630 148",
+      "output": "630"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "2 1\n-25 -841",
+      "output": "-841"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "6 1\n-696 941 -333 678 -603 901",
+      "output": "901"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "12 3\n502 -715 249 834 -228 884 137 -19 -754 570 994 -796",
+      "output": "570"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "8 7\n109 -517 585 924 -761 -15 623 -641",
+      "output": "-517"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "17 10\n326 810 367 -124 995 -103 764 665 -596 -253 -805 209 -165 -791 277 9 -136",
+      "output": "665"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "11 1\n-797 -905 -64 -668 -226 479 361 -838 344 368 -493",
+      "output": "-493"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "10 10\n-15 621 432 886 -563 -705 405 955 -53 419",
+      "output": "-15"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "16 2\n456 908 273 802 -754 782 -859 -63 -251 -408 -577 442 191 -250 -882 90",
+      "output": "-882"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "18 3\n-352 691 261 985 -814 812 -525 -290 -692 696 -538 -519 874 140 361 290 -461 634",
+      "output": "290"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "152 21\n-181 -472 -601 928 -915 520 -494 -836 -576 -773 -352 -393 -245 -847 39 295 -886 -208 -735 39 507 -814 -814 -102 -760 -297 683 949 149 309 938 884 595 -873 -594 482 679 569 114 -543 554 -207 448 -256 -763 -187 -889 726 -147 995 369 -541 688 -745 264 -587 -23 -276 958 -245 829 -836 -168 -285 -818 921 535 -930 222 684 -389 264 -863 -148 874 197 649 -231 177 232 196 619 -248 -570 197 -740 -255 553 -709 784 -868 865 964 -933 659 268 456 121 956 -204 -615 489 -498 0 -39 -498 573 -740 -797 656 842 551 94 -105 -209 -307 -965 -907 586 624 -452 -505 -444 -286 592 416 976 -330 443 977 246 39 -499 -858 -805 -136 -33 874 -401 512 769 638 -386 -800 654 -914 267 269 862 177 -352 -287",
+      "output": "39"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "158 156\n988 -981 413 142 -754 829 328 764 -611 -540 -447 -669 7 -166 256 127 413 809 -130 409 -86 -522 138 -516 364 -540 988 -537 -299 691 -874 486 590 780 -223 -296 842 434 454 -209 777 5 183 -726 -842 671 81 -548 -118 289 -313 -803 63 466 -34 -585 678 -148 385 -562 -579 -792 -42 149 -69 273 695 -905 39 957 316 -600 204 -102 -310 723 -222 -86 855 -926 -723 374 58 762 -709 -976 714 233 -795 310 -322 117 -613 -304 753 230 988 62 -170 842 20 650 570 -38 872 -356 28 957 901 -112 145 -755 279 -236 -524 -610 -265 -203 113 326 -646 -21 -850 -954 89 -631 656 -500 143 -13 506 -5 875 -455 -978 878 -609 33 808 789 -533 -305 -326 253 972 443 -909 -97 437 -792 -950 -889 -65 290 742 -695 -81 220",
+      "output": "413"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "180 145\n184 -827 699 143 -402 -540 643 583 -225 131 -704 564 323 -779 -677 412 -153 -326 710 -347 -656 -538 -429 -961 -835 951 45 -497 -823 -975 -849 844 305 23 -956 -597 92 -12 -448 542 -554 -712 416 157 223 -868 -871 71 -198 3 792 523 -687 546 876 -410 671 -49 313 -219 71 -659 817 611 108 224 832 424 -837 507 -972 -750 -769 -864 746 976 -174 877 -717 -392 142 -745 458 928 104 228 -680 -724 -519 -437 452 -189 713 -493 -265 960 -401 743 7 386 528 176 -493 237 -637 -412 523 -45 -303 681 136 -564 577 539 -519 -189 384 56 418 -360 33 340 -974 796 -881 642 -165 814 -807 -173 -827 999 804 -66 579 60 -517 837 -362 -434 310 -443 192 -5 -779 244 294 652 -274 -639 839 -743 170 -884 257 -529 -782 645 -801 -868 -292 -994 -409 506 -481 502 992 309 637 -643 -361 -191 40 -704 111 -243 600 39 -18 -544",
+      "output": "-597"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "51 14\n406 -268 -860 -993 19 102 840 200 67 903 370 -908 -826 -320 -893 383 648 -393 -725 -95 -268 215 -826 470 713 -772 -359 876 290 765 424 632 104 -297 -400 -591 -156 486 -279 769 834 -855 812 176 494 -172 906 -141 609 -395 -741",
+      "output": "486"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "181 38\n-153 -98 432 971 943 -320 988 -383 -352 -543 163 69 838 -388 1 923 -49 -493 596 52 912 -929 -369 780 785 -839 997 -911 988 -147 -485 -713 -702 320 -682 14 -533 459 -113 -982 -293 910 305 -405 -166 643 741 99 -643 -254 708 430 -718 -408 113 -87 918 -975 -360 -538 -531 -273 -504 -560 695 433 45 -870 -600 124 372 207 -924 887 -706 -866 426 -433 -131 -127 -905 -104 911 832 -629 -773 -444 437 -875 555 -583 256 -202 960 -659 -937 -308 148 309 -239 -630 -771 516 -449 418 398 -852 292 -628 666 -91 405 -913 -681 -207 279 325 -768 -822 -455 839 715 -263 -845 -251 -967 -787 -356 -521 -717 590 -495 39 737 -323 76 930 -640 -332 -169 468 -375 -338 -494 787 -717 724 -53 -682 -730 -523 -907 18 -626 -212 -999 133 840 -444 322 775 -442 146 119 96 12 497 -539 337 600 432 -329 537 -462 214 648 -822 965 -146 -829 -443",
+      "output": "-494"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "135 37\n-412 -845 -689 543 -208 789 673 -905 -104 -172 603 -980 -487 265 827 892 45 899 -157 802 888 -565 905 929 956 778 -556 116 -561 283 133 507 196 -725 209 752 680 588 236 836 821 422 -49 35 -245 -699 -640 66 821 -597 -271 -79 -288 49 -371 -547 -788 -369 -291 -779 399 764 315 640 739 -67 656 950 -24 -566 638 64 -794 -132 -957 794 -932 -11 199 501 -563 -828 -203 714 -467 298 -975 -284 -144 -682 653 -334 -150 300 -755 255 -306 -787 146 -550 -856 260 394 351 820 -989 -773 -320 -166 -855 334 -39 201 56 498 -116 894 -871 -191 -73 983 949 -924 726 -249 225 621 258 195 -265 -918 351 810 -969 -576",
+      "output": "146"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "37 28\n226 -245 -137 589 -383 -839 -509 75 440 -815 -80 -505 527 106 575 343 -838 -314 456 219 -98 540 835 32 646 774 -474 750 744 -943 -223 -921 -581 -214 -712 24 286",
+      "output": "-815"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "65 45\n676 -765 121 -912 194 -501 -555 433 -656 132 -907 -305 -479 726 -489 -550 -347 -374 -568 638 -102 -575 26 -539 -459 29 388 685 989 59 521 -652 279 -110 471 -561 -998 92 766 553 -950 -439 -182 63 87 123 448 856 159 887 179 -878 347 135 470 -711 860 -977 530 -438 489 -119 -122 172 -184",
+      "output": "-102"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "141 107\n803 -909 -621 409 270 182 684 285 -39 499 -451 670 -922 -690 -830 -959 204 -657 964 -64 236 -916 904 -909 213 -315 723 -418 59 873 -786 616 789 785 -535 124 -802 -887 267 825 571 -504 495 -99 -571 -478 -249 952 882 -709 -970 -623 -441 -80 -299 857 -291 -105 -411 -938 461 -306 -570 -724 793 -436 -511 -934 -764 -120 607 -324 -146 -24 479 276 502 -135 434 -252 -59 -250 490 -850 795 726 978 517 -96 594 -485 153 110 -822 601 -918 -14 68 -383 -201 562 168 -469 983 556 988 -949 332 169 68 -446 177 -54 -565 525 -979 -239 520 -172 669 -568 -591 -432 -903 -981 883 826 -266 -674 91 -950 290 -367 -678 401 793 203 -258 -203 -988 -416",
+      "output": "-535"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "113 34\n-110 -757 221 -650 162 560 -26 878 -185 -289 130 847 541 487 -982 739 -164 -451 584 18 -89 -809 347 106 -936 -900 -398 327 -330 -817 244 -892 -555 -41 -866 213 -852 -430 -582 282 366 939 698 478 -461 -914 455 -496 898 -828 -349 -217 -554 258 -104 -931 -340 339 89 287 61 685 955 873 306 2 360 -609 -35 -545 839 -271 636 91 -790 -377 -449 677 715 818 -663 495 558 639 -921 135 285 -757 349 -215 881 -647 349 -914 998 -270 843 -939 -761 193 1 -841 -123 439 848 932 -75 -526 445 396 -19 907 479",
+      "output": "818"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "91 22\n-91 405 408 -516 114 804 91 -192 -768 -897 667 -617 677 333 610 271 959 54 -94 -170 -839 -871 -1 -749 -746 492 665 -911 528 551 342 721 -50 423 943 -882 696 608 688 863 -336 -700 987 -224 -767 959 -102 -895 -942 325 -799 -346 177 -484 617 -242 217 371 -816 -466 972 690 370 283 148 -464 -115 472 -464 -752 -210 190 417 321 890 498 -544 -191 -40 556 897 423 835 -42 -700 -53 889 169 -353 -833 939",
+      "output": "-752"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "120 40\n939 -894 300 922 -441 -338 482 715 120 391 92 -708 -46 498 527 -68 880 -391 587 -94 -638 873 -990 -127 270 -301 -637 864 374 190 -312 140 244 -244 -187 -279 -291 986 -257 -161 521 266 -975 123 395 -785 -504 -223 -928 -556 320 553 -435 -335 733 773 238 716 379 -789 -113 484 -336 99 463 -694 -977 -975 610 844 509 52 -342 -28 -393 772 244 -270 -304 641 195 -160 35 332 859 -156 705 404 -489 384 407 72 10 647 -487 -651 355 525 -712 349 292 510 685 24 645 849 607 -867 508 6 75 703 961 956 -834 -229 476 322 163 705",
+      "output": "195"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "109 85\n797 855 -545 787 9 -162 -413 -40 -879 232 192 -465 -165 -41 500 -987 951 -866 600 -706 233 674 991 731 305 430 -943 292 -2 -855 139 -623 -947 -999 -663 292 582 40 734 -57 190 252 -847 -245 -821 -408 147 -633 -277 733 340 123 431 -203 812 887 -802 899 650 -771 759 726 344 -498 839 -15 -821 -166 -680 966 -726 585 -679 -988 -574 -715 -406 190 418 -406 164 -85 -46 303 -417 -154 -144 925 750 798 704 889 649 -24 -447 -118 -30 -691 912 -638 968 152 -405 -222 496 151 665 522 -387",
+      "output": "305"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "119 67\n155 -333 703 74 927 -738 -874 464 129 -982 781 79 -691 -470 961 959 872 422 510 867 112 923 -329 989 -803 852 336 -70 143 -577 994 -310 294 -214 -854 -261 367 -305 473 -121 -435 -778 531 -960 809 918 -728 -344 -395 323 -846 -211 595 -759 124 -348 299 683 -734 -308 -892 870 -611 -115 38 229 -672 392 278 -234 -748 254 77 -268 763 -741 -13 -14 37 650 -1 -40 839 824 607 637 644 691 317 -559 -326 -175 658 -546 -876 -909 194 860 -639 -115 -403 -986 -634 647 294 77 -777 -188 -275 -436 -90 848 752 -223 -806 -474 -777 477 896",
+      "output": "595"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "138 12\n-269 -680 -393 313 335 -879 -328 349 -301 -610 475 540 -361 -758 -979 623 942 691 -816 -814 138 -919 -935 -661 372 -121 -144 805 786 -926 845 960 -682 998 -272 -122 324 -166 -104 874 925 -408 825 606 491 -158 248 -747 168 973 -737 -187 -152 -732 26 25 499 588 181 987 245 -94 700 964 -881 532 279 -565 -107 -755 -62 918 870 174 4 573 -922 659 103 158 752 910 -653 -670 494 -279 358 -152 -929 -961 -728 692 191 651 413 644 -789 778 759 -649 -834 873 -120 413 23 -626 -511 503 -431 -285 -731 -913 847 373 139 -255 -471 -778 595 632 -845 992 309 120 618 -905 -382 143 826 -378 75 274 -72 -237 -291 73 -969 -538",
+      "output": "-382"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int kthFromEnd(ListNode* head, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\nstruct ListNode {\n    int val;\n    ListNode *next;\n    ListNode(int x = 0, ListNode *n = nullptr) : val(x), next(n) {}\n};\n",
+      "footer": "\nListNode* buildList(const vector<int>& v) { ListNode dummy(0); ListNode* cur = &dummy; for (int x : v) { cur->next = new ListNode(x); cur = cur->next; } return dummy.next; }\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> v(n); for (int i = 0; i < n; i++) cin >> v[i];\n    ListNode* head = buildList(v);\n    Solution sol;\n    cout << sol.kthFromEnd(head, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int kthFromEnd(struct ListNode* head, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\nstruct ListNode {\n    int val;\n    struct ListNode *next;\n};\n",
+      "footer": "\nstruct ListNode* buildList(const int* v, int n) { struct ListNode dummy; dummy.next = NULL; struct ListNode* cur = &dummy; for (int i = 0; i < n; i++) { struct ListNode* node = (struct ListNode*)malloc(sizeof(struct ListNode)); node->val = v[i]; node->next = NULL; cur->next = node; cur = node; } return dummy.next; }\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* v = (int*)malloc(sizeof(int)*(n>0?n:1)); for(int i=0;i<n;i++)scanf(\"%d\",&v[i]);\n    struct ListNode* head = buildList(v, n);\n    printf(\"%d\\n\", kthFromEnd(head, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int kthFromEnd(ListNode head, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode() {}\n    ListNode(int val) { this.val = val; }\n    ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n}\n",
+      "footer": "\npublic class Main {\n    static ListNode buildList(int[] v) { ListNode d = new ListNode(0), c = d; for (int x : v) { c.next = new ListNode(x); c = c.next; } return d.next; }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] v = new int[n]; for(int i=0;i<n;i++) v[i]=sc.nextInt();\n        ListNode head = buildList(v);\n        Solution sol = new Solution();\n        System.out.println(sol.kthFromEnd(head, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def kthFromEnd(self, head: ListNode, k: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n",
+      "footer": "\ndef build_list(v):\n    d = ListNode(0)\n    c = d\n    for x in v:\n        c.next = ListNode(x)\n        c = c.next\n    return d.next\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    v = [next(it) for _ in range(n)]\n    head = build_list(v)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.kthFromEnd if sol and hasattr(sol, 'kthFromEnd') else globals().get('kthFromEnd')\n    print(fn(head, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    kthFromEnd(head, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\nclass ListNode {\n    constructor(val = 0, next = null) {\n        this.val = val;\n        this.next = next;\n    }\n}\n",
+      "footer": "\nfunction buildList(v) { const d = new ListNode(0); let c = d; for (const x of v) { c.next = new ListNode(x); c = c.next; } return d.next; }\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const head = buildList(tokens.slice(idx, idx + n));\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.kthFromEnd === 'function') ? sol.kthFromEnd.bind(sol) : (typeof kthFromEnd === 'function' ? kthFromEnd : null);\n    if (fn) console.log(fn(head, k));\n}\nmain();\n"
+    }
+  }
+}

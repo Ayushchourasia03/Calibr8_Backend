@@ -1,0 +1,243 @@
+{
+  "slug": "number-of-substrings-containing-all-three-characters",
+  "title": "Number of Substrings Containing All Three Characters",
+  "difficulty": "Medium",
+  "topic": "Sliding Window",
+  "tags": [
+    "Sliding Window",
+    "String",
+    "Hash Table"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a string s consisting only of characters a, b, and c, return the number of substrings containing at least one occurrence of all three characters a, b, and c.\n\nInput Format:\nSingle string s over {a, b, c}\n\nOutput Format:\nSingle integer count",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"abcabc\"",
+      "output": "10",
+      "explanation": "10 substrings contain at least one a, b, and c."
+    },
+    {
+      "order": 1,
+      "input": "s = \"aaacb\"",
+      "output": "3",
+      "explanation": "\"aaacb\", \"aacb\", \"acb\"."
+    },
+    {
+      "order": 2,
+      "input": "s = \"abc\"",
+      "output": "1",
+      "explanation": "Only the full string."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "abcabc",
+      "output": "10"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "aaacb",
+      "output": "3"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "abc",
+      "output": "1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "ababcccc",
+      "output": "12"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "bcaaabbccacabbbc",
+      "output": "83"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "bccbabcbcabcacccaccbba",
+      "output": "178"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "aab",
+      "output": "0"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "cabbccbba",
+      "output": "16"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "accb",
+      "output": "1"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "bbcabcccabccccbcacaa",
+      "output": "144"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "ccabcaacabcaca",
+      "output": "68"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "bccacaccaccabccbbbbccb",
+      "output": "128"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "bbacbbaacbccbaaabaacaccba",
+      "output": "238"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "caa",
+      "output": "0"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "bbbbbabbbac",
+      "output": "9"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "acabaaaccacbaacaacaaaaacabaaaacbbaccbbcabbbccacccabcaabcbcacbccaaabcaaaabaacbbbacbbbbcbbaacccccbaabbccabbccabbabbbbabccaaaaacccaccabaabaabbbbcababcccabccaabacbccabaaccaaabbcbbaacbbaabaccccaacbaacbcaccbabbcabcacbbacbbaccbbbbbbaabc",
+      "output": "25343"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "accbaaaabcabcaacaabcababbaacbaacbaccabcabbbbbabacbcbccacacbbcbcbcbabaaacacababbcaaacacbabcbabbbaaaccbaaacaccaabcbcbacacbbcbccbccbcccacaaacaacabaaacabccaacca",
+      "output": "11530"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "cbaaacabaabcbcbcacbaabcabacaabbcaccbacacaaaabbbbbaabbbbbcbbabbbbcbcccccbbbaabcabacabcbccaacababbbcbcbbaabcccbacbbcbcbbbcbabccabbcacbabcccbaabababccaccbacbcabcabbacbabacbbbbabbcbcaacaccacbcbcabcbabcbbacbbaaab",
+      "output": "20609"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "abcbaabababbaaaaaccbabcbbccccacbbcabbaccbcacccabaabcabababaacbbaabaaccc",
+      "output": "2227"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "bbaacbbacccaabababbbbacacbaabacababcacbccbbbababbaacaccccaccaacccbcabcbbbabcabaacbccaccacbaacbbcaababbbacabcbcbcccbbcacccacbcaaaabcabcbaacccbcbabbccbbbaaccbbbbbabaabbaaaccaccaccccacabbcaccbbabccabccc",
+      "output": "18887"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "babaabcaaccaabaccacbcbaaaaabbbaaacbbcbbabaabbcaabbaaabbabcbabcacaaaacabaaaabcbbabcacbbbbccaaccabaababbabbbcabbabccbcacbaaaaabcabbbcbbbaaacacabcaaabbccbbacacbba",
+      "output": "12000"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "cabbcbbcbcccaacbcbbbacaacbcacaacaabbbbbcbacccabcaabcbacabcbbaabbabbcbbbbbacbccccb",
+      "output": "2969"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "acabccbacbccabbaccbcbcbaabccbccababcabaaabacaccacabbbbcabbaaabcabaccbbcababaaabbbbcababcbaabccccabcbbbcabaacbcbcbabbbacccccbcbacccb",
+      "output": "8145"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "aaaaaabcabbacacbbbabccccbacccacaacbcacbaababacbccaabcaaaabccabcac",
+      "output": "1913"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "abbacccacccaacbaaabcaabcabbbccccbbbbbbbbabbcbbacbab",
+      "output": "1044"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "accccacccaacabcaaaaaacbabaacacaccbccbbabcccaaacbcbccacacbaabaacbcccbbccbabaaaabcbbaaccacaabbbbbcaaaaaabacbcbaacaccaaaaabbaccbabacbccbcaaccacacbcccabbabaccababcbcbbaaacababb",
+      "output": "14068"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "cbaababcbaabbcababaaaccbaccaaaacabcabcbbbcbbaabcabbabbccaabbcaaccbbbaaaaccabbcbccbcbaabcaccacaacbcccbaccbaaacabcbcbabbbabcccbbbbbccabaaccbaaaaabacabccbccbaabbaaaaaabbccccbabbbaabccaccbbcbaccccabacbccacaabcbbaabbaacaacaaabacacccabbbbabcccaccbbacc",
+      "output": "29055"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "bcaaacccabbbbaacbbbacccccaaaccbbcbacbcbabaccbaacbcaccbbccbacccbbbabbbbacccccbbbbabbcbaabbccaaaabcbaabbbcacaabbcbcbccabcccbccaabaabbbacaaccbccacacbaacbaaaaccbbccacbcbaabcaaccccccabaaccbcca",
+      "output": "16772"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "cbabccababcccccacbcaabbcbcbabbccbbcabbbcabcbbaccaacabcacabccabcbcabcbbbaabaaaababccaaaccabbacbbcccbbbabcbabbbabccaabbcabbbcaababbabccbccbabcacccaacccccabcbcccabaaaaabccccbcabbbbaccbccbbbbccbcabbbababaabbcbabccbbcccbaabcbaacbbbaabaccbcabcaccbacacabcac",
+      "output": "30274"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "abacbccbbcbacabcbcbacaaabbabccccabcbabcbbaaacbacccacccabaabbaacacaacbacabbcccccabccaccbbba",
+      "output": "3739"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    long long numberOfSubstringsABC(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.numberOfSubstringsABC(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "long long numberOfSubstringsABC(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%lld\\n\", numberOfSubstringsABC(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public long numberOfSubstringsABC(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.numberOfSubstringsABC(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def numberOfSubstringsABC(self, s: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.numberOfSubstringsABC if sol and hasattr(sol, 'numberOfSubstringsABC') else globals().get('numberOfSubstringsABC')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    numberOfSubstringsABC(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.numberOfSubstringsABC === 'function') ? sol.numberOfSubstringsABC.bind(sol) : (typeof numberOfSubstringsABC === 'function' ? numberOfSubstringsABC : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

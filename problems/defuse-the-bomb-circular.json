@@ -1,0 +1,242 @@
+{
+  "slug": "defuse-the-bomb-circular",
+  "title": "Defuse the Bomb",
+  "difficulty": "Easy",
+  "topic": "Sliding Window",
+  "tags": [
+    "Sliding Window",
+    "Array"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "You have a circular array code of length n and a key k. Replace every number code[i]: if k > 0 replace with sum of next k numbers; if k < 0 replace with sum of previous |k| numbers; if k == 0 replace with 0.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\nn space-separated integers",
+  "examples": [
+    {
+      "order": 0,
+      "input": "code = [5, 7, 1, 4], k = 3",
+      "output": "12 10 16 13",
+      "explanation": "Each replaced by sum of next 3."
+    },
+    {
+      "order": 1,
+      "input": "code = [1, 2, 3, 4], k = 0",
+      "output": "0 0 0 0",
+      "explanation": "k = 0 replaces all with 0."
+    },
+    {
+      "order": 2,
+      "input": "code = [2, 4, 9, 3], k = -2",
+      "output": "12 5 6 13",
+      "explanation": "Each replaced by sum of previous 2."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 3\n5 7 1 4",
+      "output": "12 10 16 13"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 0\n1 2 3 4",
+      "output": "0 0 0 0"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4 -2\n2 4 9 3",
+      "output": "12 5 6 13"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5 0\n80 6 87 67 77",
+      "output": "0 0 0 0 0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "6 -3\n18 30 99 37 42 57",
+      "output": "136 117 105 147 166 178"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "5 0\n90 90 83 12 15",
+      "output": "0 0 0 0 0"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "11 10\n72 75 64 8 32 62 47 97 84 43 76",
+      "output": "588 585 596 652 628 598 613 563 576 617 584"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "8 0\n67 54 10 66 68 76 13 73",
+      "output": "0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "13 9\n47 94 57 95 15 25 84 34 24 73 54 58 46",
+      "output": "501 461 462 413 445 514 487 548 539 491 521 497 475"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "15 5\n1 97 74 36 61 96 36 90 74 12 80 81 88 1 45",
+      "output": "364 303 319 357 308 292 337 335 262 295 216 232 218 253 269"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "5 0\n99 35 21 3 23",
+      "output": "0 0 0 0 0"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "15 1\n50 89 1 76 83 59 79 2 4 65 19 68 17 84 26",
+      "output": "89 1 76 83 59 79 2 4 65 19 68 17 84 26 50"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "11 -8\n46 81 21 58 22 75 55 54 99 1 34",
+      "output": "398 386 445 391 394 362 338 392 412 465 385"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "5 0\n13 35 31 82 1",
+      "output": "0 0 0 0 0"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "7 0\n44 39 45 14 24 96 52",
+      "output": "0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "52 -31\n29 35 73 30 89 75 41 62 9 5 59 21 68 17 98 30 32 24 36 98 19 69 76 30 62 30 78 52 33 68 40 2 69 7 15 90 26 48 57 45 22 53 37 98 66 64 55 68 90 19 58 42",
+      "output": "1569 1529 1488 1531 1499 1558 1555 1544 1573 1514 1479 1536 1488 1549 1551 1559 1563 1547 1514 1505 1581 1547 1579 1557 1521 1519 1494 1504 1466 1480 1490 1488 1461 1495 1429 1414 1415 1366 1373 1368 1404 1421 1415 1431 1461 1510 1476 1501 1537 1603 1586 1546"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "22 -21\n34 81 61 32 31 87 9 69 40 5 47 7 23 57 17 66 90 23 13 25 44 23",
+      "output": "850 803 823 852 853 797 875 815 844 879 837 877 861 827 867 818 794 861 871 859 840 861"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "80 -24\n55 61 2 11 32 27 4 1 99 93 73 75 99 24 56 79 78 90 38 47 28 73 86 76 86 85 10 90 24 45 27 65 66 83 57 87 31 71 71 48 76 94 65 24 97 16 55 89 6 99 95 39 96 86 60 44 57 50 66 61 11 70 5 56 74 96 22 30 67 3 57 44 33 46 27 92 26 74 42 64",
+      "output": "1173 1171 1182 1118 1068 1089 1046 1045 990 1015 1012 1063 1108 1140 1161 1160 1195 1240 1284 1295 1250 1252 1251 1295 1307 1338 1362 1370 1449 1441 1459 1482 1546 1513 1503 1487 1499 1431 1478 1493 1462 1460 1464 1491 1468 1537 1480 1449 1462 1382 1396 1481 1430 1502 1543 1576 1555 1546 1513 1522 1496 1476 1475 1409 1417 1415 1417 1374 1380 1350 1337 1339 1294 1321 1268 1200 1253 1183 1171 1153"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "92 17\n50 86 34 54 68 58 80 71 61 100 27 62 44 82 76 41 39 16 91 57 16 12 4 42 79 37 80 66 2 36 10 80 6 89 89 40 39 25 94 34 2 10 86 45 30 86 84 43 28 19 94 78 3 94 83 11 65 61 40 19 72 9 60 50 49 43 45 17 5 72 2 57 22 44 87 99 3 82 25 10 86 6 6 15 78 53 34 10 57 12 76 17",
+      "output": "999 1004 1027 989 933 879 841 849 825 805 844 784 776 704 708 673 723 796 745 727 736 818 848 808 739 788 753 717 801 849 882 830 843 848 837 800 855 913 830 861 920 950 883 910 889 863 829 835 850 876 799 726 795 703 677 688 667 693 752 736 746 762 712 748 705 668 638 699 747 709 717 717 707 739 669 620 703 655 684 742 714 788 853 899 921 895 923 957 982 1046 1011 1033"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "52 8\n48 46 36 39 26 65 99 48 73 91 82 96 20 62 51 54 38 33 84 42 94 29 97 72 80 35 52 85 48 3 50 28 96 25 4 64 95 70 55 21 39 21 66 9 65 29 15 58 77 86 72 85",
+      "output": "432 477 523 580 574 571 523 529 494 436 438 384 458 425 471 489 531 533 501 544 498 472 425 381 397 387 339 318 365 432 437 430 373 369 431 376 346 305 265 302 340 405 411 487 470 487 508 489 438 417 444 407"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "73 50\n21 56 11 9 76 18 4 76 90 32 41 25 66 98 54 30 10 80 95 63 89 67 89 56 89 19 12 24 76 89 69 58 12 26 79 90 79 95 83 93 5 56 32 70 10 18 44 47 1 33 2 67 89 4 50 52 17 31 23 87 99 3 89 31 35 29 2 71 40 45 10 70 91",
+      "output": "2546 2557 2635 2630 2604 2638 2651 2606 2539 2594 2652 2630 2653 2586 2567 2566 2558 2549 2494 2476 2397 2400 2402 2367 2334 2326 2323 2375 2317 2232 2239 2271 2291 2306 2252 2228 2247 2206 2153 2070 2145 2184 2215 2234 2291 2362 2374 2416 2434 2413 2435 2444 2444 2509 2517 2477 2486 2534 2601 2593 2589 2669 2673 2647 2668 2671 2739 2678 2656 2655 2692 2623 2565"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "65 0\n66 2 97 46 32 68 10 83 15 33 96 94 88 94 59 8 97 18 72 49 93 53 27 61 75 62 44 1 81 94 58 27 100 85 1 78 5 51 61 28 23 14 65 56 91 68 41 78 58 90 36 15 42 33 7 1 59 77 11 61 57 12 56 2 44",
+      "output": "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "81 69\n99 92 92 55 87 39 49 81 60 46 39 83 56 58 47 31 88 85 44 72 32 12 42 11 85 86 95 18 65 52 72 32 7 27 37 82 79 44 86 54 20 96 56 60 81 67 97 86 11 34 56 48 26 56 41 57 55 16 44 81 37 61 45 70 38 55 30 53 82 51 97 45 39 41 23 19 6 40 25 29 65",
+      "output": "3832 3837 3790 3774 3728 3712 3682 3607 3587 3566 3556 3538 3581 3615 3660 3684 3683 3637 3642 3651 3679 3713 3710 3782 3753 3725 3677 3690 3713 3746 3718 3758 3783 3768 3773 3702 3708 3750 3759 3723 3768 3724 3740 3712 3638 3598 3538 3534 3602 3612 3642 3648 3642 3682 3697 3700 3726 3777 3830 3835 3809 3782 3793 3771 3759 3760 3771 3775 3748 3713 3660 3696 3694 3714 3736 3787 3819 3834 3839 3863 3880"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "28 -6\n81 21 47 84 3 42 50 13 51 53 90 41 57 66 23 18 99 41 7 79 55 7 39 92 78 97 10 94",
+      "output": "410 452 381 350 337 330 278 247 239 243 212 299 298 305 358 330 295 304 304 254 267 299 288 228 279 350 368 323"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "84 31\n45 66 37 19 72 9 50 8 52 5 6 62 41 88 35 8 92 50 71 66 91 59 36 6 8 69 25 36 98 41 55 83 74 12 2 85 53 79 46 4 41 78 93 26 1 86 45 16 26 77 40 28 16 89 80 5 21 11 16 17 6 81 67 5 41 54 83 49 43 85 83 68 95 38 30 23 36 14 21 83 99 49 98 64",
+      "output": "1444 1452 1427 1410 1423 1467 1496 1534 1486 1522 1594 1625 1610 1523 1574 1611 1535 1511 1517 1491 1428 1385 1438 1512 1509 1461 1447 1427 1346 1311 1337 1321 1252 1281 1333 1331 1327 1291 1330 1409 1436 1453 1398 1402 1424 1374 1343 1348 1405 1427 1436 1506 1554 1510 1496 1528 1526 1587 1580 1613 1615 1586 1524 1525 1546 1533 1538 1524 1489 1496 1463 1466 1437 1490 1519 1532 1502 1496 1544 1486 1423 1472 1415 1406"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "41 -3\n28 63 10 26 81 49 16 6 23 72 100 67 6 4 28 43 97 28 51 45 6 43 98 25 92 41 93 21 58 74 1 38 64 27 65 74 17 55 97 84 26",
+      "output": "207 138 117 101 99 117 156 146 71 45 101 195 239 173 77 38 75 168 168 176 124 102 94 147 166 215 158 226 155 172 153 133 113 103 129 156 166 156 146 169 236"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "69 -55\n33 20 8 27 97 72 2 1 9 79 91 21 52 84 61 97 46 51 25 48 94 18 34 33 67 93 72 100 59 72 87 41 30 90 84 93 16 35 96 98 93 77 87 20 2 18 53 8 83 31 43 13 73 67 11 20 68 48 52 55 53 56 3 69 42 6 16 11 98",
+      "output": "2916 2888 2811 2773 2749 2821 2845 2753 2736 2711 2757 2781 2709 2689 2673 2675 2700 2659 2669 2664 2622 2632 2557 2575 2573 2544 2539 2518 2541 2513 2565 2650 2673 2650 2732 2733 2795 2768 2790 2813 2844 2926 2983 3002 2974 2924 2887 2887 2839 2919 2881 2882 2889 2946 3002 2915 2902 2950 2990 3015 2973 2954 3008 3010 3070 3033 2948 2943 2902"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "67 -59\n50 11 1 63 96 60 8 65 32 88 70 23 72 60 31 72 89 91 92 58 80 62 65 5 76 52 76 54 97 65 63 16 25 28 20 67 29 87 67 86 80 21 61 21 33 66 75 21 60 3 4 71 73 62 84 23 54 46 27 14 3 67 11 100 47 62 72",
+      "output": "3159 3177 3100 3031 3071 3095 3095 3072 3065 3008 3005 2983 2948 2940 2938 2904 2971 2984 3023 3039 3043 3026 3023 3025 3014 3065 3089 3145 3132 3200 3178 3174 3104 3049 3056 3015 3061 3057 3078 3070 3135 3155 3173 3230 3180 3140 3144 3135 3133 3139 3096 3073 3130 3200 3195 3268 3191 3198 3182 3137 3101 3093 3159 3107 3111 3098 3152"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "67 0\n19 100 42 73 44 19 58 39 29 13 52 13 22 35 84 15 3 92 30 5 10 9 72 12 79 11 20 99 80 70 16 14 72 10 100 41 19 77 20 64 14 100 46 84 16 4 4 70 12 62 37 33 34 91 71 39 6 19 27 21 2 92 27 43 36 93 64",
+      "output": "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "34 -27\n90 55 15 11 38 74 67 7 1 52 86 93 65 93 55 6 62 17 34 75 34 64 13 2 90 94 86 77 41 81 50 84 31 76",
+      "output": "1469 1552 1606 1569 1494 1439 1448 1422 1374 1369 1359 1428 1487 1477 1536 1527 1520 1580 1507 1447 1436 1393 1416 1348 1300 1306 1369 1379 1366 1352 1418 1457 1503 1460"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    vector<int> decrypt(vector<int>& code, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    auto res = sol.decrypt(a, k);\n    for (size_t i = 0; i < res.size(); i++) { if (i) cout << \" \"; cout << res[i]; }\n    cout << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int* decrypt(int* code, int codeSize, int k, int* returnSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    int retSize = 0;\n    int* res = decrypt(a, n, k, &retSize);\n    for (int i = 0; i < retSize; i++) { if (i) printf(\" \"); printf(\"%d\", res[i]); }\n    printf(\"\\n\");\n    free(res);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int[] decrypt(int[] code, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        int[] res = sol.decrypt(a, k);\n        StringBuilder sb = new StringBuilder();\n        for (int i=0;i<res.length;i++){if(i>0)sb.append(\" \");sb.append(res[i]);}\n        System.out.println(sb.toString());\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def decrypt(self, code: list[int], k: int) -> list[int]:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.decrypt if sol and hasattr(sol, 'decrypt') else globals().get('decrypt')\n    res = fn(a, k)\n    print(\" \".join(str(x) for x in res))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    decrypt(code, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.decrypt === 'function') ? sol.decrypt.bind(sol) : (typeof decrypt === 'function' ? decrypt : null);\n    if (fn) console.log((fn(a, k) || []).join(' '));\n}\nmain();\n"
+    }
+  }
+}

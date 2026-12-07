@@ -1,0 +1,242 @@
+{
+  "slug": "nth-magical-number",
+  "title": "Nth Divisible by 3 or 5 (LCM Inclusion-Exclusion)",
+  "difficulty": "Hard",
+  "topic": "Math",
+  "tags": [
+    "Math",
+    "Binary Search"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given positive integers n and a (with second divisor fixed as b = a + 1), return the n-th positive integer divisible by either a or (a + 1), modulo 10^9 + 7.\n\nInput Format:\nSingle line: n a\n\nOutput Format:\nSingle integer modulo 1000000007",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 4, a = 2",
+      "output": "6",
+      "explanation": "b=3; sequence 2, 3, 4, 6 -> 4th is 6."
+    },
+    {
+      "order": 1,
+      "input": "n = 1, a = 2",
+      "output": "2",
+      "explanation": "1st is 2."
+    },
+    {
+      "order": 2,
+      "input": "n = 5, a = 3",
+      "output": "9",
+      "explanation": "b=4; 3,4,6,8,9 -> 5th is 9."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 2",
+      "output": "6"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "1 2",
+      "output": "2"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "5 3",
+      "output": "9"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "1000000 100",
+      "output": "50500000"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "557414 60",
+      "output": "17001127"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "9775298 479",
+      "output": "346071506"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "9602126 17",
+      "output": "86419134"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "9870492 153",
+      "output": "760027884"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "4402853 44",
+      "output": "99064196"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "4264718 59",
+      "output": "127941540"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "6753469 490",
+      "output": "657976733"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "9176763 154",
+      "output": "711199104"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "6288919 231",
+      "output": "729514632"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "8896286 94",
+      "output": "422573585"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "1738272 463",
+      "output": "403279104"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "9424561 457",
+      "output": "158224530"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "3085977 349",
+      "output": "540046090"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "5601555 489",
+      "output": "372380938"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "2922567 375",
+      "output": "549442500"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "1250579 54",
+      "output": "34390926"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "7766076 449",
+      "output": "747367093"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "4371770 121",
+      "output": "266677970"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "2635398 353",
+      "output": "466465446"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "1915653 226",
+      "output": "217426690"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "4656857 325",
+      "output": "759067725"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "1168026 480",
+      "output": "280910253"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "3985228 141",
+      "output": "282951188"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "7277424 326",
+      "output": "189858817"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "2820458 207",
+      "output": "293327632"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "8956420 347",
+      "output": "558417073"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    long long nthMagicalNumberFixed(int n, int a) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int a, b; if (!(cin >> a >> b)) return 0;\n    Solution sol;\n    cout << sol.nthMagicalNumberFixed(a, b) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "long long nthMagicalNumberFixed(int n, int a) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int a, b; if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    printf(\"%lld\\n\", nthMagicalNumberFixed(a, b));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public long nthMagicalNumberFixed(int n, int a) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int a = sc.nextInt(), b = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.nthMagicalNumberFixed(a, b));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def nthMagicalNumberFixed(self, n: int, a: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    a = next(it); b = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.nthMagicalNumberFixed if sol and hasattr(sol, 'nthMagicalNumberFixed') else globals().get('nthMagicalNumberFixed')\n    print(fn(a, b))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    nthMagicalNumberFixed(n, a) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const a = tokens[idx++], b = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.nthMagicalNumberFixed === 'function') ? sol.nthMagicalNumberFixed.bind(sol) : (typeof nthMagicalNumberFixed === 'function' ? nthMagicalNumberFixed : null);\n    if (fn) console.log(fn(a, b));\n}\nmain();\n"
+    }
+  }
+}

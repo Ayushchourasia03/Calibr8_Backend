@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-window-subsequence-two-pointers",
+  "title": "Minimum Window Subsequence",
+  "difficulty": "Hard",
+  "topic": "Two Pointers",
+  "tags": [
+    "Two Pointers",
+    "String",
+    "Dynamic Programming"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given strings s1 and s2, return the minimum contiguous substring W of s1 such that s2 is a subsequence of W (earliest on tie), or \"NONE\" if no such window exists.\n\nInput Format:\nSingle line: s1 s2\n\nOutput Format:\nMinimum window substring or NONE",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s1 = \"abcdebdde\", s2 = \"bde\"",
+      "output": "bcde",
+      "explanation": "\"bcde\" is shorter than \"bdde\"? Wait both have len 4, \"bcde\" is first."
+    },
+    {
+      "order": 1,
+      "input": "s1 = \"jmeqksfrsdcmsiwvaovztaqenprpvnbstl\", s2 = \"u\"",
+      "output": "NONE",
+      "explanation": "u not in s1."
+    },
+    {
+      "order": 2,
+      "input": "s1 = \"abbcde\", s2 = \"ace\"",
+      "output": "abbcde",
+      "explanation": "Smallest window containing a..c..e is \"abcde\" -> wait \"abcde\" starts at 0? Wait \"abbcde\" has \"bcde\" without a, so \"abbcde\"!"
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "abcdebdde\nbde",
+      "output": "bcde"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "jmeqksfrsdcmsiwvaovztaqenprpvnbstl\nu",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "abbcde\nace",
+      "output": "abbcde"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "badebeeca\nbcd",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "bdcaae\nbca",
+      "output": "bdca"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "dacaceaeecaddeddbabe\nda",
+      "output": "da"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "dddcebedabdcaeca\nbd",
+      "output": "bd"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "adaeaacbecdad\neeac",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "ebdbcacceebb\nac",
+      "output": "ac"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "ecadeeebbddbbaddc\nabeb",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "dabbeaccadddbaeaced\ndcee",
+      "output": "dabbeaccadddbaeace"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "eedccddeccdebdeadceb\nab",
+      "output": "adceb"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "dcdbbbb\nacab",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "bcdbeedadbdbabe\ndcddc",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "deaade\needd",
+      "output": "NONE"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "ccbcbddaddbdeabebbebcccbccbaedbbdbacacaebdbbd\ndbde",
+      "output": "dbde"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "edccbccccdcdedecdbbeddcaeedaeebbbcaaebcbdbaccbdddedebdbcadbdcadbeddeaecdeaade\naacbe",
+      "output": "aebcbdbaccbddde"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "ddbecaacaacddeccccdeaedecadebcddeadadeeabecadbeccbcedebaaaebdb\nadaa",
+      "output": "adadeea"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "daeaeecaadeccacdbbecebbddbabeceaeccbecdabdaeddadedcedbdbdbceaedacedeccdededabdddaceacdecaeaabdebbbcceeeededcc\nbbbed",
+      "output": "bdbdbceaed"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "eaedddaaeecbdbcebdbddbcedecaeeacabcbbdaeeaaaaccabacacdcacd\nec",
+      "output": "ec"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "bddddbaababaddcacacbadabeebdeceeddcbddbceeaeedcdaebccecedbeaaaaadeabdbbdddbbbaccadea\ndb",
+      "output": "db"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "bccadabacaeaaeeaacecdebdcbabbccc\nad",
+      "output": "ad"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "deaebdeeeeeacdebaeaeabecbbcceadddbdcdbbedddabadaeeecaecdaceecbeb\nebc",
+      "output": "eabec"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "beeaebecddddcbaadbdaeaacbcbdedbbeeecdbcdcadcdecbdbccceccedbeebddbddedcdaceaabcddcedadddddddbdbaabdaccedeacadeaeae\neacdb",
+      "output": "eaacbcbdedb"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "eeedaddcaabcdbcbcedcdeaacbeadaaeadaeae\ndcb",
+      "output": "dbcb"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "edaeeaaedbcebdadaedacdeacbbcbacebbaacbaabdadadcecbcbe\nea",
+      "output": "ea"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "eebaaededeaeeabbebacdaccbcbaaadcdbbeecceebcebddcccecbeedeebeceeddeacabebacbadeaed\nba",
+      "output": "ba"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "dcbbbdeadbbcebbcbadbebbdcbebeedeadaecabcdbbcaecbdcbeecbbbbcbabecdeceadccabeceacabccdccedacedddaacadabacbbdcbdeebedeacbcbbbbcecacebabddceaccabcd\ncd",
+      "output": "cd"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "babbddbddddbacbeebbdcaabeadccdddcccdeaca\neda",
+      "output": "ebbdca"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "dbcbbeaaaacceddbcecdbdcbdbbbecaead\neabd",
+      "output": "eaaaacceddbcecd"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    string minWindowSubseq(string s1, string s2) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s, t; if (!(cin >> s >> t)) return 0;\n    Solution sol;\n    cout << sol.minWindowSubseq(s, t) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "char* minWindowSubseq(char* s1, char* s2) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); char* t = (char*)malloc(200005); if (scanf(\"%200000s %200000s\", s, t) != 2) return 0;\n    printf(\"%s\\n\", minWindowSubseq(s, t));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public String minWindowSubseq(String s1, String s2) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next(); String t = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.minWindowSubseq(s, t));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minWindowSubseq(self, s1: str, s2: str) -> str:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]; t = tokens[1]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minWindowSubseq if sol and hasattr(sol, 'minWindowSubseq') else globals().get('minWindowSubseq')\n    print(fn(s, t))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minWindowSubseq(s1, s2) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0], t = rawTokens[1];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minWindowSubseq === 'function') ? sol.minWindowSubseq.bind(sol) : (typeof minWindowSubseq === 'function' ? minWindowSubseq : null);\n    if (fn) console.log(fn(s, t));\n}\nmain();\n"
+    }
+  }
+}

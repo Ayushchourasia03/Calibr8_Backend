@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-operations-to-reduce-x-to-zero",
+  "title": "Minimum Operations to Reduce X to Zero",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Sliding Window",
+    "Prefix Sum"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "In one operation remove either the leftmost or rightmost element of nums and subtract it from x. Return the minimum operations to reduce x to exactly 0, or -1 if impossible.\n\nInput Format:\nFirst line: n x\nSecond line: n space-separated positive integers\n\nOutput Format:\nSingle integer minimum operations or -1",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [1, 1, 4, 2, 3], x = 5",
+      "output": "2",
+      "explanation": "Remove 2 and 3 from the right."
+    },
+    {
+      "order": 1,
+      "input": "nums = [5, 6, 7, 8, 9], x = 4",
+      "output": "-1",
+      "explanation": "Impossible."
+    },
+    {
+      "order": 2,
+      "input": "nums = [3, 2, 20, 1, 1, 3], x = 10",
+      "output": "5",
+      "explanation": "Leave [20] in middle."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "5 5\n1 1 4 2 3",
+      "output": "2"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "5 4\n5 6 7 8 9",
+      "output": "-1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "6 10\n3 2 20 1 1 3",
+      "output": "5"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "15 324\n20 1 32 33 21 35 9 18 39 6 3 12 3 34 38",
+      "output": "-1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "13 124\n7 33 40 2 6 35 25 2 1 22 3 26 2",
+      "output": "10"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "14 218\n19 9 29 16 25 17 13 33 20 17 8 15 7 35",
+      "output": "11"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "7 145\n19 40 26 13 39 8 20",
+      "output": "6"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "19 194\n29 27 18 26 26 10 35 15 11 31 18 21 25 1 11 18 8 6 16",
+      "output": "-1"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "19 178\n7 6 16 24 8 24 29 25 38 24 33 1 1 24 35 21 6 4 29",
+      "output": "10"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "14 163\n4 17 40 22 7 36 14 36 10 31 27 38 29 27",
+      "output": "-1"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "10 185\n21 39 15 11 3 34 12 10 5 23",
+      "output": "-1"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "8 82\n15 4 5 7 4 34 15 18",
+      "output": "4"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "12 157\n8 10 36 12 21 36 21 26 7 25 17 26",
+      "output": "-1"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "4 80\n5 28 16 26",
+      "output": "-1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "18 188\n1 32 6 5 19 18 34 26 31 32 38 20 24 23 17 15 28 28",
+      "output": "9"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "229 718\n10 7 10 40 31 18 24 24 28 11 29 24 21 20 12 20 36 31 16 1 24 4 40 26 39 2 5 3 6 4 33 19 11 28 26 25 23 31 7 18 4 36 33 22 3 13 1 3 27 23 17 20 15 11 29 14 8 20 16 11 24 27 12 17 34 2 34 19 1 1 18 25 39 37 15 12 1 6 39 28 7 23 9 35 1 32 36 24 27 20 31 31 22 2 38 12 23 11 29 32 14 24 36 5 10 22 29 10 20 32 7 13 30 27 32 15 25 20 8 35 14 11 38 3 10 30 11 32 3 23 33 6 3 14 37 22 15 22 16 25 16 1 1 40 31 36 28 17 24 28 9 13 25 31 30 24 29 11 3 30 38 17 13 19 38 22 31 2 12 22 1 18 14 22 14 32 26 24 8 36 25 6 17 26 21 27 5 22 31 3 26 3 36 18 40 40 2 37 25 15 19 32 15 26 33 2 12 39 32 10 7 38 24 5 6 5 19 13 7 40 37 22 25 30 23 20 14 11 26",
+      "output": "35"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "168 640\n32 37 8 17 36 39 7 20 30 25 22 5 2 28 11 25 22 19 31 6 32 21 1 1 32 25 25 18 9 14 23 14 9 4 19 7 30 31 18 36 19 23 16 10 40 17 28 1 17 2 32 18 27 26 34 10 16 31 3 1 2 40 24 40 4 1 39 35 24 36 18 35 24 3 37 14 37 19 1 14 28 8 35 24 5 6 10 5 30 30 13 18 13 27 14 8 21 10 31 34 25 36 26 7 24 26 16 34 13 34 11 20 40 19 7 10 22 26 18 34 6 10 40 30 36 30 33 20 3 33 25 24 33 39 20 38 2 30 15 33 40 31 38 12 19 37 22 9 4 21 25 1 38 2 40 23 40 35 20 18 39 10 1 29 3 6 15 30",
+      "output": "29"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "267 607\n21 2 1 32 39 18 33 5 25 18 33 37 35 25 24 35 15 9 6 39 12 17 40 27 6 2 2 9 25 19 4 23 31 33 35 28 30 22 18 5 25 2 21 31 12 40 26 21 16 26 9 7 24 28 20 26 35 18 11 29 22 17 9 14 11 9 13 21 5 1 7 23 22 9 37 30 36 38 27 31 22 15 17 37 9 19 17 12 32 38 3 40 16 15 37 30 13 33 19 24 16 12 20 22 4 14 20 11 26 25 15 18 19 27 10 37 18 31 11 10 7 32 24 3 16 14 6 15 18 39 31 19 14 24 19 28 27 38 23 24 20 21 20 15 3 15 23 5 40 23 5 25 2 11 34 33 27 36 40 31 16 24 40 2 6 4 30 7 14 26 13 26 13 25 36 14 17 40 22 32 3 29 28 3 3 35 26 34 14 35 21 21 3 9 8 16 20 33 21 25 37 11 28 8 38 10 20 11 33 27 27 16 13 39 9 32 26 8 27 22 19 22 40 12 26 4 32 37 19 28 23 10 36 29 22 31 8 4 10 40 30 7 32 28 32 36 20 18 36 1 14 1 4 23 27 26 17 2 23 10 27 22 11 28 19 4 20",
+      "output": "29"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "239 1000\n12 11 16 35 37 4 30 2 3 38 9 25 9 1 8 7 1 37 12 39 23 24 11 5 3 23 9 22 24 40 31 16 13 28 16 5 39 1 32 5 34 22 36 13 34 32 30 25 13 7 33 2 33 10 9 10 37 39 22 30 24 16 2 30 3 30 35 23 3 17 18 17 23 35 25 8 2 27 5 13 12 38 39 23 22 11 20 1 21 24 35 16 22 31 1 15 33 30 32 22 20 17 21 35 17 3 9 8 6 16 20 4 8 34 15 28 6 28 33 33 13 5 40 19 5 4 1 34 10 3 4 21 11 20 3 32 18 33 37 36 25 25 35 30 25 23 31 32 29 39 7 19 22 32 7 29 4 6 7 28 16 8 30 9 1 19 19 3 26 19 19 25 2 30 38 40 24 33 35 16 38 31 31 10 16 18 7 22 15 22 12 14 29 25 28 22 40 18 14 36 35 34 9 17 6 4 11 22 19 18 17 12 5 5 5 36 37 21 14 3 1 29 2 11 4 1 40 25 5 35 24 1 35 17 39 40 34 31 2",
+      "output": "51"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "56 846\n15 7 19 11 18 40 25 2 38 19 6 10 38 34 32 28 3 24 30 37 24 14 24 12 9 1 32 5 27 14 40 23 23 35 1 40 16 18 3 24 14 35 12 14 12 33 10 7 22 22 18 24 26 1 11 26",
+      "output": "43"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "100 530\n38 7 22 38 3 21 5 13 16 22 2 31 14 14 35 18 30 34 29 37 36 22 12 36 18 38 22 14 4 16 21 39 11 10 1 18 29 35 6 12 4 33 28 21 39 36 8 21 17 14 38 34 40 9 10 28 27 20 40 8 25 34 38 3 13 33 20 6 17 40 36 26 39 14 4 21 38 30 27 40 40 24 22 2 29 39 17 1 10 12 6 34 32 7 21 39 13 19 8 5",
+      "output": "-1"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "204 305\n25 8 38 13 8 36 32 12 7 10 32 21 39 30 8 39 37 39 20 5 16 30 4 19 5 22 10 36 9 11 19 36 30 31 9 22 15 40 15 33 5 8 34 7 17 39 20 34 36 24 39 14 20 27 16 31 12 9 29 40 18 8 20 13 29 9 7 21 11 18 2 22 24 12 37 28 38 17 27 21 23 4 17 1 22 24 1 36 3 37 5 30 25 12 37 33 2 19 17 12 37 6 26 21 8 18 19 17 19 27 29 15 13 21 31 33 39 33 31 26 6 5 19 12 11 29 38 27 15 15 29 26 25 10 18 27 5 6 26 34 29 39 24 5 20 4 6 2 19 36 36 27 29 31 22 38 33 16 30 24 15 34 5 38 1 8 7 37 6 14 13 22 8 17 8 38 24 38 37 25 5 25 4 21 24 15 32 5 18 1 18 26 33 34 30 8 5 27 40 38 24 22 2 11",
+      "output": "15"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "244 317\n15 14 7 10 25 8 14 2 22 25 9 36 15 14 8 1 6 14 22 10 3 4 9 25 22 17 18 30 3 37 11 28 37 10 36 9 1 39 33 22 33 12 20 35 7 15 37 26 34 20 20 3 26 37 39 12 37 34 6 19 16 20 3 20 25 38 17 4 3 32 26 29 40 32 40 13 31 1 15 34 22 16 27 9 12 26 13 6 26 27 33 31 26 7 24 12 7 7 23 2 38 10 7 17 24 9 35 32 16 11 1 17 7 27 5 30 3 33 22 39 28 6 6 7 10 11 22 38 9 39 9 14 40 17 5 32 23 23 31 15 3 12 9 33 26 15 2 25 5 27 13 30 21 21 13 30 10 10 17 7 17 36 13 11 31 7 21 11 14 29 1 23 18 13 8 16 32 37 26 35 36 4 22 31 2 35 7 4 18 26 23 13 13 30 35 3 2 35 30 19 32 18 18 22 37 31 37 6 17 5 11 21 1 24 21 24 24 6 5 13 13 10 7 24 18 33 40 2 33 26 19 15 9 19 20 36 23 9 9 36 12 8 12 25",
+      "output": "20"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "112 776\n34 2 39 10 5 1 2 36 8 37 12 31 35 20 10 8 29 5 18 12 7 29 8 12 32 9 3 30 7 10 33 40 18 9 17 37 29 14 20 25 21 2 12 26 30 31 28 35 34 10 27 17 4 26 11 36 4 19 18 30 20 18 29 5 25 17 28 32 4 37 13 22 31 18 32 34 40 7 31 27 22 17 24 8 16 35 40 38 20 31 2 24 35 14 20 30 37 12 36 18 36 37 31 39 17 13 7 10 40 3 10 11",
+      "output": "-1"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "214 352\n14 32 35 2 11 24 4 39 15 3 39 3 31 23 11 29 27 12 18 40 35 14 33 29 29 1 11 34 5 36 37 11 21 17 33 14 28 2 36 29 40 12 26 29 15 39 38 33 4 26 24 16 12 10 3 15 26 32 15 35 22 21 24 29 7 2 6 19 23 30 29 17 16 34 28 17 14 37 20 2 28 29 33 32 19 14 7 35 7 23 39 21 39 27 33 33 31 23 14 26 37 9 6 10 38 26 4 15 38 2 33 1 16 26 4 17 21 22 37 20 18 30 31 11 39 23 36 25 12 33 18 25 18 4 28 6 2 3 35 29 25 25 6 29 27 15 2 40 9 33 37 13 23 3 25 20 13 1 20 20 6 19 6 25 22 10 25 32 2 33 3 27 1 23 3 14 16 32 35 33 5 12 26 7 24 29 14 28 3 23 22 39 6 4 24 16 15 24 2 28 8 40 37 17 40 18 18 14 36 29 11 25 17 11",
+      "output": "-1"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "205 748\n22 10 39 11 16 12 15 37 27 7 26 11 29 11 37 3 31 4 26 8 25 17 20 21 38 31 25 29 1 6 8 5 15 26 20 31 28 39 25 20 17 3 26 40 4 19 1 37 37 3 24 9 5 15 30 32 33 21 34 36 24 19 3 30 39 8 2 25 25 1 9 2 26 1 22 37 31 24 39 1 32 6 7 31 40 30 5 20 7 18 16 19 17 39 30 16 10 28 33 15 38 18 20 10 1 8 35 34 26 6 6 35 21 1 33 4 36 26 31 6 7 33 15 12 23 19 34 30 40 8 5 22 30 40 40 40 26 23 30 5 14 32 34 31 4 31 7 19 28 35 9 21 16 37 17 28 31 39 31 9 1 11 11 28 7 38 29 20 4 6 34 24 9 15 6 33 23 34 34 9 19 31 15 29 38 34 29 22 17 22 31 1 1 31 29 14 28 12 37 8 17 27 17 26 12",
+      "output": "39"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "293 344\n33 35 4 22 25 21 17 15 3 11 25 6 10 29 20 38 4 28 2 40 3 38 25 9 32 4 35 14 7 14 3 3 16 37 30 4 2 11 19 30 6 14 6 1 27 18 8 7 7 26 29 25 19 30 8 20 12 2 14 1 23 31 21 39 34 22 18 14 33 18 11 14 33 24 7 14 10 9 9 9 31 21 37 14 7 5 37 1 37 27 24 19 30 30 20 5 14 24 9 11 13 37 31 12 10 36 17 26 35 9 9 25 5 32 4 34 31 13 12 16 8 32 38 9 7 5 18 29 31 34 19 37 35 32 22 6 32 22 18 40 1 18 1 31 10 1 4 39 36 31 21 20 36 30 29 19 31 18 3 33 32 40 40 15 38 14 35 28 5 12 29 6 26 21 25 36 39 24 7 26 8 6 16 24 3 9 2 38 40 40 5 13 32 29 40 33 36 3 25 4 7 17 24 14 9 34 3 2 32 39 38 32 14 10 14 11 40 19 40 37 35 28 22 38 1 26 2 23 6 28 12 33 5 22 12 19 30 18 27 4 4 18 19 22 2 7 21 15 12 5 19 14 35 9 15 8 15 14 5 37 7 3 3 28 18 34 39 36 28 4 31 30 36 14 7 39 39 6 24 6 32 12 13 26 1 39 34 19 23 15 24 13 16",
+      "output": "19"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "239 44\n35 34 35 26 27 5 11 37 21 4 38 33 13 33 26 39 7 23 22 11 35 33 39 12 38 6 8 9 11 12 33 33 31 13 28 9 14 22 6 31 33 13 19 27 35 15 13 27 11 1 35 37 27 14 1 8 27 12 11 5 14 15 40 12 10 6 30 22 5 1 23 5 31 36 1 10 39 13 1 14 28 31 31 31 8 6 23 9 19 4 39 35 9 4 24 38 14 32 2 10 29 6 7 38 17 2 32 24 5 18 33 12 38 30 5 9 11 12 34 4 2 11 26 15 25 1 21 6 23 3 37 39 19 38 7 13 25 25 32 2 33 21 40 17 38 3 14 22 10 16 27 29 35 15 24 37 14 27 36 34 28 2 10 7 10 3 24 19 2 13 4 15 27 14 1 14 33 9 9 37 3 22 28 8 14 30 3 11 13 23 3 30 33 1 14 9 22 25 4 30 7 24 27 30 14 28 22 11 5 36 3 17 9 15 6 27 23 18 12 21 20 13 22 5 15 23 38 15 17 9 4 29 14 27 17 27 25 18 20",
+      "output": "-1"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "220 368\n1 24 40 32 40 2 20 23 14 16 5 37 20 2 36 4 22 11 32 20 1 28 40 29 20 10 5 13 16 37 8 29 34 39 19 20 5 4 5 7 1 21 39 29 26 22 26 5 3 40 20 39 28 26 15 12 33 40 16 15 16 4 33 28 35 35 24 22 34 28 8 40 34 28 13 5 18 6 23 35 21 8 17 26 16 20 31 34 7 18 10 31 14 21 29 19 35 15 1 32 37 37 18 22 40 38 35 16 20 7 21 2 22 19 17 36 34 16 12 2 32 15 30 24 5 36 13 7 35 1 9 25 21 24 30 4 14 11 27 36 17 9 1 30 1 33 6 26 10 12 6 15 30 16 16 39 24 5 28 12 5 32 25 40 14 9 8 33 23 22 5 3 36 39 6 15 7 29 11 17 12 32 27 4 33 10 4 7 28 11 20 28 9 7 21 22 27 1 36 27 5 28 4 17 24 17 29 26 17 6 9 13 11 8 15 14 25 20 4 18",
+      "output": "21"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "208 57\n6 20 40 2 5 14 8 35 8 17 8 21 32 23 8 29 5 27 19 16 17 2 36 21 35 3 17 28 5 9 23 31 22 6 22 30 19 5 8 18 23 28 30 33 34 8 17 8 17 31 12 15 6 33 19 20 39 4 16 15 7 39 9 14 15 19 7 6 22 8 20 1 24 37 22 13 10 1 40 17 12 28 5 14 22 20 30 21 22 39 14 38 29 8 14 11 35 25 22 18 10 18 14 25 40 17 2 28 16 36 26 7 5 20 19 1 27 20 3 30 29 7 38 36 25 22 37 27 39 40 22 17 11 11 22 40 27 10 22 25 3 29 4 16 34 21 4 26 20 32 10 39 26 38 24 22 4 28 38 34 7 18 12 7 12 31 19 22 26 14 3 27 19 20 7 10 3 20 3 33 33 39 23 30 26 17 17 9 31 18 19 13 28 2 10 16 34 20 37 18 2 20 17 16 5 11 24 5",
+      "output": "-1"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minOperationsX(vector<int>& nums, int x) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.minOperationsX(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minOperationsX(int* nums, int numsSize, int x) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", minOperationsX(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minOperationsX(int[] nums, int x) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minOperationsX(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minOperationsX(self, nums: list[int], x: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minOperationsX if sol and hasattr(sol, 'minOperationsX') else globals().get('minOperationsX')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minOperationsX(nums, x) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minOperationsX === 'function') ? sol.minOperationsX.bind(sol) : (typeof minOperationsX === 'function' ? minOperationsX : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

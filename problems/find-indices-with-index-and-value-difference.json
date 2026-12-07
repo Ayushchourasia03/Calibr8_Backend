@@ -1,0 +1,242 @@
+{
+  "slug": "find-indices-with-index-and-value-difference",
+  "title": "Sum of Values at Indices With K Set Bits",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Bit Manipulation"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given a 0-indexed integer array nums and an integer k, return the sum of elements in nums whose corresponding indices have exactly k set bits in binary representation.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer sum",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [5, 10, 1, 5, 2], k = 1",
+      "output": "13",
+      "explanation": "Indices 1, 2, 4 have 1 bit: 10+1+2 = 13."
+    },
+    {
+      "order": 1,
+      "input": "nums = [4, 3, 2, 1], k = 2",
+      "output": "1",
+      "explanation": "Index 3 (11) has 2 bits: 1."
+    },
+    {
+      "order": 2,
+      "input": "nums = [7, 8, 9], k = 0",
+      "output": "7",
+      "explanation": "Index 0 has 0 bits."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "5 1\n5 10 1 5 2",
+      "output": "13"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 2\n4 3 2 1",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 0\n7 8 9",
+      "output": "7"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "14 2\n25 18 2 85 26 90 78 54 10 86 21 65 97 56",
+      "output": "457"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "9 5\n6 72 35 50 64 77 54 64 99",
+      "output": "0"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "8 0\n47 67 11 73 37 60 68 60",
+      "output": "47"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "16 1\n77 36 10 75 33 43 76 25 38 9 89 36 39 94 16 23",
+      "output": "117"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "13 0\n34 35 55 87 46 66 70 39 76 23 15 38 55",
+      "output": "34"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "17 4\n49 34 58 15 39 95 29 12 71 40 34 76 3 83 73 5 79",
+      "output": "5"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "18 2\n52 53 12 74 100 61 87 89 9 41 68 65 10 75 75 12 41 90",
+      "output": "431"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "13 3\n57 42 97 90 64 79 88 29 55 60 50 45 47",
+      "output": "74"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4 0\n37 50 58 26",
+      "output": "37"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "5 4\n51 42 84 24 80",
+      "output": "0"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "4 2\n83 7 83 13",
+      "output": "13"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "19 2\n16 59 98 26 47 4 78 42 46 12 68 33 27 47 60 9 100 95 1",
+      "output": "311"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "155 4\n1 13 38 8 38 79 35 82 26 31 62 6 72 87 26 51 5 13 79 37 16 9 86 81 43 58 49 68 41 68 54 63 46 10 29 7 13 28 53 50 84 66 33 27 25 54 48 68 34 36 32 3 5 29 30 17 5 61 73 42 3 17 30 96 43 84 44 31 66 95 70 18 17 85 56 91 88 37 42 42 89 62 67 23 46 48 16 4 63 75 31 82 11 67 83 63 14 47 79 40 51 10 30 45 2 16 36 59 100 85 40 94 64 46 63 81 26 53 29 38 89 97 33 5 64 51 14 48 74 47 40 89 39 64 10 14 59 72 36 48 70 64 58 23 47 80 1 59 55 94 87 42 3 10 45",
+      "output": "2027"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "103 0\n17 4 11 34 72 38 40 24 16 18 38 54 57 77 24 78 54 95 2 21 99 75 44 60 84 40 67 67 88 93 7 51 26 17 91 1 48 96 52 20 86 96 54 98 65 37 3 73 47 31 83 65 72 83 22 90 2 71 87 90 94 60 72 36 53 2 1 76 43 41 90 61 60 20 26 50 78 54 56 77 52 32 92 55 12 33 81 14 90 97 7 29 79 85 90 65 87 90 32 57 62 9 16",
+      "output": "17"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "218 2\n95 47 9 67 22 4 79 89 44 33 59 67 39 13 23 53 67 54 81 84 68 32 89 32 92 51 35 47 44 97 14 76 64 33 25 93 93 18 40 93 96 87 42 26 26 8 24 63 62 86 93 39 64 21 30 6 7 2 99 84 99 1 96 10 98 28 89 4 77 23 92 16 2 12 66 18 22 59 50 53 96 85 54 63 87 33 78 39 12 5 31 94 32 95 62 28 4 4 41 39 41 95 37 19 56 40 85 8 68 61 49 22 18 59 100 63 9 93 96 78 69 57 10 39 11 52 47 35 20 57 62 25 13 60 45 80 37 82 51 4 10 12 93 32 6 44 13 37 60 80 15 82 24 32 8 18 12 42 6 1 19 11 82 80 74 98 59 93 6 24 10 50 100 7 72 10 75 2 19 70 26 24 37 26 3 79 96 73 18 40 17 60 3 17 75 8 66 39 93 61 7 30 3 30 3 48 98 46 70 22 89 38 53 4 36 96 16 26",
+      "output": "1378"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "209 4\n19 20 76 9 12 52 61 4 89 64 27 5 66 40 67 67 86 34 2 94 69 19 40 6 45 54 54 94 57 75 92 60 14 60 99 9 14 19 3 53 98 7 16 59 92 70 34 24 29 69 37 74 84 36 34 25 61 58 5 38 2 6 14 67 9 38 23 86 12 49 11 26 10 53 83 71 79 13 33 2 16 56 74 69 58 39 80 39 21 52 71 56 9 75 54 98 20 33 6 31 42 97 42 85 96 38 22 3 1 38 85 41 40 2 7 24 70 25 30 78 100 22 7 92 19 15 57 87 68 28 25 97 72 48 95 82 87 51 96 30 15 93 9 20 3 13 47 51 29 15 82 64 34 9 38 5 57 36 65 8 82 4 79 1 4 10 16 56 71 31 41 44 63 98 18 59 13 98 29 25 77 56 79 6 14 2 57 67 31 23 12 75 2 47 86 26 72 21 96 37 94 69 60 48 69 55 21 14 88",
+      "output": "2819"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "49 0\n85 91 24 12 2 90 44 29 65 29 40 32 40 72 44 85 18 42 43 73 42 59 9 28 60 37 37 23 82 51 34 50 33 77 20 13 40 69 27 89 97 25 24 49 93 45 80 33 86",
+      "output": "85"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "177 4\n28 78 29 44 92 14 58 99 22 100 34 11 57 37 78 70 62 96 18 98 44 80 73 91 88 65 84 47 12 6 22 5 87 43 22 21 66 55 4 68 13 41 79 12 41 29 67 31 84 37 59 52 68 41 14 35 63 25 56 34 19 15 29 4 23 20 16 37 36 43 29 50 86 19 33 55 37 2 51 82 49 16 74 38 8 22 67 23 90 82 39 35 76 15 34 31 55 85 46 41 59 54 70 27 27 87 51 58 99 17 69 31 72 79 2 57 80 81 36 2 74 82 18 42 22 73 68 83 45 1 5 33 61 75 49 59 16 38 97 41 3 97 94 12 15 58 39 58 71 88 9 92 21 12 84 52 18 18 94 81 1 20 42 66 39 11 68 79 29 2 43 24 45 30 31 86 82",
+      "output": "2533"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "121 0\n46 37 28 55 92 27 98 39 62 45 47 10 74 77 83 68 44 60 76 13 100 37 48 68 32 41 66 17 40 26 40 16 74 7 99 26 78 88 5 89 70 3 16 45 38 73 22 48 21 62 2 54 10 7 87 58 87 27 21 24 86 44 54 39 49 77 14 58 100 92 35 52 76 15 50 60 74 32 56 6 5 52 35 41 74 1 67 8 17 59 75 56 66 76 7 37 28 15 100 69 87 25 32 50 83 22 33 51 12 43 94 24 54 8 32 9 33 76 73 22 48",
+      "output": "46"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "191 3\n48 47 10 76 95 21 61 98 59 45 65 77 16 93 85 17 45 6 43 33 42 78 79 66 76 5 84 34 8 11 92 20 70 22 80 28 56 88 22 63 12 53 87 92 88 12 89 17 4 38 11 60 57 38 84 26 41 85 73 14 87 34 7 89 23 10 62 21 23 42 77 64 95 70 64 35 14 46 34 12 20 16 73 52 25 48 11 11 88 44 87 18 83 52 98 16 43 58 80 99 54 46 76 84 56 30 59 7 48 3 45 44 21 74 99 73 58 73 21 37 82 30 64 88 31 97 23 2 97 40 3 98 67 17 38 20 29 44 35 44 54 92 64 20 64 76 6 76 28 28 42 33 71 67 37 9 72 5 61 9 86 54 44 40 36 20 52 84 27 100 47 25 2 25 55 12 41 7 56 6 64 81 74 43 87 55 36 100 55 13 11",
+      "output": "2581"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "130 3\n28 63 38 94 75 79 1 49 61 48 64 70 14 2 54 78 83 54 95 52 51 88 24 45 72 85 23 39 59 91 65 34 14 63 93 32 51 50 10 75 69 85 18 44 74 10 46 32 45 54 62 36 11 25 46 40 72 4 78 87 84 41 62 58 90 96 98 98 71 64 65 68 40 99 81 19 21 2 50 93 59 52 20 19 81 94 97 52 85 7 4 74 29 22 77 47 64 55 31 97 7 94 32 76 69 28 85 97 71 24 95 85 22 91 67 60 37 79 74 46 18 5 77 79 37 12 96 64 67 81",
+      "output": "1824"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "239 5\n85 80 95 25 25 6 4 86 44 42 71 62 52 60 91 79 3 29 93 64 56 4 16 91 52 12 65 8 58 60 46 12 80 35 48 29 56 61 48 5 61 40 33 15 98 92 71 49 56 67 79 37 58 5 76 7 22 43 98 9 24 23 33 28 22 39 1 82 85 16 69 79 43 24 2 64 33 64 72 5 27 86 76 74 61 4 51 31 94 46 70 29 75 46 58 81 88 46 77 62 12 90 55 40 15 20 61 64 58 3 50 38 94 46 39 70 78 92 77 74 18 82 23 65 52 52 47 66 11 78 15 27 13 98 36 30 100 76 56 2 99 76 49 97 90 82 37 1 99 56 27 57 44 33 62 44 18 6 13 35 73 28 67 23 42 49 79 97 27 57 1 97 10 98 5 89 98 97 55 27 90 78 12 7 25 1 53 29 66 21 60 100 8 60 98 74 29 47 91 98 23 51 70 4 72 30 38 78 53 63 91 89 95 37 84 60 16 7 32 13 15 55 79 29 1 6 88 89 79 93 17 97 18 65 4 7 90 76 61",
+      "output": "2398"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "127 4\n24 56 14 33 5 33 58 71 95 93 24 8 10 54 49 91 71 32 60 76 83 43 67 45 27 6 25 99 87 76 98 2 96 77 8 100 49 89 53 48 27 99 21 19 35 52 43 66 29 37 60 78 7 93 86 35 84 43 8 57 59 71 47 24 60 94 63 69 34 19 4 6 87 74 97 44 24 36 55 67 24 26 47 22 52 29 44 23 6 49 42 52 33 26 30 48 74 61 52 88 18 33 77 6 77 7 77 8 14 51 83 85 71 34 62 21 98 53 35 46 81 19 43 96 96 9 2",
+      "output": "1869"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "166 2\n46 32 85 55 76 47 8 23 50 20 63 91 38 85 64 55 13 25 63 23 7 64 41 17 13 61 28 79 77 73 27 16 31 41 61 94 33 95 78 67 22 17 86 84 21 78 100 33 27 44 14 98 71 40 47 45 55 77 15 59 77 14 22 6 14 1 95 81 30 13 79 74 3 92 82 67 17 33 38 28 53 6 16 91 64 83 6 13 33 8 49 59 43 51 100 66 5 17 42 55 31 98 78 30 39 100 81 61 31 83 77 39 86 83 89 64 45 21 60 91 100 1 49 47 99 70 60 2 27 78 35 52 37 56 44 38 38 33 41 30 57 16 68 30 30 29 26 76 10 87 52 70 72 38 62 36 61 14 53 92 20 52 82 2 92 100",
+      "output": "948"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "91 0\n75 12 46 87 76 79 11 38 7 79 1 80 97 24 29 60 30 32 59 83 29 82 81 81 37 93 69 31 76 52 55 36 86 92 6 86 62 77 59 72 51 55 62 24 80 82 37 92 17 30 39 94 95 34 98 87 43 38 56 60 9 41 45 36 74 61 59 29 76 72 17 7 12 58 33 52 74 19 24 18 43 11 27 16 40 86 8 97 20 5 83",
+      "output": "75"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "145 4\n3 90 14 2 41 68 63 67 83 41 91 51 74 16 4 34 2 42 8 79 87 76 44 34 11 69 70 63 96 64 82 98 84 66 74 3 84 24 79 75 90 38 43 46 70 90 14 51 4 42 54 63 3 65 17 35 43 89 33 80 94 91 93 89 36 50 43 68 77 43 15 27 28 68 51 88 97 9 11 57 6 77 69 95 37 97 21 90 70 28 84 95 68 32 43 100 20 22 70 55 39 68 54 42 90 41 73 82 90 4 22 24 98 2 84 41 100 5 86 38 39 99 93 44 68 31 29 47 4 61 22 87 23 70 23 26 28 21 38 46 64 84 66 60 77",
+      "output": "2219"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "151 2\n28 35 47 87 3 57 62 99 78 26 9 44 83 63 51 86 49 13 46 96 73 51 19 45 14 19 32 60 16 48 50 49 49 18 8 46 1 87 34 10 64 58 64 78 2 83 76 71 91 26 17 91 69 27 3 65 34 37 9 13 79 23 91 64 62 58 100 27 35 49 81 6 79 62 70 13 37 53 20 4 28 13 34 72 87 79 89 35 65 83 54 34 75 23 57 13 88 98 59 44 100 22 21 38 18 21 78 29 59 75 70 36 36 58 74 47 90 92 46 68 84 4 79 23 72 77 11 29 12 11 51 52 76 43 22 26 87 97 16 99 78 55 16 34 59 76 38 73 29 4 94",
+      "output": "1324"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int sumIndicesWithKSetBits(vector<int>& nums, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.sumIndicesWithKSetBits(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int sumIndicesWithKSetBits(int* nums, int numsSize, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", sumIndicesWithKSetBits(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int sumIndicesWithKSetBits(int[] nums, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.sumIndicesWithKSetBits(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def sumIndicesWithKSetBits(self, nums: list[int], k: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.sumIndicesWithKSetBits if sol and hasattr(sol, 'sumIndicesWithKSetBits') else globals().get('sumIndicesWithKSetBits')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    sumIndicesWithKSetBits(nums, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.sumIndicesWithKSetBits === 'function') ? sol.sumIndicesWithKSetBits.bind(sol) : (typeof sumIndicesWithKSetBits === 'function' ? sumIndicesWithKSetBits : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "rotate-linked-list-right",
+  "title": "Rotate List",
+  "difficulty": "Medium",
+  "topic": "Linked List",
+  "tags": [
+    "Linked List",
+    "Two Pointers"
+  ],
+  "timeLimit": 2,
+  "memoryLimit": 256,
+  "description": "Given the head of a linked list, rotate the list to the right by k places.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\nSpace-separated rotated node values",
+  "examples": [
+    {
+      "order": 0,
+      "input": "head = [1, 2, 3, 4, 5], k = 2",
+      "output": "4 5 1 2 3",
+      "explanation": "Rotated right by 2."
+    },
+    {
+      "order": 1,
+      "input": "head = [0, 1, 2], k = 4",
+      "output": "2 0 1",
+      "explanation": "4 mod 3 = 1 rotation right."
+    },
+    {
+      "order": 2,
+      "input": "head = [1, 2], k = 0",
+      "output": "1 2",
+      "explanation": "0 rotations."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "5 2\n1 2 3 4 5",
+      "output": "4 5 1 2 3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 4\n0 1 2",
+      "output": "2 0 1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 0\n1 2",
+      "output": "1 2"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5 316\n-47 50 -89 68 -17",
+      "output": "-17 -47 50 -89 68"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "4 862\n-72 -24 -40 90",
+      "output": "-40 90 -72 -24"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "4 144\n-55 13 -88 7",
+      "output": "-55 13 -88 7"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "9 284\n51 87 -86 45 -21 -9 -28 84 55",
+      "output": "-21 -9 -28 84 55 51 87 -86 45"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "14 747\n43 75 83 34 -76 28 -12 13 84 54 52 -63 -54 90",
+      "output": "54 52 -63 -54 90 43 75 83 34 -76 28 -12 13 84"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "11 574\n19 -79 61 42 -99 39 -50 92 28 93 0",
+      "output": "93 0 19 -79 61 42 -99 39 -50 92 28"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "3 741\n66 -95 93",
+      "output": "66 -95 93"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "12 623\n-11 -83 45 79 -31 21 49 70 32 2 -71 39",
+      "output": "-83 45 79 -31 21 49 70 32 2 -71 39 -11"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "7 624\n-18 31 47 22 -69 -88 -61",
+      "output": "-61 -18 31 47 22 -69 -88"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "7 868\n6 51 53 -32 36 85 80",
+      "output": "6 51 53 -32 36 85 80"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3 933\n-94 28 80",
+      "output": "-94 28 80"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "9 717\n-9 30 -18 36 -12 37 74 -99 74",
+      "output": "36 -12 37 74 -99 74 -9 30 -18"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "115 500\n95 35 21 -60 -39 -17 -53 -49 6 9 -36 -30 -3 85 -59 -2 -41 74 -50 20 -57 -46 -21 -50 -26 9 82 -48 -45 -24 8 29 25 27 0 91 63 61 86 -86 -80 87 84 76 -11 73 -60 -25 -38 -63 94 -51 -70 -28 13 88 -53 58 92 33 100 68 -52 92 -54 -79 14 37 31 -17 -46 36 42 -34 -86 -34 44 -63 24 59 22 82 63 50 81 -69 15 60 45 2 -88 80 91 55 0 0 62 20 -77 -45 -7 -98 71 7 6 7 58 54 -12 -100 12 92 -66 -51 -74",
+      "output": "-34 44 -63 24 59 22 82 63 50 81 -69 15 60 45 2 -88 80 91 55 0 0 62 20 -77 -45 -7 -98 71 7 6 7 58 54 -12 -100 12 92 -66 -51 -74 95 35 21 -60 -39 -17 -53 -49 6 9 -36 -30 -3 85 -59 -2 -41 74 -50 20 -57 -46 -21 -50 -26 9 82 -48 -45 -24 8 29 25 27 0 91 63 61 86 -86 -80 87 84 76 -11 73 -60 -25 -38 -63 94 -51 -70 -28 13 88 -53 58 92 33 100 68 -52 92 -54 -79 14 37 31 -17 -46 36 42 -34 -86"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "112 362\n-51 34 85 -51 -8 2 57 -76 -25 -35 -25 63 4 -95 -75 19 -1 -85 73 38 46 -67 -43 89 -89 -9 -29 -13 -43 68 -20 4 -31 84 -66 -68 52 39 -65 37 -9 -87 90 -70 -70 51 -70 -82 80 -66 32 -43 -2 -29 98 52 50 -90 45 -43 -97 -13 74 96 -36 -56 -66 58 88 -89 87 -95 -5 -23 69 -62 35 -33 54 40 -17 -59 36 -30 56 24 98 25 -81 -13 -84 -87 -36 100 69 -12 -65 -39 -37 -22 79 -73 87 49 8 -44 91 51 -68 -23 87 75",
+      "output": "98 25 -81 -13 -84 -87 -36 100 69 -12 -65 -39 -37 -22 79 -73 87 49 8 -44 91 51 -68 -23 87 75 -51 34 85 -51 -8 2 57 -76 -25 -35 -25 63 4 -95 -75 19 -1 -85 73 38 46 -67 -43 89 -89 -9 -29 -13 -43 68 -20 4 -31 84 -66 -68 52 39 -65 37 -9 -87 90 -70 -70 51 -70 -82 80 -66 32 -43 -2 -29 98 52 50 -90 45 -43 -97 -13 74 96 -36 -56 -66 58 88 -89 87 -95 -5 -23 69 -62 35 -33 54 40 -17 -59 36 -30 56 24"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "29 768\n-10 78 91 -47 -15 -4 55 -97 42 14 91 -64 56 92 -90 45 51 -62 89 9 -87 25 -24 -85 -12 -79 15 -79 -82",
+      "output": "45 51 -62 89 9 -87 25 -24 -85 -12 -79 15 -79 -82 -10 78 91 -47 -15 -4 55 -97 42 14 91 -64 56 92 -90"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "47 147\n-3 -49 67 52 40 -10 -5 -81 7 -73 -91 16 -55 26 -42 -54 73 -18 -29 54 95 -52 33 -22 -15 47 95 54 -47 -54 -51 10 100 -69 -81 -32 -19 -55 91 -97 -89 -63 -62 49 87 79 80",
+      "output": "-63 -62 49 87 79 80 -3 -49 67 52 40 -10 -5 -81 7 -73 -91 16 -55 26 -42 -54 73 -18 -29 54 95 -52 33 -22 -15 47 95 54 -47 -54 -51 10 100 -69 -81 -32 -19 -55 91 -97 -89"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "142 798\n95 -96 -9 -63 -23 -88 18 -38 5 7 -3 -58 67 73 -72 96 94 6 -55 88 88 -7 -75 95 85 -67 78 39 12 88 -29 96 80 -48 -4 -94 -14 -56 28 -92 53 -17 -29 75 83 79 74 28 -44 87 -35 86 57 54 32 -97 39 14 -33 -5 -72 -43 14 71 -19 -78 41 -12 -32 49 68 -50 37 41 82 52 96 -41 50 -99 -12 -87 92 -82 95 62 -2 -54 -81 -6 -37 66 35 2 26 -46 -5 11 -23 -19 -83 -12 -72 82 53 88 11 91 -85 50 92 89 14 30 64 -55 47 52 -75 -100 -98 -24 86 75 40 77 6 49 71 7 -67 -98 29 -35 -75 -38 52 -80 21 -77 53 25",
+      "output": "32 -97 39 14 -33 -5 -72 -43 14 71 -19 -78 41 -12 -32 49 68 -50 37 41 82 52 96 -41 50 -99 -12 -87 92 -82 95 62 -2 -54 -81 -6 -37 66 35 2 26 -46 -5 11 -23 -19 -83 -12 -72 82 53 88 11 91 -85 50 92 89 14 30 64 -55 47 52 -75 -100 -98 -24 86 75 40 77 6 49 71 7 -67 -98 29 -35 -75 -38 52 -80 21 -77 53 25 95 -96 -9 -63 -23 -88 18 -38 5 7 -3 -58 67 73 -72 96 94 6 -55 88 88 -7 -75 95 85 -67 78 39 12 88 -29 96 80 -48 -4 -94 -14 -56 28 -92 53 -17 -29 75 83 79 74 28 -44 87 -35 86 57 54"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "37 22\n11 -32 100 -62 -38 95 47 -95 14 -49 -64 -38 -45 -25 -21 25 -87 88 -83 -16 -95 22 -96 -86 39 29 -49 -2 -81 -100 44 -81 -94 53 97 89 95",
+      "output": "25 -87 88 -83 -16 -95 22 -96 -86 39 29 -49 -2 -81 -100 44 -81 -94 53 97 89 95 11 -32 100 -62 -38 95 47 -95 14 -49 -64 -38 -45 -25 -21"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "33 492\n-29 -66 6 94 -16 97 35 -1 -81 -22 23 14 74 -50 42 39 -72 71 -8 18 80 34 32 -37 -65 -15 -3 28 1 97 35 34 -32",
+      "output": "94 -16 97 35 -1 -81 -22 23 14 74 -50 42 39 -72 71 -8 18 80 34 32 -37 -65 -15 -3 28 1 97 35 34 -32 -29 -66 6"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "29 678\n-88 -88 83 -69 -54 -66 74 -28 -13 33 -32 -51 29 62 58 80 17 46 15 -84 -38 9 84 -93 -54 96 28 80 3",
+      "output": "15 -84 -38 9 84 -93 -54 96 28 80 3 -88 -88 83 -69 -54 -66 74 -28 -13 33 -32 -51 29 62 58 80 17 46"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "80 224\n-61 -71 35 34 82 -67 36 -36 86 78 -59 -29 -91 -94 34 -38 52 -78 93 -14 -8 15 -60 -12 78 -17 10 -51 75 -29 -22 -45 40 56 -47 -24 45 98 -42 -36 -96 7 93 -29 -74 27 32 1 -41 86 -69 -26 36 -76 96 44 -4 -53 -5 -75 96 10 64 -19 60 -18 -14 36 -82 4 -2 -58 -40 -29 -3 -16 49 77 -92 44",
+      "output": "52 -78 93 -14 -8 15 -60 -12 78 -17 10 -51 75 -29 -22 -45 40 56 -47 -24 45 98 -42 -36 -96 7 93 -29 -74 27 32 1 -41 86 -69 -26 36 -76 96 44 -4 -53 -5 -75 96 10 64 -19 60 -18 -14 36 -82 4 -2 -58 -40 -29 -3 -16 49 77 -92 44 -61 -71 35 34 82 -67 36 -36 86 78 -59 -29 -91 -94 34 -38"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "109 649\n-13 -92 -33 -80 6 -56 -62 -76 -81 23 58 -82 29 16 -63 -21 -31 46 -60 47 22 -79 -26 47 -19 30 -40 71 -18 14 41 85 2 20 45 61 -31 -61 -28 82 66 -86 -81 26 76 58 -100 93 50 -63 92 51 58 76 61 -11 -16 -71 -10 -51 36 86 -31 -86 34 46 69 34 46 29 -44 60 -66 74 78 -12 68 -39 67 -52 95 -50 93 65 -99 -67 -78 29 -36 -91 -95 -16 -82 90 -56 -10 56 24 -21 -48 67 -31 -62 -18 38 -25 -29 -11 -61",
+      "output": "-56 -62 -76 -81 23 58 -82 29 16 -63 -21 -31 46 -60 47 22 -79 -26 47 -19 30 -40 71 -18 14 41 85 2 20 45 61 -31 -61 -28 82 66 -86 -81 26 76 58 -100 93 50 -63 92 51 58 76 61 -11 -16 -71 -10 -51 36 86 -31 -86 34 46 69 34 46 29 -44 60 -66 74 78 -12 68 -39 67 -52 95 -50 93 65 -99 -67 -78 29 -36 -91 -95 -16 -82 90 -56 -10 56 24 -21 -48 67 -31 -62 -18 38 -25 -29 -11 -61 -13 -92 -33 -80 6"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "115 637\n-52 85 23 3 -32 -85 -24 54 77 94 -2 -86 -28 -53 -94 70 -45 -43 97 59 -40 23 67 -42 47 -93 -99 78 -60 88 23 -65 77 -84 0 26 67 25 39 -62 -79 -41 26 67 41 -100 73 -59 29 -59 -92 -72 28 77 -16 46 -68 90 -65 -83 84 -24 -48 -72 91 2 28 -99 97 -79 -93 53 30 -35 30 53 45 25 -25 44 11 -72 8 -50 -46 -49 -66 22 -6 -56 -38 50 -14 -66 83 -97 -72 70 -45 -87 21 65 -77 63 -53 -68 46 1 -35 34 57 -47 78 -45 45",
+      "output": "77 -16 46 -68 90 -65 -83 84 -24 -48 -72 91 2 28 -99 97 -79 -93 53 30 -35 30 53 45 25 -25 44 11 -72 8 -50 -46 -49 -66 22 -6 -56 -38 50 -14 -66 83 -97 -72 70 -45 -87 21 65 -77 63 -53 -68 46 1 -35 34 57 -47 78 -45 45 -52 85 23 3 -32 -85 -24 54 77 94 -2 -86 -28 -53 -94 70 -45 -43 97 59 -40 23 67 -42 47 -93 -99 78 -60 88 23 -65 77 -84 0 26 67 25 39 -62 -79 -41 26 67 41 -100 73 -59 29 -59 -92 -72 28"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "64 695\n-63 84 98 66 50 72 77 -54 -44 -68 33 -94 -38 -65 86 31 79 -19 24 95 94 -84 85 -86 -98 11 -63 -16 -28 -25 4 -78 94 -46 76 59 -2 -43 39 -12 -99 72 -21 -82 39 24 -19 -56 -50 -73 -15 -25 100 86 -86 -70 76 -15 -48 64 47 56 64 -99",
+      "output": "-68 33 -94 -38 -65 86 31 79 -19 24 95 94 -84 85 -86 -98 11 -63 -16 -28 -25 4 -78 94 -46 76 59 -2 -43 39 -12 -99 72 -21 -82 39 24 -19 -56 -50 -73 -15 -25 100 86 -86 -70 76 -15 -48 64 47 56 64 -99 -63 84 98 66 50 72 77 -54 -44"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "98 618\n-53 -36 -2 -86 18 64 98 -75 94 36 -25 -20 -95 11 36 -39 -18 -34 18 -1 -58 -20 61 -18 47 27 -39 48 -68 17 -37 -96 97 50 74 42 -64 55 -65 -29 21 -90 -40 67 -97 -96 55 36 45 -75 -71 -91 62 -41 33 54 -42 -38 13 14 75 9 19 -10 97 61 64 42 -42 -29 72 -61 94 -31 -99 48 -40 -70 95 59 -8 -11 -70 68 6 91 32 -93 -83 -61 17 -79 97 45 -76 8 -89 24",
+      "output": "-42 -29 72 -61 94 -31 -99 48 -40 -70 95 59 -8 -11 -70 68 6 91 32 -93 -83 -61 17 -79 97 45 -76 8 -89 24 -53 -36 -2 -86 18 64 98 -75 94 36 -25 -20 -95 11 36 -39 -18 -34 18 -1 -58 -20 61 -18 47 27 -39 48 -68 17 -37 -96 97 50 74 42 -64 55 -65 -29 21 -90 -40 67 -97 -96 55 36 45 -75 -71 -91 62 -41 33 54 -42 -38 13 14 75 9 19 -10 97 61 64 42"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "97 268\n87 -50 29 14 -63 19 19 -8 4 19 6 89 34 -30 -64 -67 -52 -74 -36 -96 43 2 -99 40 -54 -80 -36 46 98 40 25 81 -34 56 -4 30 67 45 51 72 100 -69 7 -63 -31 -40 74 -36 -96 -55 0 57 -54 -25 -88 -58 -90 61 -10 -58 0 91 -47 -61 83 84 28 80 88 8 50 -39 57 56 80 -28 -10 -71 88 24 -70 -45 -24 32 -72 59 11 -94 16 -84 16 89 -46 33 -89 -90 -40",
+      "output": "40 -54 -80 -36 46 98 40 25 81 -34 56 -4 30 67 45 51 72 100 -69 7 -63 -31 -40 74 -36 -96 -55 0 57 -54 -25 -88 -58 -90 61 -10 -58 0 91 -47 -61 83 84 28 80 88 8 50 -39 57 56 80 -28 -10 -71 88 24 -70 -45 -24 32 -72 59 11 -94 16 -84 16 89 -46 33 -89 -90 -40 87 -50 29 14 -63 19 19 -8 4 19 6 89 34 -30 -64 -67 -52 -74 -36 -96 43 2 -99"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "113 671\n-97 98 52 -15 38 23 7 -27 -90 79 -76 -62 -22 -79 93 -5 -51 -20 35 72 -91 34 -32 24 30 88 6 17 -91 -34 -84 27 -100 82 93 -61 -18 88 31 1 24 5 73 0 97 14 20 25 -19 -15 60 88 36 71 -75 -39 67 -83 24 3 59 -92 -50 30 -83 -82 29 -87 -20 80 -1 44 -61 -66 -23 66 52 -15 -71 100 -48 -86 71 -33 70 -21 -77 -61 49 -48 -20 18 82 33 -40 -30 58 -24 -64 22 -84 -31 12 -53 33 18 -79 -59 -83 54 -58 -81 -56",
+      "output": "-27 -90 79 -76 -62 -22 -79 93 -5 -51 -20 35 72 -91 34 -32 24 30 88 6 17 -91 -34 -84 27 -100 82 93 -61 -18 88 31 1 24 5 73 0 97 14 20 25 -19 -15 60 88 36 71 -75 -39 67 -83 24 3 59 -92 -50 30 -83 -82 29 -87 -20 80 -1 44 -61 -66 -23 66 52 -15 -71 100 -48 -86 71 -33 70 -21 -77 -61 49 -48 -20 18 82 33 -40 -30 58 -24 -64 22 -84 -31 12 -53 33 18 -79 -59 -83 54 -58 -81 -56 -97 98 52 -15 38 23 7"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    ListNode* rotateRight(ListNode* head, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\nstruct ListNode {\n    int val;\n    ListNode *next;\n    ListNode(int x = 0, ListNode *n = nullptr) : val(x), next(n) {}\n};\n",
+      "footer": "\nListNode* buildList(const vector<int>& v) { ListNode dummy(0); ListNode* cur = &dummy; for (int x : v) { cur->next = new ListNode(x); cur = cur->next; } return dummy.next; }\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> v(n); for (int i = 0; i < n; i++) cin >> v[i];\n    ListNode* head = buildList(v);\n    Solution sol;\n    ListNode* out = sol.rotateRight(head, k);\n    if (!out) { cout << \"-1\\n\"; } else { bool first = true; while (out) { if (!first) cout << \" \"; first = false; cout << out->val; out = out->next; } cout << \"\\n\"; }\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "struct ListNode* rotateRight(struct ListNode* head, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\nstruct ListNode {\n    int val;\n    struct ListNode *next;\n};\n",
+      "footer": "\nstruct ListNode* buildList(const int* v, int n) { struct ListNode dummy; dummy.next = NULL; struct ListNode* cur = &dummy; for (int i = 0; i < n; i++) { struct ListNode* node = (struct ListNode*)malloc(sizeof(struct ListNode)); node->val = v[i]; node->next = NULL; cur->next = node; cur = node; } return dummy.next; }\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* v = (int*)malloc(sizeof(int)*(n>0?n:1)); for(int i=0;i<n;i++)scanf(\"%d\",&v[i]);\n    struct ListNode* head = buildList(v, n);\n    struct ListNode* out = rotateRight(head, k);\n    if (!out) { printf(\"-1\\n\"); } else { int first=1; while(out){ if(!first)printf(\" \"); first=0; printf(\"%d\", out->val); out=out->next; } printf(\"\\n\"); }\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public ListNode rotateRight(ListNode head, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode() {}\n    ListNode(int val) { this.val = val; }\n    ListNode(int val, ListNode next) { this.val = val; this.next = next; }\n}\n",
+      "footer": "\npublic class Main {\n    static ListNode buildList(int[] v) { ListNode d = new ListNode(0), c = d; for (int x : v) { c.next = new ListNode(x); c = c.next; } return d.next; }\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] v = new int[n]; for(int i=0;i<n;i++) v[i]=sc.nextInt();\n        ListNode head = buildList(v);\n        Solution sol = new Solution();\n        ListNode out = sol.rotateRight(head, k);\n        if (out == null) { System.out.println(\"-1\"); } else { StringBuilder sb = new StringBuilder(); while (out != null) { if (sb.length() > 0) sb.append(\" \"); sb.append(out.val); out = out.next; } System.out.println(sb.toString()); }\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def rotateRight(self, head: ListNode, k: int) -> ListNode:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\nclass ListNode:\n    def __init__(self, val=0, next=None):\n        self.val = val\n        self.next = next\n",
+      "footer": "\ndef build_list(v):\n    d = ListNode(0)\n    c = d\n    for x in v:\n        c.next = ListNode(x)\n        c = c.next\n    return d.next\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    v = [next(it) for _ in range(n)]\n    head = build_list(v)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.rotateRight if sol and hasattr(sol, 'rotateRight') else globals().get('rotateRight')\n    out = fn(head, k)\n    vals = []\n    while out:\n        vals.append(str(out.val))\n        out = out.next\n    print(\" \".join(vals) if vals else \"-1\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    rotateRight(head, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\nclass ListNode {\n    constructor(val = 0, next = null) {\n        this.val = val;\n        this.next = next;\n    }\n}\n",
+      "footer": "\nfunction buildList(v) { const d = new ListNode(0); let c = d; for (const x of v) { c.next = new ListNode(x); c = c.next; } return d.next; }\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const head = buildList(tokens.slice(idx, idx + n));\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.rotateRight === 'function') ? sol.rotateRight.bind(sol) : (typeof rotateRight === 'function' ? rotateRight : null);\n    if (fn) { let o = fn(head, k), res = []; while (o) { res.push(o.val); o = o.next; } console.log(res.length ? res.join(' ') : '-1'); }\n}\nmain();\n"
+    }
+  }
+}
