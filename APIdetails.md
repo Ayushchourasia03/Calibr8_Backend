@@ -1936,7 +1936,7 @@ Source: [prisma/schema.prisma](prisma/schema.prisma). Table names are in parenth
 | `ComplexityProfile` (`complexity_profiles`) | `submissionId` unique, `status`, `language`, `problemSlug`, time/space complexity and confidence, `inputSizes`/`measurements`/`baseline`/`analysis` Json, `attempts`, `nextAttemptAt`, `failureReason?` | doubles as the profiling job queue |
 
 | `Company` (`companies`) | `slug` PK, `name`, `questionCount` | company interview tags ([§26](#26-company-interview-tags--apicompanies)) |
-| `InterviewQuestion` (`interview_questions`) | `slug` PK (LeetCode slug), `title`, `difficulty`, `topics` String[] (mapped to 48 names) | **not** a foreign key to `Problem`: a question is "hosted" when a `Problem` has the same `slug` |
+| `InterviewQuestion` (`interview_questions`) | `slug` PK (LeetCode slug), `title`, `difficulty`, `topics` String[] (mapped to 48 names) | **not** a foreign key to `Problem`: a question is "hosted" when a `Problem` maps to its slug (see [src/data/companySlugAliases.js](src/data/companySlugAliases.js)) |
 | `CompanyQuestion` (`company_questions`) | PK `(companySlug, questionSlug)`, `frequency?` Float (no time-related data is stored) | index on `questionSlug`; cascades from both parents |
 
 All user-owned rows cascade on user delete.
@@ -2066,7 +2066,7 @@ These endpoints say which companies reported a problem in their interviews. The 
 
 It shows that a problem was reported for a company, **not which round** it came in (online test, coding round or onsite). Word it as "Reported in X interviews".
 
-- **Keys:** questions are keyed by **LeetCode slug**. A question is `hosted` when a `Problem` with the same `slug` exists. Questions not on Calibr8 yet are stored too, and become hosted as soon as a problem with that slug is added.
+- **Keys:** questions are keyed by **LeetCode slug**. A question is `hosted` when a `Problem` maps to it: by the same `slug`, or through [src/data/companySlugAliases.js](src/data/companySlugAliases.js) (our slug → LeetCode slug, or `null` for a problem that must show no tags). `GET /api/problems/:slug/companies` applies the same mapping. Questions not on Calibr8 yet are stored too.
 - **No dates:** the source CSV has a "last asked" window, but it is deliberately not stored or returned (owner decision, 2026-12-06).
 - **`frequency`:** 0 to 100, or `null`. Compare it only within one company, because the two sources use different scales.
 - **Access:** all three endpoints are public and count only against the global API limit.
@@ -2122,10 +2122,10 @@ An unknown company returns 404 `COMPANY_NOT_FOUND`.
 
 ```json
 { "success": true, "problemSlug": "two-sum", "count": 135,
-  "companies": [ { "slug": "accenture", "name": "Accenture", "frequency": 100 } ] }
+  "companies": [ { "slug": "google", "name": "Google", "frequency": 100 } ] }
 ```
 
-Sorted by frequency (highest first), then by name. Any slug works; a slug with no data returns `count: 0`.
+Well-known companies come first: sorted by how many questions the data holds for each company (most first), then frequency, then name. Any slug works; a slug with no data returns `count: 0`.
 
 ### 26.4 Loading and refreshing the data
 

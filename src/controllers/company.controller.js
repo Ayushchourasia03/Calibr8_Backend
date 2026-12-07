@@ -2,6 +2,7 @@ import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { paginate } from "../utils/pagination.js";
 import { INTERVIEW_TOPICS } from "../data/interviewTopicMap.js";
+import { companySlugFor } from "../data/companySlugAliases.js";
 
 // Company interview tags are community-reported; they say a problem was
 // reported in that company's interviews, not which round.
@@ -67,14 +68,21 @@ const companyRowsCache = createCache({ ttlMs: COMPANY_DATA_TTL_MS, max: 100 });
 const problemCompaniesCache = createCache({ ttlMs: COMPANY_DATA_TTL_MS, max: 2000 });
 const sharedCache = createCache({ ttlMs: CACHE_MS, max: 4 });
 
-// Problems we host, by slug: a company question is "hosted" when a Problem has the same slug.
+// Problems we host, by LeetCode slug (see data/companySlugAliases.js). When two of ours
+// map to one question, the one whose own slug matches wins.
 // Shorter TTL than the company data, so newly added problems light up within 5 minutes.
 function hostedProblems() {
   return sharedCache("hosted", async () => {
     const rows = await prisma.problem.findMany({
       select: { slug: true, problemNumber: true, title: true, difficulty: true },
+      orderBy: { problemNumber: "asc" },
     });
-    return new Map(rows.map((p) => [p.slug, p]));
+    const bySlug = new Map();
+    for (const p of rows) {
+      const key = companySlugFor(p.slug);
+      if (key && (!bySlug.has(key) || p.slug === key)) bySlug.set(key, p);
+    }
+    return bySlug;
   });
 }
 
@@ -223,19 +231,26 @@ export const getCompanyProblems = async (req, res, next) => {
 
 /**
  * GET /api/problems/:slug/companies
- * Companies whose interviews reported this problem, most frequent first.
+ * Companies whose interviews reported this problem. Well-known companies first:
+ * ordered by how many questions the data holds for each, then frequency.
  */
 export const getProblemCompanies = async (req, res, next) => {
   try {
     const slug = slugParam(req.params.slug, "problem slug");
-    const companies = await problemCompaniesCache(slug, async () => {
+    const questionSlug = companySlugFor(slug);
+    const companies = !questionSlug ? [] : await problemCompaniesCache(questionSlug, async () => {
       const links = await prisma.companyQuestion.findMany({
-        where: { questionSlug: slug },
-        select: { frequency: true, company: { select: { slug: true, name: true } } },
+        where: { questionSlug },
+        select: { frequency: true, company: { select: { slug: true, name: true, questionCount: true } } },
       });
       return links
-        .map((l) => ({ slug: l.company.slug, name: l.company.name, frequency: l.frequency }))
-        .sort((a, b) => (b.frequency ?? -1) - (a.frequency ?? -1) || a.name.localeCompare(b.name));
+        .sort(
+          (a, b) =>
+            b.company.questionCount - a.company.questionCount ||
+            (b.frequency ?? -1) - (a.frequency ?? -1) ||
+            a.company.name.localeCompare(b.company.name),
+        )
+        .map((l) => ({ slug: l.company.slug, name: l.company.name, frequency: l.frequency }));
     });
     res.status(200).json({ success: true, problemSlug: slug, count: companies.length, companies });
   } catch (err) {
