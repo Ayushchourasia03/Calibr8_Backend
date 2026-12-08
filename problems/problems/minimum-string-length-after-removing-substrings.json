@@ -1,0 +1,242 @@
+{
+  "slug": "minimum-string-length-after-removing-substrings",
+  "title": "Min String Length After Removing AB and CD",
+  "difficulty": "Easy",
+  "topic": "Stack",
+  "tags": [
+    "Stack",
+    "String"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "s contains uppercase English letters. While s contains \"AB\" or \"CD\" as a substring, remove one such occurrence. Return the shortest length s can reach.\n\nInput Format:\nSingle uppercase string s\n\nOutput Format:\nSingle integer minimum length",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"CABDE\"",
+      "output": "1",
+      "explanation": "Removing \"AB\" gives \"CDE\", and removing \"CD\" leaves \"E\"."
+    },
+    {
+      "order": 1,
+      "input": "s = \"ACBD\"",
+      "output": "4",
+      "explanation": "Neither \"AB\" nor \"CD\" appears."
+    },
+    {
+      "order": 2,
+      "input": "s = \"AABB\"",
+      "output": "0",
+      "explanation": "Removing the middle \"AB\" creates another \"AB\"."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "CABDE",
+      "output": "1"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "ACBD",
+      "output": "4"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "AABB",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "DCAFDE",
+      "output": "6"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "AADDBEE",
+      "output": "7"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "ACBCFFDEFDDBEBFFE",
+      "output": "17"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "ECEDEDACD",
+      "output": "7"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "CAFACCEEBEFAAFFFE",
+      "output": "17"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "AEBFEFDECAABAFBB",
+      "output": "14"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "AAEDCBA",
+      "output": "7"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "AEFCDAECDECDFC",
+      "output": "8"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "ABCCE",
+      "output": "3"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "CAAEEBBBCEB",
+      "output": "11"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "EEDCBAEEEA",
+      "output": "10"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "BBEFDDBDEADCAA",
+      "output": "14"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "BCACFCDBBEFFACECCADBDDCAEBEEEACFECEDAEADABDECAFDBEFEFAFCBECBBECACFDFFAAAEDFDFDFEBCDDFCBFEEEEDBBCEEACBBDADEAEFE",
+      "output": "104"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "ABCCBDCEBEFCFFDEBABACDCBCFBEADDEAADBBADABFCFFBADAEFBFDDCCEDBDCEECBBDFFFAABCBBECACCBCAEBDBFDEFFAFDCAB",
+      "output": "88"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "EDDFFCCAEFFBBDFDCBBFCEDFBEFDCADCDEAAFFCECFACEACCFABCDFAE",
+      "output": "50"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "BBBECBCCEDFEDAFBBFFDACAEECAEBBCADBFABEAAEABFADDEBCAEECAEDBCBBBEEFAEBDBAEFAEABDDDFCBDFCA",
+      "output": "81"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "FEFBDBBCFFBEACBECFABFADAEDDAFCAEFABBCBEAECFFBCFBFDDDBCABEFBFDBDCEEBBDBEEBDCADFCCBDBEDEDEBDDFDCDAFEAEAADCCBCBDCBFFBCDCDBCCEECAAADDCEFBEDBCEBBCFEFBFCDEC",
+      "output": "136"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "ADBCDCCAAAACABAFCFCFEBFDDEBAAFFEBFDCECBBCFCEBCFCBCFDCEFAECEABAECCEFCEFBBBBCFBCFDCDADDEFFFFDAAAAEBCCBCBFDCDFAEEEEADEDB",
+      "output": "107"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "EFBBDCCDECEBCBBEDFCBBEAFAFECCBEFCEBBCFECEABDCDFAFCEDEFFAECCCCCDEFFBABAFCDDCEC",
+      "output": "65"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "BBFCEBAFFFABCDCFDBAFEBBBFEDACABBDEDFACBEDADCDABABAFADBAAACFAFAADFFCACDBEBAFDAFEEFFECBCBBBDFEEABEFDBECBBEFFCDDBDFDCEBDBDCBEDBDCDDFEADFA",
+      "output": "112"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "CFFCEACEDDCBDCBAFEFAEFDEAEFADEBCBCCAEEDBDBAAAEFBEBACFAAEEBCBABDBCEFAFFEEEDBEECABAFDDEECFEEBFEFCAFEECDDCBFFBFAEDACFADFAFCFEDFEBBCBAA",
+      "output": "125"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "DADBCDAFEEECBBCCFBAACCEBCBEDCDBFCADABECCAEDCCDEFCBDCCACDEBDCBCBBDFE",
+      "output": "57"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "EBCCDFFADCDFDCEFDADBAEACAAFCBACFDFADCEBCFCBFEBBCBCBEAABAADEDEBEABC",
+      "output": "58"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "ADECDCEBAAADCCDFFEDBCFECCAAAFFFDCBCDFCCBEECCEDABDDAABFCBACEEFFAC",
+      "output": "54"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "ABABBBBECFBABECCBBAFFAABCDAEEDDDBCFFDBDDBBECAFDFCEBDECDEAFCCCEDDAABCFECFDFCA",
+      "output": "62"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "ABFBCFBDBACEEBACACACEBDABFABAFCBBADFABAAEEFCAFEABEDCEBFAAFDECAACDCFFFCEBFCAAAFABDEDEDDABFEECABAFEBEAEDAECACCACED",
+      "output": "94"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "DCCFAACAFACFCBDDBBCFBDEFECBCADFDDCECCCCFCEBBBACBBADDCFDDBEADBFCBCADACFCBBBEABE",
+      "output": "76"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minLengthAB_CD(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.minLengthAB_CD(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minLengthAB_CD(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%d\\n\", minLengthAB_CD(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minLengthAB_CD(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.minLengthAB_CD(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minLengthAB_CD(self, s: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minLengthAB_CD if sol and hasattr(sol, 'minLengthAB_CD') else globals().get('minLengthAB_CD')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minLengthAB_CD(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minLengthAB_CD === 'function') ? sol.minLengthAB_CD.bind(sol) : (typeof minLengthAB_CD === 'function' ? minLengthAB_CD : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

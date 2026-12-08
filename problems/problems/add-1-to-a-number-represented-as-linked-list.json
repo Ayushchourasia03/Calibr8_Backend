@@ -1,0 +1,242 @@
+{
+  "slug": "add-1-to-a-number-represented-as-linked-list",
+  "title": "Add 1 to a Number Represented as Linked List",
+  "difficulty": "Easy",
+  "topic": "Linked List",
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "A non-negative number is stored in a singly linked list, one digit per node, with the most significant digit first. The number has no leading zeros unless it is 0 itself. Add 1 to the number and return the head of the list that holds the result in the same format.\n\nInput Format:\nFirst line: n (digit count)\nSecond line: n space-separated digits\n\nOutput Format:\nSpace-separated result digits",
+  "examples": [
+    {
+      "order": 0,
+      "input": "head = [1, 2, 9]",
+      "output": "1 3 0",
+      "explanation": "129 + 1 = 130."
+    },
+    {
+      "order": 1,
+      "input": "head = [9, 9]",
+      "output": "1 0 0",
+      "explanation": "99 + 1 = 100, so the list gains a new leading digit."
+    },
+    {
+      "order": 2,
+      "input": "head = [3, 0, 5]",
+      "output": "3 0 6",
+      "explanation": "305 + 1 = 306."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3\n1 2 9",
+      "output": "1 3 0"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "2\n9 9",
+      "output": "1 0 0"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3\n3 0 5",
+      "output": "3 0 6"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "1\n0",
+      "output": "1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "1\n9",
+      "output": "1 0"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "4\n1 9 9 9",
+      "output": "2 0 0 0"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "10\n5 7 5 9 2 7 7 6 0 6",
+      "output": "5 7 5 9 2 7 7 6 0 7"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "21\n1 0 8 1 9 6 3 4 6 4 9 3 4 1 6 8 0 8 4 0 7",
+      "output": "1 0 8 1 9 6 3 4 6 4 9 3 4 1 6 8 0 8 4 0 8"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "16\n2 4 7 3 6 7 3 7 3 3 6 1 4 5 5 9",
+      "output": "2 4 7 3 6 7 3 7 3 3 6 1 4 5 6 0"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "30\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9",
+      "output": "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "13\n2 5 8 7 4 6 6 9 1 1 5 4 4",
+      "output": "2 5 8 7 4 6 6 9 1 1 5 4 5"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4\n9 9 9 9",
+      "output": "1 0 0 0 0"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "15\n7 1 5 5 5 7 8 8 3 3 7 6 2 6 3",
+      "output": "7 1 5 5 5 7 8 8 3 3 7 6 2 6 4"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "14\n8 4 1 7 1 5 2 6 7 2 3 3 7 5",
+      "output": "8 4 1 7 1 5 2 6 7 2 3 3 7 6"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "12\n9 9 9 9 9 9 9 9 9 9 9 9",
+      "output": "1 0 0 0 0 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "17\n3 8 9 6 4 6 8 1 4 6 3 3 1 2 5 9 7",
+      "output": "3 8 9 6 4 6 8 1 4 6 3 3 1 2 5 9 8"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "24\n7 0 1 3 2 9 5 1 3 0 8 3 5 1 8 5 4 0 4 3 8 8 9 4",
+      "output": "7 0 1 3 2 9 5 1 3 0 8 3 5 1 8 5 4 0 4 3 8 8 9 5"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "27\n5 2 7 3 5 6 6 6 7 2 5 4 8 6 8 7 4 3 5 8 4 2 9 2 6 2 2",
+      "output": "5 2 7 3 5 6 6 6 7 2 5 4 8 6 8 7 4 3 5 8 4 2 9 2 6 2 3"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "24\n2 9 4 7 3 6 6 9 9 0 8 1 1 0 5 9 6 9 5 7 0 0 8 4",
+      "output": "2 9 4 7 3 6 6 9 9 0 8 1 1 0 5 9 6 9 5 7 0 0 8 5"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "28\n8 8 9 9 4 2 0 7 1 2 8 0 5 0 3 2 0 3 9 8 0 9 0 7 0 5 1 1",
+      "output": "8 8 9 9 4 2 0 7 1 2 8 0 5 0 3 2 0 3 9 8 0 9 0 7 0 5 1 2"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "17\n9 9 9",
+      "output": "1 0 0 0"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "4\n7 9 9",
+      "output": "8 0 0"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "24\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9",
+      "output": "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "13\n8 8 0 1 1 1 1 2 3 1 9 9 9 9 9 9 9 9",
+      "output": "8 8 0 1 1 1 1 2 3 2 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "23\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9",
+      "output": "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "9\n4 7 2 9 9 9 9",
+      "output": "4 7 3 0 0 0 0"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "26\n2 0 7 4 8 5 7 8 0 5 0 1 2 7 1 3 0 8 6 3 9 3 8 6 9 9 9 9",
+      "output": "2 0 7 4 8 5 7 8 0 5 0 1 2 7 1 3 0 8 6 3 9 3 8 7 0 0 0 0"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "24\n7 2 8 1 8 0 1 1 0 6 5 2 7 6 1 8 7 9 9 9 9 9",
+      "output": "7 2 8 1 8 0 1 1 0 6 5 2 7 6 1 8 8 0 0 0 0 0"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "11\n1 9 8 3 9 9 7 7 9 8 5",
+      "output": "1 9 8 3 9 9 7 7 9 8 6"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "22\n9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9",
+      "output": "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    Node* addOne(Node* head) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    int data;\n    Node* next;\n    Node(int x) : data(x), next(nullptr) {}\n};\n",
+      "footer": "\n#ifndef CALIBR8_ADDONE_BRIDGE\n#define CALIBR8_ADDONE_BRIDGE\nNode* addOne(Node* head) {\n    Solution sol;\n    return sol.addOne(head);\n}\n#endif\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    Node dummy(0);\n    Node* curr = &dummy;\n    for (int i = 0; i < n; i++) {\n        int v; cin >> v;\n        curr->next = new Node(v);\n        curr = curr->next;\n    }\n    Solution sol;\n    Node* res = sol.addOne(dummy.next);\n    bool first = true;\n    while (res) {\n        if (!first) cout << \" \";\n        cout << res->data;\n        first = false;\n        res = res->next;\n    }\n    cout << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "struct Node* addOne(struct Node* head) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n\nstruct Node {\n    int data;\n    struct Node* next;\n};\n\nstatic struct Node* createNode(int val) {\n    struct Node* n = (struct Node*)malloc(sizeof(struct Node));\n    n->data = val; n->next = NULL; return n;\n}\n",
+      "footer": "\nint main() {\n    int n;\n    if (scanf(\"%d\", &n) != 1) return 0;\n    struct Node dummy = {0, NULL};\n    struct Node* curr = &dummy;\n    for (int i = 0; i < n; i++) {\n        int v; scanf(\"%d\", &v);\n        curr->next = createNode(v);\n        curr = curr->next;\n    }\n    struct Node* res = addOne(dummy.next);\n    int first = 1;\n    while (res) {\n        if (!first) printf(\" \");\n        printf(\"%d\", res->data);\n        first = 0;\n        res = res->next;\n    }\n    printf(\"\\n\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public Node addOne(Node head) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n\nclass Node {\n    int data;\n    Node next;\n    Node(int d) { data = d; next = null; }\n}\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Node dummy = new Node(0);\n        Node curr = dummy;\n        for (int i = 0; i < n; i++) {\n            curr.next = new Node(sc.nextInt());\n            curr = curr.next;\n        }\n        Solution sol = new Solution();\n        Node res = sol.addOne(dummy.next);\n        boolean first = true;\n        while (res != null) {\n            if (!first) System.out.print(\" \");\n            System.out.print(res.data);\n            first = false;\n            res = res.next;\n        }\n        System.out.println();\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def addOne(self, head):\n        # write code here\n        pass",
+      "header": "import sys\n\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n",
+      "footer": "\ndef main():\n    raw = sys.stdin.read().strip()\n    if not raw:\n        return\n    lines = [l.strip() for l in raw.split('\\n') if l.strip()]\n    if len(lines) < 2:\n        return\n    n = int(lines[0])\n    vals = [int(x) for x in lines[1].split()]\n    dummy = Node(0)\n    curr = dummy\n    for v in vals:\n        curr.next = Node(v)\n        curr = curr.next\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.addOne if sol and hasattr(sol, 'addOne') else globals().get('addOne')\n    res = fn(dummy.next)\n    out = []\n    while res:\n        out.append(str(res.data))\n        res = res.next\n    print(' '.join(out))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    addOne(head) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n\nclass Node {\n    constructor(data = 0, next = null) {\n        this.data = data;\n        this.next = next;\n    }\n}\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const lines = raw.split('\\n').map(l => l.trim()).filter(Boolean);\n    if (lines.length < 2) return;\n    const n = Number(lines[0]);\n    const vals = lines[1].split(/\\s+/).map(Number);\n    const dummy = new Node(0);\n    let curr = dummy;\n    for (const v of vals) {\n        curr.next = new Node(v);\n        curr = curr.next;\n    }\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.addOne === 'function') ? sol.addOne.bind(sol) : (typeof addOne === 'function' ? addOne : null);\n    let res = fn ? fn(dummy.next) : null;\n    const out = [];\n    while (res) {\n        out.push(res.data);\n        res = res.next;\n    }\n    console.log(out.join(' '));\n}\nmain();\n"
+    }
+  },
+  "tags": [
+    "Linked List",
+    "Math"
+  ]
+}

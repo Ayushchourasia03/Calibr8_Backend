@@ -68,7 +68,7 @@ src/
 prisma/schema.prisma   data model; prisma/migrations/ = reference SQL (see §4); prisma/seed.js
 prisma/sql/            owner-run SQL (least_privilege_runtime_role.sql: API role without DDL; not applied;
                        company_questions.sql: the company interview tables, applied 2026-12-06)
-problems/*.json        bundled problem definitions (may differ from the DB, see §14)
+problems/problems/*.json bundled problem definitions (may differ from the DB, see §14)
 study-material/        bundled study JSON (synced with scripts/upload-study.js)
 scripts/               operator CLIs (uploads, seeding, daily-problem ops, benchmarks); lib/dbGuard.js
 tests/                 node:test suites; helpers/dbCleanup.js; fixtures/
@@ -352,7 +352,7 @@ Destructive scripts (`reset-and-upload`, `bulk-push`, `seedProblems --update`, `
 | Limits / configuration validation | `src/config/limits.js`, `src/config/validateEnv.js`, `.env.example` |
 | CodeBox security (auth, budgets, sandbox files) | `../codebox/src/api/server.js`, `../codebox/src/api/middleware/{auth,rateLimit,errorHandler}.js`, `../codebox/src/executor/IsolateExecutor.js`, `../codebox/docker/worker/{Dockerfile,entrypoint.sh}`, `../codebox/docker-compose.*.yml`, `../codebox/Caddyfile`, `../codebox/tests/security.test.js` |
 | Rewards / coins / daily problem | `src/utils/acceptedSubmissionReward.js`, `src/services/coinService.js`, `src/services/dailyProblemService.js`, `src/services/streakService.js`, `APIdetails.md` §20 |
-| Problems / catalog / uploads | `src/utils/problemResolver.js`, `src/controllers/problem.controller.js`, `scripts/upload-problem.js`, `problems/*.json` |
+| Problems / catalog / uploads | `src/utils/problemResolver.js`, `src/controllers/problem.controller.js`, `scripts/upload-problem.js`, `problems/problems/*.json` |
 | Company interview tags | `src/controllers/company.controller.js`, `src/routers/company.router.js`, `src/data/interviewTopicMap.js`, `src/data/companySlugAliases.js`, `scripts/import-company-questions.js`, `prisma/sql/company_questions.sql`, `APIdetails.md` §26 |
 | Add tests | `tests/*.test.js` (follow `RUN_TAG` tagging), `tests/helpers/dbCleanup.js`, `package.json` scripts |
 | Configuration / startup / shutdown | `src/server.js`, `src/app.js`, `src/config/*`, `.env.example` |
@@ -377,7 +377,7 @@ The full status of every finding is in `SECURITY_AUDIT.md` Appendices B and C an
 - **Debt:**
   - `src/config/mockDb.js` and `lib/storage.js` are unused;
   - `@prisma/client` 6.16 is paired with adapters 7.10;
-  - `problems/*.json` is not an exact mirror of the DB (use `upload-problem.js --testcases-only` when only testcases change, and compare field by field before `--update`);
+  - `problems/problems/*.json` is not an exact mirror of the DB (use `upload-problem.js --testcases-only` when only testcases change, and compare field by field before `--update`);
   - company interview tags have no automated tests yet;
   - `daily_problems` history contains inconsistencies from earlier test runs, plus pre-seeded future rows. Do not "repair" production rows without owner approval.
 

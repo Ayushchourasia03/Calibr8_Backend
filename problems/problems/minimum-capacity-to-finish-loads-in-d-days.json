@@ -1,0 +1,242 @@
+{
+  "slug": "minimum-capacity-to-finish-loads-in-d-days",
+  "title": "Minimum Capacity to Finish Loads in D Days",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Binary Search"
+  ],
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "loads must be handled in the given order over at most days days. Each day you take a consecutive run of the remaining loads whose total does not exceed a fixed capacity. Return the smallest capacity that lets you finish within days days.\n\nInput Format:\nFirst line: n days\nSecond line: n space-separated weights\n\nOutput Format:\nSingle integer minimum capacity",
+  "examples": [
+    {
+      "order": 0,
+      "input": "loads = [4, 8, 3, 5], days = 2",
+      "output": "12",
+      "explanation": "Day 1 takes 4 and 8 (12), day 2 takes 3 and 5 (8)."
+    },
+    {
+      "order": 1,
+      "input": "loads = [6, 6, 6], days = 3",
+      "output": "6",
+      "explanation": "One load per day."
+    },
+    {
+      "order": 2,
+      "input": "loads = [1, 2, 3, 4, 5], days = 1",
+      "output": "15",
+      "explanation": "Everything must be handled on one day."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 2\n4 8 3 5",
+      "output": "12"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 3\n6 6 6",
+      "output": "6"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "5 1\n1 2 3 4 5",
+      "output": "15"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "9 2\n94 72 78 32 13 30 23 86 37",
+      "output": "244"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "15 7\n5 13 67 93 79 29 3 63 52 59 57 70 41 74 97",
+      "output": "171"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "7 5\n100 49 75 38 67 94 37",
+      "output": "124"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "20 19\n77 48 76 100 58 82 57 88 92 5 70 31 3 33 40 5 27 6 3 9",
+      "output": "100"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "11 4\n74 55 1 26 62 53 92 79 16 49 42",
+      "output": "171"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "12 5\n87 17 4 9 95 49 67 8 34 56 10 49",
+      "output": "115"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "18 14\n50 56 64 89 30 28 76 4 57 94 99 57 65 63 91 90 39 23",
+      "output": "106"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "12 4\n12 8 93 60 23 76 54 54 4 37 71 71",
+      "output": "159"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "7 5\n9 69 55 22 28 69 1",
+      "output": "70"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "10 3\n36 6 83 61 72 17 80 76 36 88",
+      "output": "200"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3 3\n75 42 1",
+      "output": "75"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "11 5\n79 33 15 94 58 29 55 32 75 10 39",
+      "output": "124"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "63 15\n48 8 34 65 14 9 22 86 19 49 40 14 36 11 80 20 58 62 51 47 36 5 57 15 85 50 83 49 64 3 93 86 66 13 15 56 66 1 54 44 29 86 51 73 62 68 92 82 64 30 25 75 16 90 42 64 3 82 35 36 78 77 37",
+      "output": "223"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "216 117\n59 99 47 18 16 67 65 92 18 58 51 27 86 62 76 83 75 98 79 12 30 13 41 91 80 8 98 66 82 13 65 16 41 66 54 20 47 42 99 89 18 63 34 79 45 73 79 25 61 52 28 34 1 18 61 50 7 30 97 60 2 97 76 16 40 51 47 93 2 44 75 93 97 72 12 89 85 41 93 43 38 27 42 64 92 88 15 76 71 38 98 16 87 96 47 87 28 50 46 26 1 19 95 74 3 100 74 44 15 15 47 38 48 22 93 51 6 36 69 63 15 77 66 8 50 50 96 77 64 14 26 82 81 98 41 97 27 70 12 56 3 77 99 55 20 93 4 17 60 58 68 97 22 96 68 31 68 32 68 77 99 54 8 91 91 92 69 23 95 14 18 54 83 41 29 84 74 53 49 54 88 33 31 62 15 57 75 100 83 49 32 28 70 37 70 54 94 98 14 7 75 69 89 88 55 54 48 60 16 75 56 22 33 23 56 37",
+      "output": "138"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "89 79\n56 51 100 38 86 11 5 89 38 45 68 93 85 100 72 82 20 29 81 97 90 66 45 87 1 54 56 73 17 94 42 81 83 40 88 73 53 55 20 94 91 3 5 38 68 48 32 7 9 68 87 83 18 27 46 78 16 52 31 9 62 3 17 2 30 42 81 55 85 34 22 92 59 43 11 78 29 93 39 5 55 16 64 57 20 14 94 93 80",
+      "output": "100"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "127 52\n42 19 27 58 81 72 54 77 24 59 68 4 83 24 47 6 38 5 72 15 48 59 5 66 98 12 45 53 34 26 7 100 66 90 28 83 16 86 93 36 49 77 22 51 24 19 68 22 28 14 16 24 12 24 88 12 17 36 83 77 63 39 20 12 56 57 58 48 15 51 95 86 33 69 4 35 29 30 29 9 41 48 54 66 83 55 35 84 59 59 34 8 97 53 12 11 70 73 69 49 91 45 20 15 12 94 71 18 71 93 25 28 52 78 8 81 54 56 40 30 100 77 51 78 14 58 37",
+      "output": "146"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "140 103\n74 5 21 66 52 43 78 53 33 23 51 80 95 18 56 17 49 97 50 26 35 15 60 51 11 33 6 47 91 17 61 21 68 8 38 71 53 63 91 58 96 6 74 45 78 44 82 79 83 33 90 8 1 94 50 53 10 23 3 89 43 49 42 89 40 14 12 43 33 98 39 61 20 10 15 11 31 7 12 61 81 26 60 16 64 30 38 83 47 11 66 90 55 97 71 45 54 54 97 29 78 88 65 30 68 73 94 83 99 83 62 68 18 79 55 76 36 97 27 49 25 29 83 57 23 96 47 61 48 55 83 80 77 90 80 63 29 77 17 21",
+      "output": "99"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "62 52\n65 91 46 93 11 19 30 89 85 92 70 59 32 55 89 51 86 92 39 39 1 59 18 85 59 93 20 47 80 45 3 21 69 100 94 61 4 85 62 20 42 85 38 23 77 9 52 38 16 78 18 24 19 34 92 71 40 85 82 58 68 32",
+      "output": "100"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "218 181\n32 51 67 74 46 23 48 26 93 36 9 94 74 98 60 3 79 38 54 21 46 83 92 69 25 38 85 26 56 18 65 65 31 81 49 17 91 88 7 61 99 84 90 85 67 63 12 63 32 78 92 39 29 89 11 19 79 83 25 15 8 95 47 87 52 11 97 70 31 43 58 100 82 1 16 57 88 100 59 4 45 83 55 81 55 46 45 81 35 83 24 32 76 14 83 46 100 44 46 10 97 61 22 39 30 92 47 18 59 62 6 84 3 24 41 46 49 53 92 36 85 34 30 33 100 83 75 12 91 66 8 8 57 19 22 95 95 95 70 17 92 64 5 29 5 53 24 27 76 19 49 85 89 67 20 14 13 69 80 20 55 45 72 30 23 6 83 3 91 82 99 52 86 74 64 37 64 5 57 15 39 59 17 51 69 43 95 22 33 96 4 79 37 33 3 38 41 15 31 20 98 55 73 64 31 22 39 76 7 98 67 93 81 98 98 74 12 57",
+      "output": "100"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "129 35\n69 45 5 67 96 65 41 90 100 50 93 24 61 52 61 42 5 92 41 85 74 33 59 41 85 66 95 16 68 37 40 19 19 56 94 33 6 58 5 38 25 21 98 10 87 40 55 16 75 28 29 71 20 93 15 35 69 4 13 60 53 44 48 24 70 27 32 94 53 13 89 29 82 46 78 97 47 23 76 66 97 32 17 14 15 46 92 44 96 57 59 9 45 71 15 84 98 13 32 41 38 11 65 8 74 52 63 23 77 35 69 15 18 63 67 64 41 40 25 36 63 82 40 86 86 44 74 72 67",
+      "output": "221"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "158 48\n32 77 18 79 12 47 71 89 46 78 44 7 30 71 38 96 38 96 8 24 70 8 41 66 34 84 23 89 3 32 41 29 97 99 84 57 74 81 46 90 44 14 50 92 26 80 32 71 28 92 64 78 3 9 4 48 16 11 99 46 39 35 83 9 36 46 39 99 25 99 26 4 16 11 86 47 63 58 77 9 93 52 6 50 87 81 50 100 17 100 97 61 86 9 39 20 20 77 97 83 89 62 68 68 81 64 19 28 43 6 65 82 64 18 14 80 69 81 64 34 40 51 74 73 97 76 54 32 88 62 56 62 85 68 39 23 79 26 47 11 18 15 42 10 42 41 53 87 92 1 42 67 11 27 20 51 69 45",
+      "output": "204"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "176 81\n52 87 95 66 28 58 9 11 69 20 2 4 82 65 17 68 97 90 67 64 92 76 85 17 75 56 60 89 45 15 28 100 93 53 77 4 28 8 61 74 31 29 50 40 76 25 51 79 71 47 87 80 3 78 2 2 96 29 48 8 13 75 65 56 63 71 47 58 92 36 82 58 66 2 86 76 86 52 68 21 76 6 23 84 54 17 12 43 60 1 74 55 6 3 16 12 83 70 33 89 19 97 70 9 95 50 41 98 41 94 47 21 94 78 71 98 67 46 38 62 72 92 59 3 2 65 16 97 45 92 47 33 7 87 28 74 58 51 78 19 20 87 24 59 76 86 8 22 62 53 15 83 60 85 56 54 27 17 54 92 13 92 81 4 47 40 68 3 16 45 93 78 43 55 96 65",
+      "output": "150"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "178 25\n94 34 53 67 82 30 69 28 55 33 49 2 82 28 18 41 13 92 26 28 10 47 52 36 14 39 77 14 15 23 97 75 72 86 50 55 90 31 66 32 74 96 83 56 5 88 64 22 3 62 26 65 81 59 67 94 3 94 35 65 93 67 91 75 68 8 56 25 94 14 39 73 66 21 89 1 88 8 24 32 92 59 24 1 18 92 83 50 54 62 74 2 96 81 63 47 91 6 74 21 58 9 94 91 17 15 71 47 53 75 43 85 5 100 94 27 63 3 43 3 94 88 97 6 53 5 16 84 31 62 97 30 56 47 60 90 46 12 81 98 82 25 33 6 51 84 2 72 67 49 10 11 83 43 52 47 47 26 24 96 64 38 17 75 66 61 83 37 3 71 15 42 11 49 79 36 20 82",
+      "output": "396"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "38 30\n89 87 67 2 14 25 33 85 21 86 32 3 47 67 19 19 76 86 34 65 72 79 13 58 38 88 37 27 85 43 88 32 96 80 18 63 11 59",
+      "output": "96"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "180 98\n74 75 55 43 18 64 86 64 83 58 100 69 71 49 62 14 16 35 31 50 3 94 77 1 63 88 86 47 33 96 74 35 63 38 77 66 2 16 94 51 89 15 90 10 49 20 94 68 56 35 55 86 14 36 31 98 71 75 15 72 72 14 46 10 5 69 55 36 4 90 15 60 5 96 33 11 89 57 85 66 28 82 77 31 38 49 95 47 10 7 69 19 51 17 72 11 73 16 14 32 11 27 17 11 52 42 80 62 5 55 60 43 58 25 31 97 80 88 9 11 79 49 35 33 27 36 71 42 98 77 49 45 95 47 61 62 54 95 99 13 47 31 84 24 33 63 24 7 29 85 7 95 83 71 15 23 89 28 9 97 68 1 28 83 11 45 6 10 48 99 82 82 94 32 71 21 95 46 33 100",
+      "output": "130"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "135 79\n22 39 37 41 37 63 59 77 95 59 31 90 88 66 94 93 6 92 75 100 38 49 62 30 80 38 45 76 4 29 10 64 78 24 60 31 45 90 94 95 87 100 91 97 34 30 65 38 8 83 86 44 99 59 95 23 15 65 40 7 54 61 31 93 97 71 83 14 6 6 80 17 85 81 10 26 45 21 25 7 57 98 39 81 16 19 74 38 23 84 98 45 71 75 37 74 95 39 42 64 5 75 39 9 37 52 9 34 67 5 61 1 92 91 100 61 59 2 10 25 100 63 92 46 13 68 29 22 85 26 82 58 50 29 24",
+      "output": "122"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "102 35\n52 66 27 20 56 39 98 48 53 42 35 21 45 50 64 85 63 54 19 8 48 91 28 73 69 56 73 67 59 22 85 12 9 15 66 90 67 12 52 54 17 47 57 15 50 70 60 63 30 74 23 54 38 92 60 62 44 24 87 4 25 51 30 56 42 52 60 38 42 12 95 35 54 4 82 71 79 80 44 64 1 100 70 19 74 80 62 50 67 54 83 28 48 64 64 93 55 28 73 91 100 56",
+      "output": "185"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minCapacity(vector<int>& loads, int days) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, days;\n    if (!(cin >> n >> days)) return 0;\n    vector<int> weights(n);\n    for (int i = 0; i < n; i++) cin >> weights[i];\n    Solution sol;\n    cout << sol.minCapacity(weights, days) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minCapacity(int* loads, int loadsSize, int days) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n",
+      "footer": "\nint main() {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int) * (n > 0 ? n : 1));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", minCapacity(a, n, k));\n    free(a);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minCapacity(int[] loads, int days) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minCapacity(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minCapacity(self, loads: list[int], days: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = map(int, tokens)\n    n = next(it)\n    k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minCapacity if sol and hasattr(sol, 'minCapacity') else globals().get('minCapacity')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minCapacity(loads, days) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++];\n    const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minCapacity === 'function') ? sol.minCapacity.bind(sol) : (typeof minCapacity === 'function' ? minCapacity : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

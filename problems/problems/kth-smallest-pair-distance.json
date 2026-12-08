@@ -1,0 +1,244 @@
+{
+  "slug": "kth-smallest-pair-distance",
+  "title": "Find K-th Smallest Pair Distance",
+  "difficulty": "Hard",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Binary Search",
+    "Two Pointers",
+    "Sorting"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "The distance of a pair of positions i < j is |nums[i] - nums[j]|. Among all pairs, return the k-th smallest distance, with k = 1 meaning the smallest.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer k-th smallest distance",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [4, 9, 5, 1], k = 2",
+      "output": "3",
+      "explanation": "The distances sorted are 1, 3, 4, 4, 5, 8."
+    },
+    {
+      "order": 1,
+      "input": "nums = [2, 2, 2], k = 3",
+      "output": "0",
+      "explanation": "Every distance is 0."
+    },
+    {
+      "order": 2,
+      "input": "nums = [10, 3], k = 1",
+      "output": "7",
+      "explanation": "The only pair."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 2\n4 9 5 1",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 3\n2 2 2",
+      "output": "0"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 1\n10 3",
+      "output": "7"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "12 61\n395 524 198 143 118 882 772 492 693 629 567 778",
+      "output": "635"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "11 54\n227 953 598 581 442 903 625 690 514 242 764",
+      "output": "711"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "8 2\n706 760 230 634 235 867 32 693",
+      "output": "13"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "3 1\n808 826 424",
+      "output": "18"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "13 41\n368 613 92 674 995 628 485 500 530 579 759 708 223",
+      "output": "236"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "11 6\n565 603 505 958 621 331 967 147 501 677 717",
+      "output": "56"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "8 28\n504 176 685 423 924 640 109 436",
+      "output": "815"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "11 19\n530 762 58 915 904 50 813 25 756 299 882",
+      "output": "226"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "10 23\n550 663 523 846 528 867 571 23 683 699",
+      "output": "168"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "14 55\n315 826 767 213 772 523 542 412 880 624 866 959 99 180",
+      "output": "360"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "10 26\n84 967 818 291 605 217 736 211 40 243",
+      "output": "445"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "7 1\n893 812 810 184 21 436 855",
+      "output": "2"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "78 2303\n962 945 451 694 91 846 715 815 739 796 628 655 351 554 187 453 599 642 132 292 52 90 674 90 765 284 892 942 879 718 590 749 660 757 607 372 589 719 852 734 413 857 588 575 293 80 727 840 426 478 141 866 805 986 269 854 992 764 528 302 44 123 295 379 994 70 480 412 510 803 941 973 650 738 280 234 816 890",
+      "output": "508"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "81 3086\n333 685 407 672 280 546 437 335 446 805 737 159 589 792 951 562 356 176 311 639 517 870 445 224 407 95 671 854 708 429 554 596 973 908 743 951 519 519 334 269 593 662 302 396 936 396 748 486 156 571 984 204 535 143 717 763 158 287 862 480 524 98 727 846 9 993 601 267 833 105 9 968 415 297 150 724 271 564 271 419 819",
+      "output": "715"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "26 284\n590 756 300 999 436 896 376 100 988 586 252 313 393 124 991 73 519 794 960 401 318 412 374 345 683 549",
+      "output": "625"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "72 1144\n709 781 223 580 606 636 472 425 674 123 127 773 82 979 195 733 375 16 155 894 927 242 189 338 789 596 260 93 640 489 859 782 780 500 489 471 388 899 242 21 483 865 8 403 295 554 188 795 3 398 943 436 43 284 352 540 426 498 24 743 792 573 5 887 133 445 57 138 403 532 647 702",
+      "output": "258"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "88 2713\n192 661 986 930 442 699 571 998 13 717 748 291 464 618 852 161 441 780 161 54 752 957 351 103 440 664 443 791 175 271 730 551 553 353 342 488 123 37 447 560 230 389 248 900 991 73 269 147 985 832 603 947 491 528 90 979 351 776 631 193 773 428 70 117 669 427 382 378 351 791 79 845 659 750 80 11 852 297 458 533 835 669 795 31 569 526 90 586",
+      "output": "456"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "105 123\n417 526 834 758 790 439 819 974 948 514 196 332 994 627 569 736 107 796 418 572 776 910 876 200 246 857 282 269 164 459 633 862 577 839 207 740 784 115 990 220 713 576 685 424 795 699 432 925 522 686 518 70 158 384 691 475 294 735 884 466 206 148 448 490 219 449 196 740 528 263 866 539 178 8 795 219 164 866 924 534 844 381 430 857 120 581 570 684 102 743 578 215 187 217 680 12 778 940 557 19 75 513 839 440 672",
+      "output": "9"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "68 1530\n262 864 951 924 422 922 847 885 885 756 639 504 158 665 727 523 5 157 247 60 359 13 156 497 726 58 10 2 575 351 596 556 488 730 792 512 87 933 312 68 999 733 211 189 370 801 294 830 717 243 833 522 98 17 214 678 901 686 419 153 735 200 470 929 221 680 243 974",
+      "output": "476"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "61 1235\n275 619 936 301 468 23 932 160 821 561 620 651 585 200 440 209 491 214 475 746 916 790 855 33 153 367 179 710 173 798 954 95 497 628 320 287 96 107 596 221 447 736 377 664 132 436 236 334 633 676 268 603 193 115 5 491 919 615 467 891 467",
+      "output": "407"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "59 707\n241 4 641 670 96 296 245 256 287 80 323 38 645 117 772 977 467 549 82 995 203 463 36 403 43 806 367 582 375 25 498 937 306 91 654 392 711 785 945 948 493 392 248 48 33 197 952 795 12 415 909 256 67 448 160 401 987 620 276",
+      "output": "244"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "62 1372\n765 366 402 107 316 118 785 693 796 416 845 800 820 385 239 347 47 927 462 700 673 81 545 296 389 802 495 448 932 944 237 246 616 579 93 790 504 939 35 181 75 574 263 998 567 566 834 184 356 847 391 589 30 982 247 567 42 974 320 379 75 927",
+      "output": "491"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "56 134\n527 640 994 827 744 471 225 894 889 34 659 703 602 572 447 217 829 68 638 67 460 443 635 138 679 396 655 564 153 734 936 94 461 255 728 19 391 526 322 125 14 117 629 362 660 139 85 199 187 149 896 851 199 752 876 843",
+      "output": "47"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "71 1354\n413 612 34 828 318 91 396 335 561 498 67 367 188 750 748 846 911 251 240 959 142 961 166 851 499 982 754 648 22 93 568 378 656 960 350 625 715 939 327 994 398 719 660 711 573 219 901 947 382 470 609 670 405 411 520 137 424 833 892 325 24 883 942 891 579 876 499 493 357 333 263",
+      "output": "323"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "100 4026\n468 321 727 119 563 798 848 61 950 799 870 51 538 14 177 287 103 649 429 718 777 542 559 523 452 646 756 868 51 231 509 908 861 468 36 359 389 281 683 108 448 604 106 647 404 434 340 346 822 326 58 829 926 218 615 968 614 721 686 257 947 270 608 594 337 786 718 716 885 710 288 824 553 590 881 151 155 577 200 497 343 490 767 978 52 335 997 532 109 418 513 932 952 439 768 313 669 223 298 502",
+      "output": "532"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "116 4726\n200 646 678 82 649 913 10 257 535 279 353 973 558 672 462 776 344 978 518 199 417 684 76 809 116 171 954 995 760 923 517 407 663 158 66 177 818 671 271 307 324 871 864 873 893 311 34 934 0 205 247 291 535 699 410 468 986 920 618 581 538 73 918 970 620 81 789 734 749 555 313 571 752 91 214 552 681 187 230 724 13 258 532 686 952 551 118 520 911 947 416 730 521 938 512 63 720 278 745 376 756 86 594 910 202 401 74 640 288 479 86 573 131 319 434 142",
+      "output": "465"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "44 88\n448 84 629 284 431 451 51 393 378 623 313 752 661 495 105 175 646 202 267 902 440 32 533 258 220 425 809 710 847 182 800 24 720 296 81 601 73 22 922 206 170 100 455 646",
+      "output": "47"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int smallestDistancePair(vector<int>& nums, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.smallestDistancePair(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int smallestDistancePair(int* nums, int numsSize, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", smallestDistancePair(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int smallestDistancePair(int[] nums, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.smallestDistancePair(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def smallestDistancePair(self, nums: list[int], k: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.smallestDistancePair if sol and hasattr(sol, 'smallestDistancePair') else globals().get('smallestDistancePair')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    smallestDistancePair(nums, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.smallestDistancePair === 'function') ? sol.smallestDistancePair.bind(sol) : (typeof smallestDistancePair === 'function' ? smallestDistancePair : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

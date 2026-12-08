@@ -1,0 +1,241 @@
+{
+  "slug": "count-values-that-can-become-the-maximum",
+  "title": "Count Values That Can Become the Maximum",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array"
+  ],
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "For each element of values, imagine adding extra to it while all other elements stay the same. Count the elements that would then be greater than or equal to every element of the array.\n\nInput Format:\nFirst line: n extra\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer: the count",
+  "examples": [
+    {
+      "order": 0,
+      "input": "values = [6, 3, 4, 8], extra = 2",
+      "output": "2",
+      "explanation": "6 + 2 = 8 ties the maximum and 8 is already the maximum; 3 and 4 fall short."
+    },
+    {
+      "order": 1,
+      "input": "values = [5, 5, 1], extra = 0",
+      "output": "2",
+      "explanation": "Both 5s are already the maximum."
+    },
+    {
+      "order": 2,
+      "input": "values = [2, 9, 4], extra = 10",
+      "output": "3",
+      "explanation": "Every value plus 10 reaches at least 9."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 2\n6 3 4 8",
+      "output": "2"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 0\n5 5 1",
+      "output": "2"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 10\n2 9 4",
+      "output": "3"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "1 0\n5",
+      "output": "1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "3 1\n1 1 1",
+      "output": "3"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "7 14\n61 14 15 2 66 42 71",
+      "output": "3"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5 34\n45 7 94 16 13",
+      "output": "1"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "14 18\n39 70 78 13 24 79 74 73 52 5 57 5 84 4",
+      "output": "6"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "20 17\n87 27 3 64 22 47 17 20 80 64 25 8 99 29 31 47 5 99 85 9",
+      "output": "4"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "5 43\n67 39 52 76 81",
+      "output": "5"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "15 3\n6 84 4 25 8 13 47 64 8 93 50 70 3 28 93",
+      "output": "2"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "11 10\n18 82 46 83 48 77 75 81 41 73 14",
+      "output": "6"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "17 22\n14 32 76 26 73 66 69 5 55 26 56 24 88 80 19 49 15",
+      "output": "6"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3 17\n57 8 10",
+      "output": "1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "8 5\n52 96 13 94 90 6 18 20",
+      "output": "2"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "90 43\n83 91 9 63 72 7 7 23 99 30 45 6 66 40 2 60 60 25 49 2 14 86 87 30 36 18 46 3 52 91 58 18 24 52 7 25 30 18 37 57 22 29 70 55 5 75 47 29 93 43 22 85 39 10 45 93 46 2 33 89 7 99 10 44 23 27 52 19 10 9 91 8 86 29 50 37 94 48 7 60 16 76 29 80 74 87 7 83 19 31",
+      "output": "29"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "187 22\n67 73 80 49 28 80 17 70 27 18 31 41 27 39 12 74 94 70 4 94 69 36 65 67 37 66 65 81 4 82 72 5 19 62 46 17 16 21 66 60 51 56 32 5 60 60 23 94 68 78 21 8 15 80 12 80 99 67 28 52 30 30 5 41 52 36 49 62 89 3 50 30 2 4 83 29 76 88 88 34 80 24 9 7 45 9 39 16 79 83 16 42 100 45 34 80 57 83 96 35 78 26 8 78 51 12 88 28 42 16 51 37 96 84 80 33 78 72 9 25 50 72 65 82 94 93 48 45 24 13 57 16 37 37 73 61 22 100 65 96 2 32 95 56 84 52 12 58 56 62 69 19 36 67 24 84 71 32 75 66 46 57 67 20 50 24 61 92 89 61 44 14 75 18 43 49 12 44 46 88 52 15 59 64 13 69 57",
+      "output": "40"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "201 22\n20 82 83 19 65 23 96 25 23 82 43 79 57 72 43 60 54 56 85 51 94 87 62 62 16 6 87 8 50 41 37 80 6 73 41 39 7 89 21 97 17 31 43 70 18 8 28 28 12 35 38 73 60 5 52 10 93 27 72 99 52 69 28 9 38 96 94 4 74 90 11 30 30 96 81 91 48 27 95 31 62 19 92 52 16 34 62 46 20 27 58 17 88 46 59 14 56 33 5 13 78 17 10 11 36 51 1 24 20 14 56 95 67 87 37 63 60 70 29 48 17 100 46 44 40 92 57 34 98 8 44 67 50 26 97 56 49 60 5 1 75 74 3 23 88 57 72 82 8 77 24 19 47 30 92 14 61 41 32 87 95 83 87 68 43 33 84 7 34 77 56 6 27 21 12 94 79 84 5 89 97 78 48 89 22 91 12 10 75 41 74 63 76 59 21 21 28 23 14 32 97",
+      "output": "47"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "224 40\n75 60 85 42 66 89 66 48 62 85 64 37 14 96 44 76 70 75 53 61 35 63 77 39 32 97 41 64 26 91 92 27 95 28 12 34 70 66 37 24 84 49 90 61 79 70 39 17 82 26 54 49 46 74 16 41 7 65 100 46 10 15 42 59 5 55 57 12 17 49 71 64 37 88 72 20 92 89 18 22 85 62 35 79 21 23 95 37 56 64 73 100 33 12 3 58 96 35 95 84 91 75 81 4 6 19 93 48 90 45 8 36 71 87 98 75 58 18 71 43 89 47 100 3 69 71 74 73 9 34 11 40 57 75 18 91 77 82 98 12 36 75 28 64 82 77 63 43 34 63 40 83 17 88 83 62 20 26 42 14 39 85 5 51 52 75 75 78 38 35 99 12 20 59 86 68 13 76 62 71 99 58 39 91 55 82 91 20 12 56 85 45 30 96 93 75 92 98 81 26 78 57 68 80 57 26 76 66 10 1 42 33 84 98 42 6 17 42 53 49 1 87 67 89",
+      "output": "110"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "144 25\n1 48 70 62 6 4 88 49 44 82 90 48 85 37 70 37 62 83 94 73 62 75 20 4 66 57 67 88 43 29 34 66 73 93 55 78 57 88 60 29 30 15 88 42 87 14 42 40 97 58 11 67 53 55 81 22 88 83 18 75 58 1 95 88 65 13 91 55 83 64 88 39 91 11 47 71 45 91 27 38 36 79 94 61 7 10 22 73 43 99 88 8 44 5 14 94 49 95 100 95 70 24 69 38 59 33 89 44 12 18 77 26 82 49 77 32 55 10 63 51 18 11 37 94 24 93 93 41 8 8 82 99 42 68 98 8 27 78 63 15 29 5 96 72",
+      "output": "45"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "178 19\n72 51 66 34 27 72 66 56 52 84 8 78 87 55 41 6 10 59 66 5 74 49 54 75 45 82 27 16 39 13 73 62 69 84 49 71 38 73 100 5 47 74 97 31 2 35 61 23 38 64 44 49 99 84 62 86 36 89 26 77 12 58 95 26 31 93 54 14 23 11 1 62 63 6 79 80 95 49 95 76 91 100 18 26 72 53 39 7 65 28 33 69 75 84 74 79 99 35 66 66 8 62 13 63 66 68 33 9 77 34 85 68 77 46 72 65 99 20 35 65 86 31 48 32 37 40 84 40 93 63 13 37 24 23 43 77 49 92 26 64 6 99 84 82 75 78 25 7 83 65 64 21 83 80 56 63 59 44 11 7 7 25 60 46 1 13 63 7 33 57 15 45 97 23 62 84 43 65",
+      "output": "31"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "298 30\n32 93 6 68 62 100 34 18 56 85 58 65 11 63 10 19 70 69 10 87 63 84 45 11 12 56 2 23 16 74 9 96 52 25 3 32 59 62 46 10 91 23 38 78 53 17 8 90 66 49 82 85 14 44 50 81 68 17 2 32 6 65 77 61 55 6 63 73 35 82 47 9 80 88 81 96 58 20 36 100 25 31 43 1 84 49 55 27 31 95 72 25 98 95 18 63 50 99 56 82 78 22 80 45 93 79 31 48 26 100 16 99 82 15 23 69 100 59 71 84 19 51 38 100 58 16 49 82 51 88 17 84 2 88 76 5 47 67 45 51 35 83 9 43 77 19 13 54 15 79 100 41 3 14 39 38 26 75 24 3 72 77 46 37 49 32 58 31 14 92 94 100 38 88 13 99 50 83 69 56 7 57 33 48 5 87 29 3 19 14 39 21 29 91 6 30 86 53 34 28 16 65 63 75 67 30 68 39 41 67 11 6 83 90 50 9 98 40 74 39 32 71 26 37 38 75 23 87 6 92 6 55 27 67 53 39 27 19 52 44 96 51 23 69 75 17 20 89 6 14 58 77 33 79 58 62 20 93 90 64 32 38 60 29 73 50 76 38 3 61 81 2 57 35 55 41 43 24 100 10 7 21 75 27 71 65 45 12 95 31 62 50 9 24 75 26 32 36",
+      "output": "85"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "295 48\n56 58 12 9 72 39 18 54 71 43 38 52 27 44 34 85 69 55 40 12 84 96 58 65 13 29 17 80 31 17 48 32 21 4 40 71 88 5 90 70 72 49 70 51 47 33 61 28 26 66 31 97 11 13 61 65 43 76 41 82 51 55 95 34 11 92 98 98 55 94 9 85 84 65 20 3 97 12 92 16 20 12 47 6 2 29 20 37 26 36 93 82 24 83 70 79 18 9 60 11 23 88 82 28 74 56 3 61 60 75 79 92 3 4 55 89 83 11 45 100 16 22 5 85 33 4 58 27 7 37 38 37 46 88 76 59 31 36 23 35 71 83 89 83 5 46 63 2 83 45 13 8 93 95 2 57 13 92 56 21 20 53 84 12 78 17 25 74 76 62 70 94 15 71 1 96 32 39 15 9 32 38 64 45 64 59 93 20 52 91 77 85 79 30 87 78 73 17 25 98 53 38 28 66 29 42 9 23 68 77 98 82 60 20 100 31 61 66 81 55 86 13 46 28 78 36 77 88 90 52 37 93 33 10 66 33 3 71 22 39 71 52 35 1 2 37 91 16 45 11 56 99 6 45 5 40 91 36 23 99 86 3 86 50 14 73 44 38 76 3 61 100 78 49 88 55 91 59 67 86 2 36 96 49 53 39 6 95 67 86 32 78 23 76 61",
+      "output": "146"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "95 23\n65 9 81 41 51 63 47 1 51 61 38 63 73 26 55 45 26 69 59 19 22 19 49 31 42 50 100 63 93 14 86 7 71 1 19 41 2 79 1 29 33 94 55 57 88 26 75 13 14 33 40 49 89 25 40 86 53 64 48 69 98 64 15 46 20 45 69 72 10 72 70 27 69 67 15 12 34 93 28 72 77 33 61 39 4 22 92 11 64 98 11 5 57 92 4",
+      "output": "15"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "264 3\n58 3 80 1 21 40 39 24 100 39 69 61 14 29 15 37 6 49 36 5 19 8 61 14 16 87 39 54 42 12 34 91 44 52 63 72 19 84 82 62 50 53 69 38 42 25 62 63 75 91 40 97 40 77 68 39 20 81 39 93 23 27 71 99 96 5 72 89 71 55 53 41 16 91 58 56 92 99 57 66 54 27 100 56 26 69 42 70 54 8 74 1 10 73 40 22 99 10 7 88 100 89 22 14 34 97 79 24 46 64 73 5 45 60 20 31 28 36 66 32 96 89 16 23 39 2 50 14 23 70 22 76 38 7 39 30 78 20 82 75 48 65 9 85 39 48 53 37 12 15 3 47 68 53 37 24 12 5 40 77 30 49 20 31 36 12 28 33 65 18 13 58 6 84 90 53 18 6 3 62 61 25 92 31 29 37 13 92 95 2 73 59 70 65 59 1 56 87 91 61 47 58 24 46 93 31 69 5 51 10 29 65 68 67 46 96 77 86 19 32 17 45 39 50 83 98 45 2 74 1 6 49 16 13 65 30 45 52 24 80 97 90 38 72 42 26 58 50 49 51 32 72 72 23 55 89 95 82 39 24 83 6 28 28",
+      "output": "10"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "205 10\n92 22 64 25 59 63 3 37 90 83 7 69 95 95 21 95 32 59 17 53 64 58 26 13 50 26 85 34 88 22 87 1 57 55 14 59 7 84 6 98 97 66 100 45 2 28 9 84 99 60 75 87 37 84 80 40 41 35 2 2 94 52 67 21 19 81 23 100 25 18 33 78 23 61 70 89 100 43 67 96 16 64 31 12 69 41 55 73 26 51 65 10 31 34 98 29 34 74 85 22 99 87 98 41 80 76 85 16 86 28 89 13 67 78 35 44 85 48 33 80 70 44 23 39 58 78 66 38 63 26 56 35 40 57 4 7 37 91 23 23 36 68 6 28 36 31 1 33 33 68 88 85 91 54 36 55 15 92 98 68 66 51 58 81 86 39 46 56 11 56 76 93 99 40 92 39 11 72 8 64 89 10 84 71 56 90 79 4 14 76 61 47 7 84 76 35 1 89 5 23 70 92 53 90 4",
+      "output": "26"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "183 24\n55 80 70 96 51 57 29 71 78 86 32 42 19 46 28 60 13 49 79 59 3 76 11 53 4 36 89 76 60 53 77 47 90 33 13 73 45 66 25 91 5 53 33 29 11 79 41 38 8 58 9 20 27 29 52 50 50 82 8 78 33 28 76 56 68 62 13 9 26 71 43 74 7 81 12 56 78 57 1 81 85 2 70 35 79 5 3 45 72 31 80 10 22 85 77 9 18 61 99 37 10 56 72 37 100 42 62 56 97 99 92 9 3 50 78 48 65 72 4 76 37 59 7 36 22 59 37 74 80 23 22 57 42 28 50 90 54 65 43 74 32 3 92 84 30 73 67 62 24 30 38 71 71 93 60 33 11 58 6 57 100 45 51 30 5 24 56 29 98 27 89 70 26 42 75 7 41 41 93 48 27 2 33",
+      "output": "39"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "190 19\n12 82 93 51 71 29 2 32 25 78 84 10 6 18 40 21 58 100 18 7 66 10 17 18 30 34 39 80 38 63 9 38 47 86 22 85 60 50 93 38 62 15 8 4 62 6 98 68 38 50 4 85 2 60 93 54 13 84 32 18 15 48 51 11 78 53 39 40 65 5 55 88 58 93 58 64 8 38 67 41 1 82 32 53 53 86 53 47 69 61 90 13 37 52 58 34 40 37 78 25 3 25 49 59 15 63 51 3 85 76 2 2 30 9 17 87 98 42 53 2 75 2 37 66 33 86 2 21 17 61 88 32 67 39 76 37 37 99 71 64 63 28 43 68 62 14 88 46 94 79 89 35 11 65 64 14 62 3 45 46 46 20 30 37 25 69 77 15 29 92 65 25 34 46 23 17 82 51 91 71 73 41 96 68 58 26 24 25 5 6",
+      "output": "29"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "135 8\n16 77 80 98 25 33 31 94 100 55 43 95 23 29 61 82 32 45 84 86 46 70 48 30 1 85 35 100 72 39 21 84 64 66 29 54 88 45 56 83 57 22 80 17 75 20 68 56 100 91 37 99 97 2 58 59 22 59 80 72 100 95 23 32 84 93 81 30 15 14 11 98 11 47 16 67 66 8 41 89 29 52 38 99 90 68 78 1 9 86 4 10 52 9 62 85 18 31 53 32 80 43 91 65 75 2 53 52 98 28 69 88 13 63 88 59 63 94 99 10 49 27 17 13 17 63 44 5 60 27 80 49 37 32 33",
+      "output": "16"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "196 11\n82 58 14 98 58 27 18 96 32 99 35 33 4 52 46 31 60 94 13 11 84 68 12 55 96 6 53 14 76 10 88 84 2 62 27 19 23 83 4 75 32 2 65 90 14 5 78 47 84 72 75 77 46 16 81 2 24 92 98 17 65 38 33 62 96 62 98 44 94 90 26 99 11 37 70 5 37 67 83 88 20 54 97 84 64 65 49 50 67 13 23 27 83 68 5 12 19 15 65 79 86 93 22 67 84 63 54 23 81 86 47 49 8 7 11 28 4 77 8 99 52 57 48 4 13 93 67 54 46 46 1 59 59 24 91 31 39 49 4 64 49 47 61 24 9 60 81 31 72 4 9 1 75 28 75 82 28 43 92 9 74 42 12 43 21 5 86 94 31 80 90 29 39 76 25 12 2 8 2 41 23 89 60 59 3 41 91 74 2 89 57 1 18 54 35 20",
+      "output": "26"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int countCanBeMax(vector<int>& values, int extra) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, extraCandies;\n    if (!(cin >> n >> extraCandies)) return 0;\n    vector<int> candies(n);\n    for (int i = 0; i < n; i++) cin >> candies[i];\n    Solution sol;\n    cout << sol.countCanBeMax(candies, extraCandies) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int countCanBeMax(int* values, int valuesSize, int extra) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n",
+      "footer": "\nint main() {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int) * (n > 0 ? n : 1));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", countCanBeMax(a, n, k));\n    free(a);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int countCanBeMax(int[] values, int extra) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.countCanBeMax(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def countCanBeMax(self, values: list[int], extra: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = map(int, tokens)\n    n = next(it)\n    k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.countCanBeMax if sol and hasattr(sol, 'countCanBeMax') else globals().get('countCanBeMax')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    countCanBeMax(values, extra) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++];\n    const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.countCanBeMax === 'function') ? sol.countCanBeMax.bind(sol) : (typeof countCanBeMax === 'function' ? countCanBeMax : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

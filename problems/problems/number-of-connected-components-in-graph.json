@@ -1,0 +1,243 @@
+{
+  "slug": "number-of-connected-components-in-graph",
+  "title": "Number of Connected Components in an Undirected Graph",
+  "difficulty": "Easy",
+  "topic": "Graphs",
+  "tags": [
+    "Graphs",
+    "Union Find",
+    "Depth-First Search"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "An undirected graph has n vertices numbered 0 to n - 1 and the given edges. A connected component is a group of vertices that can all reach each other. Return the number of connected components.\n\nInput Format:\nFirst line: n m\nNext m lines: u v\n\nOutput Format:\nSingle integer number of components",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 6, edges = [[0, 1], [2, 3], [3, 4]]",
+      "output": "3",
+      "explanation": "The groups are {0, 1}, {2, 3, 4} and {5}."
+    },
+    {
+      "order": 1,
+      "input": "n = 3, edges = [[0, 1], [1, 2], [2, 0]]",
+      "output": "1",
+      "explanation": "All three vertices are connected."
+    },
+    {
+      "order": 2,
+      "input": "n = 2, edges = []",
+      "output": "2",
+      "explanation": "Each vertex is alone."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "6 3\n0 1\n2 3\n3 4",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 3\n0 1\n1 2\n2 0",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 0",
+      "output": "2"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "8 7\n6 7\n0 1\n6 3\n3 7\n3 6\n3 7\n6 3",
+      "output": "5"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "19 11\n8 3\n5 15\n14 9\n15 6\n18 5\n1 5\n1 0\n7 10\n11 1\n17 10\n18 0",
+      "output": "9"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "7 10\n4 0\n1 4\n1 6\n1 0\n0 2\n6 3\n0 5\n4 5\n2 0\n1 4",
+      "output": "1"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "11 9\n4 9\n0 9\n10 4\n10 9\n8 10\n9 10\n7 9\n0 5\n9 8",
+      "output": "5"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "15 18\n4 8\n1 9\n3 10\n3 13\n4 6\n6 11\n11 10\n8 5\n3 11\n2 14\n8 1\n7 1\n0 13\n7 6\n7 3\n13 11\n13 11\n10 6",
+      "output": "3"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "14 22\n12 11\n9 13\n1 6\n1 8\n1 12\n0 7\n5 0\n2 10\n13 7\n6 12\n9 8\n4 8\n12 9\n6 4\n4 7\n7 12\n0 2\n8 10\n1 7\n6 0\n12 1\n6 5",
+      "output": "2"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "3 1\n2 0",
+      "output": "2"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "11 12\n2 0\n9 1\n7 2\n2 5\n2 7\n2 6\n0 4\n9 4\n0 10\n1 8\n4 10\n6 9",
+      "output": "2"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "11 9\n6 4\n3 0\n8 2\n6 5\n3 8\n0 5\n4 1\n4 0\n2 4",
+      "output": "4"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "6 0",
+      "output": "6"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "15 19\n10 2\n10 6\n5 12\n10 11\n4 3\n13 3\n5 9\n12 1\n13 3\n10 12\n14 0\n9 0\n6 7\n4 0\n8 1\n3 9\n5 1\n14 11\n12 0",
+      "output": "1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "20 19\n18 9\n16 5\n12 13\n13 16\n6 3\n19 4\n7 5\n8 0\n10 17\n3 8\n2 15\n10 8\n8 4\n19 17\n9 8\n12 3\n1 6\n5 0\n11 13",
+      "output": "3"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "42 57\n31 18\n34 37\n23 28\n31 27\n0 33\n7 13\n31 22\n14 25\n40 33\n21 23\n10 34\n37 34\n33 32\n34 21\n12 19\n14 16\n37 1\n29 16\n28 21\n31 28\n3 35\n25 23\n12 29\n6 8\n37 2\n31 32\n29 27\n39 26\n41 22\n18 24\n28 9\n36 11\n21 24\n7 12\n0 10\n22 31\n20 40\n5 1\n6 20\n17 6\n20 37\n13 7\n27 9\n8 30\n17 10\n2 5\n40 24\n33 20\n28 38\n2 19\n26 28\n41 7\n1 14\n37 18\n13 20\n8 19\n1 27",
+      "output": "5"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "103 119\n20 81\n88 73\n74 56\n50 65\n45 43\n55 89\n87 78\n100 70\n22 96\n24 0\n18 36\n42 88\n69 1\n86 31\n79 81\n4 7\n6 72\n38 31\n34 84\n83 22\n92 51\n73 49\n72 23\n58 68\n16 20\n92 13\n31 35\n98 3\n63 58\n98 56\n79 36\n77 30\n11 90\n38 60\n52 50\n86 19\n1 15\n4 43\n44 100\n76 99\n69 34\n87 73\n70 83\n70 43\n101 21\n76 7\n50 35\n24 23\n95 15\n45 78\n102 68\n55 67\n26 65\n66 88\n23 88\n4 47\n24 69\n89 54\n8 102\n87 30\n40 97\n77 85\n40 99\n64 19\n39 86\n4 66\n8 17\n0 57\n90 20\n2 4\n33 96\n69 39\n60 0\n63 92\n80 82\n91 79\n20 76\n97 89\n98 66\n69 81\n60 73\n56 60\n58 54\n48 70\n90 4\n8 31\n97 47\n47 26\n73 57\n67 76\n60 89\n36 80\n55 52\n67 31\n69 100\n81 0\n95 101\n20 56\n77 99\n33 64\n0 30\n9 6\n36 92\n91 100\n92 5\n43 57\n84 52\n96 10\n31 11\n62 34\n6 81\n3 11\n6 32\n14 6\n47 43\n7 83\n82 5\n76 81\n84 95",
+      "output": "16"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "34 48\n23 20\n8 13\n10 25\n16 11\n5 12\n31 8\n21 3\n2 24\n30 28\n13 7\n1 17\n12 17\n19 12\n3 2\n20 13\n26 0\n13 31\n14 12\n33 29\n19 2\n5 13\n32 4\n8 26\n21 4\n30 25\n12 19\n1 27\n11 8\n20 17\n1 14\n12 25\n16 26\n32 11\n0 25\n17 33\n22 32\n5 6\n18 9\n17 18\n24 7\n16 29\n26 22\n0 20\n33 21\n4 29\n14 8\n31 2\n30 32",
+      "output": "2"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "141 91\n64 6\n56 105\n65 95\n33 21\n0 30\n68 91\n120 81\n113 63\n27 68\n51 92\n11 60\n129 133\n11 48\n15 71\n101 47\n32 97\n91 16\n140 10\n94 124\n12 124\n129 106\n58 139\n3 20\n69 126\n0 73\n44 75\n138 73\n81 84\n50 59\n32 126\n110 42\n90 135\n2 70\n121 97\n108 21\n109 5\n123 131\n26 115\n68 44\n3 31\n17 127\n32 88\n115 98\n19 111\n88 49\n37 58\n32 103\n120 115\n66 63\n94 23\n109 51\n72 138\n48 103\n104 130\n109 139\n140 69\n86 24\n67 105\n1 77\n36 31\n112 76\n63 132\n61 52\n65 128\n36 125\n66 2\n132 96\n64 49\n6 89\n79 38\n2 50\n80 118\n15 31\n87 53\n90 47\n11 17\n15 99\n118 46\n135 76\n81 11\n124 77\n72 126\n49 95\n14 108\n0 14\n126 8\n44 27\n70 93\n93 36\n40 44\n140 41",
+      "output": "51"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "41 20\n17 39\n17 28\n30 32\n33 1\n5 40\n35 33\n39 28\n15 25\n19 16\n8 21\n29 8\n32 1\n19 31\n13 19\n2 22\n28 9\n18 4\n34 18\n40 36\n25 33",
+      "output": "22"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "130 1\n91 105",
+      "output": "129"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "118 62\n28 55\n79 34\n89 57\n95 44\n114 30\n60 86\n58 9\n52 81\n34 96\n1 22\n87 67\n83 8\n38 26\n4 10\n63 108\n17 100\n52 90\n40 21\n115 54\n0 65\n107 57\n93 70\n111 100\n72 67\n19 27\n14 60\n50 104\n98 58\n64 53\n10 69\n67 101\n11 8\n21 14\n44 59\n74 110\n12 23\n5 103\n87 111\n1 59\n77 61\n96 95\n62 52\n95 81\n86 100\n65 46\n9 58\n2 24\n66 46\n96 86\n3 46\n22 64\n93 97\n50 18\n92 0\n85 52\n79 19\n91 11\n2 30\n50 52\n78 31\n30 57\n17 12",
+      "output": "57"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "86 33\n63 18\n40 52\n26 20\n84 66\n41 7\n65 3\n69 67\n16 39\n63 70\n13 44\n81 71\n4 35\n73 46\n33 55\n21 8\n65 34\n29 30\n67 28\n63 58\n41 31\n10 35\n17 83\n54 84\n85 66\n24 26\n2 43\n63 2\n44 70\n42 61\n21 19\n23 3\n48 33\n79 43",
+      "output": "53"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "97 83\n39 38\n79 89\n65 92\n62 88\n20 79\n11 94\n86 43\n22 20\n25 90\n49 66\n34 40\n60 67\n76 12\n31 95\n61 58\n91 48\n35 69\n29 67\n81 56\n59 18\n17 37\n87 35\n90 69\n85 30\n87 4\n46 96\n55 31\n30 72\n0 86\n71 43\n52 15\n48 80\n76 77\n2 84\n70 27\n67 31\n81 12\n88 67\n65 17\n58 20\n16 67\n61 65\n68 18\n14 24\n77 15\n74 52\n59 26\n38 40\n1 63\n79 59\n78 11\n45 5\n10 78\n96 17\n24 44\n53 96\n67 4\n92 59\n67 82\n94 28\n63 11\n63 40\n65 59\n27 91\n50 7\n29 4\n95 18\n50 30\n54 50\n26 45\n68 74\n38 44\n29 6\n16 62\n82 22\n60 14\n69 25\n86 72\n46 41\n32 78\n89 71\n82 21\n50 70",
+      "output": "20"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "84 40\n33 56\n10 57\n82 74\n25 9\n75 48\n66 47\n74 27\n83 26\n64 37\n20 49\n54 45\n19 10\n80 9\n50 13\n5 83\n78 13\n40 1\n16 33\n74 16\n80 11\n47 19\n8 9\n77 17\n79 39\n19 68\n60 43\n58 30\n15 58\n44 41\n37 70\n57 30\n47 53\n25 52\n32 52\n12 52\n49 38\n43 39\n11 82\n38 1\n32 44",
+      "output": "44"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "44 76\n28 22\n1 38\n39 0\n29 1\n3 7\n35 11\n1 17\n43 39\n38 37\n15 30\n40 29\n4 27\n30 36\n15 0\n10 25\n11 17\n23 1\n41 27\n26 13\n24 29\n41 1\n12 10\n42 17\n13 25\n5 43\n43 22\n7 4\n36 35\n15 11\n40 19\n18 39\n38 25\n11 42\n27 34\n2 21\n22 9\n9 11\n14 37\n4 34\n30 31\n35 18\n20 33\n4 34\n14 41\n19 36\n35 33\n39 1\n43 38\n38 30\n7 1\n23 6\n42 11\n38 27\n24 35\n6 40\n7 30\n40 43\n1 30\n0 16\n16 37\n3 1\n4 17\n27 29\n10 3\n33 0\n23 30\n34 28\n23 12\n28 39\n42 37\n34 15\n19 11\n30 42\n38 6\n29 15\n39 6",
+      "output": "4"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "40 27\n8 35\n23 28\n34 12\n21 7\n23 25\n5 38\n38 21\n2 28\n38 31\n30 34\n34 16\n25 4\n1 20\n14 32\n37 9\n0 34\n30 10\n30 2\n2 37\n2 11\n14 34\n5 4\n14 30\n13 22\n33 15\n15 21\n20 23",
+      "output": "14"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "83 135\n77 49\n56 33\n57 76\n58 0\n13 54\n43 8\n42 35\n50 58\n67 62\n2 81\n48 49\n20 12\n66 11\n52 28\n29 6\n82 50\n58 18\n40 61\n66 72\n78 10\n69 34\n25 44\n24 23\n64 40\n27 64\n69 71\n43 66\n22 49\n33 36\n72 71\n39 55\n29 2\n44 77\n70 13\n36 25\n59 3\n66 21\n78 67\n8 48\n80 68\n23 63\n71 30\n62 72\n30 5\n38 73\n82 36\n36 74\n14 67\n64 55\n29 36\n24 37\n37 58\n9 8\n74 57\n73 70\n41 39\n42 20\n43 74\n48 20\n74 63\n65 21\n44 62\n5 65\n79 21\n26 5\n65 10\n69 41\n76 10\n71 6\n23 24\n70 5\n48 65\n35 40\n34 57\n9 28\n47 0\n16 43\n55 69\n38 65\n7 20\n46 39\n3 53\n24 48\n26 31\n10 43\n70 2\n40 55\n26 56\n77 34\n21 69\n17 43\n45 14\n46 72\n18 1\n81 67\n72 20\n33 76\n12 18\n54 65\n17 53\n0 80\n81 55\n44 45\n56 53\n37 55\n75 18\n41 8\n27 57\n59 57\n54 79\n22 18\n40 24\n23 14\n26 77\n56 12\n48 13\n52 12\n59 22\n0 3\n44 63\n74 51\n31 47\n29 28\n69 10\n45 46\n6 55\n17 70\n11 56\n70 54\n74 55\n63 21\n10 1\n59 21\n14 78\n55 57",
+      "output": "6"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "119 64\n96 52\n113 55\n43 9\n114 34\n24 55\n115 112\n46 66\n52 71\n26 14\n68 33\n63 38\n77 83\n35 44\n70 61\n87 79\n114 61\n57 26\n25 76\n73 28\n101 103\n52 0\n115 29\n58 88\n18 93\n3 103\n94 107\n0 101\n42 66\n48 80\n7 52\n32 58\n1 80\n98 14\n96 1\n78 43\n17 58\n95 31\n107 110\n6 106\n91 95\n1 33\n42 44\n84 46\n52 16\n77 67\n79 104\n86 66\n108 113\n48 21\n24 76\n116 37\n93 66\n113 66\n86 74\n83 114\n34 108\n8 65\n102 60\n68 69\n11 23\n30 90\n87 52\n50 99\n19 27",
+      "output": "55"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "141 53\n87 79\n62 1\n101 96\n27 73\n93 57\n137 61\n34 12\n32 100\n92 9\n128 18\n74 96\n12 45\n124 25\n83 122\n112 9\n31 10\n5 108\n41 64\n130 94\n66 16\n28 116\n39 56\n94 140\n91 89\n119 106\n58 117\n137 107\n95 88\n136 87\n46 110\n51 104\n42 17\n29 28\n25 103\n55 74\n52 90\n13 122\n129 74\n16 3\n89 140\n47 33\n24 79\n94 112\n22 52\n19 100\n91 38\n130 31\n40 108\n90 104\n21 139\n16 66\n16 101\n51 136",
+      "output": "89"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int countComponents(int n, vector<vector<int>>& edges) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m; if (!(cin >> n >> m)) return 0;\n    vector<vector<int>> e(m, vector<int>(2)); for (int i = 0; i < m; i++) for (int j = 0; j < 2; j++) cin >> e[i][j];\n    Solution sol;\n    cout << sol.countComponents(n, e) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int countComponents(int n, int** edges, int edgesSize, int* edgesColSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, m; if (scanf(\"%d %d\", &n, &m) != 2) return 0;\n    int** e = (int**)malloc(sizeof(int*)*(m>0?m:1)); int* cs = (int*)malloc(sizeof(int)*(m>0?m:1));\n    for (int i=0;i<m;i++){cs[i]=2;e[i]=(int*)malloc(sizeof(int)*2);for(int j=0;j<2;j++)scanf(\"%d\",&e[i][j]);}\n    printf(\"%d\\n\", countComponents(n, e, m, cs));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int countComponents(int n, int[][] edges) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt(); int[][] e = new int[m][2];\n        for (int i=0;i<m;i++) for (int j=0;j<2;j++) e[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.countComponents(n, e));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def countComponents(self, n: int, edges: list[list[int]]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); m = next(it)\n    e = [[next(it) for _ in range(2)] for _ in range(m)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.countComponents if sol and hasattr(sol, 'countComponents') else globals().get('countComponents')\n    print(fn(n, e))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    countComponents(n, edges) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], m = tokens[idx++]; const e = []; for (let i=0;i<m;i++) e.push([tokens[idx++], tokens[idx++]]);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.countComponents === 'function') ? sol.countComponents.bind(sol) : (typeof countComponents === 'function' ? countComponents : null);\n    if (fn) console.log(fn(n, e));\n}\nmain();\n"
+    }
+  }
+}

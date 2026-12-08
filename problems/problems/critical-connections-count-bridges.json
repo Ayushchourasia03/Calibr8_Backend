@@ -1,0 +1,243 @@
+{
+  "slug": "critical-connections-count-bridges",
+  "title": "Critical Connections Count in a Network",
+  "difficulty": "Hard",
+  "topic": "Graphs",
+  "tags": [
+    "Graphs",
+    "Depth-First Search",
+    "Bridges"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "A network has n nodes numbered 0 to n - 1 joined by undirected links, with no repeated links and no link from a node to itself. A link is critical if removing it splits some part of the network that was connected into two parts. Return the number of critical links.\n\nInput Format:\nFirst line: n m\nNext m lines: u v\n\nOutput Format:\nSingle integer number of critical connections",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 5, connections = [[0, 1], [1, 2], [2, 0], [2, 3], [3, 4]]",
+      "output": "2",
+      "explanation": "The triangle 0-1-2 survives any single cut, but 2-3 and 3-4 do not."
+    },
+    {
+      "order": 1,
+      "input": "n = 3, connections = [[0, 1], [1, 2]]",
+      "output": "2",
+      "explanation": "In a chain every link is critical."
+    },
+    {
+      "order": 2,
+      "input": "n = 4, connections = [[0, 1], [1, 2], [2, 3], [3, 0]]",
+      "output": "0",
+      "explanation": "In a ring there is always a way around."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "5 5\n0 1\n1 2\n2 0\n2 3\n3 4",
+      "output": "2"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 2\n0 1\n1 2",
+      "output": "2"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4 4\n0 1\n1 2\n2 3\n3 0",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "7 10\n3 5\n0 1\n1 5\n0 2\n2 6\n1 3\n1 4\n4 5\n0 4\n2 3",
+      "output": "1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "9 6\n5 8\n3 4\n1 7\n4 5\n1 2\n5 6",
+      "output": "6"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "13 15\n11 12\n1 11\n1 7\n2 5\n3 11\n0 8\n3 7\n6 11\n4 9\n0 4\n1 2\n0 6\n4 10\n1 10\n2 3",
+      "output": "4"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "2 1\n0 1",
+      "output": "1"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "8 16\n0 4\n3 4\n6 7\n2 5\n3 7\n1 3\n1 5\n5 7\n0 3\n3 5\n1 7\n2 4\n0 6\n0 7\n5 6\n2 7",
+      "output": "0"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "13 16\n5 12\n4 6\n6 9\n0 8\n4 10\n1 8\n10 11\n2 8\n2 3\n1 7\n2 4\n4 12\n7 8\n1 6\n4 5\n3 8",
+      "output": "4"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "10 11\n4 9\n1 5\n0 5\n4 6\n0 9\n3 8\n3 6\n0 6\n5 8\n1 7\n1 4",
+      "output": "1"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "15 19\n4 9\n7 11\n0 14\n1 7\n0 6\n12 14\n4 6\n1 6\n1 8\n13 14\n5 13\n2 14\n1 4\n5 11\n8 14\n0 3\n7 9\n1 5\n4 11",
+      "output": "3"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "4 6\n0 2\n2 3\n1 3\n0 3\n1 2\n0 1",
+      "output": "0"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "5 2\n0 1\n0 2",
+      "output": "2"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "11 10\n6 10\n3 7\n4 8\n0 2\n4 5\n4 9\n3 10\n2 10\n9 10\n2 8",
+      "output": "5"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "15 8\n2 12\n1 10\n8 12\n0 9\n3 13\n2 8\n5 11\n6 12",
+      "output": "5"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "32 9\n7 17\n7 12\n11 23\n0 5\n0 18\n19 22\n1 30\n12 29\n0 31",
+      "output": "9"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "64 58\n47 54\n4 10\n50 60\n17 18\n8 47\n23 47\n2 14\n43 50\n2 62\n8 18\n9 17\n10 19\n8 50\n0 49\n15 27\n5 38\n24 39\n26 53\n34 63\n15 55\n35 56\n21 45\n7 27\n4 25\n18 29\n37 58\n34 58\n44 60\n46 57\n2 54\n2 26\n50 58\n38 49\n18 33\n20 31\n1 41\n7 33\n52 53\n7 22\n3 37\n13 57\n20 30\n26 54\n0 16\n44 59\n17 36\n19 59\n1 23\n21 40\n15 34\n5 45\n48 62\n22 41\n0 5\n10 44\n42 50\n9 45\n6 44",
+      "output": "32"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "88 70\n44 58\n6 35\n31 79\n23 84\n17 74\n55 87\n48 86\n41 51\n57 85\n5 78\n39 49\n17 57\n42 63\n15 85\n4 69\n25 47\n0 30\n54 76\n14 78\n23 72\n22 49\n16 42\n7 13\n12 35\n70 82\n33 56\n56 62\n54 67\n15 18\n33 62\n0 16\n16 60\n40 50\n74 77\n7 81\n20 26\n12 28\n31 82\n58 80\n59 82\n19 37\n0 44\n1 59\n26 72\n31 51\n15 29\n10 72\n35 52\n60 77\n32 82\n18 65\n33 44\n73 76\n20 62\n31 64\n11 53\n55 75\n22 35\n8 84\n13 68\n7 80\n4 58\n45 57\n58 64\n19 87\n77 82\n10 36\n33 51\n2 20\n26 69",
+      "output": "50"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "41 19\n8 25\n2 16\n24 39\n23 36\n9 33\n11 20\n0 26\n7 35\n0 9\n18 26\n25 29\n1 6\n18 21\n5 38\n10 33\n1 19\n23 28\n18 20\n4 6",
+      "output": "19"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "50 43\n11 40\n6 40\n25 32\n12 41\n18 27\n18 22\n4 12\n33 41\n9 15\n16 26\n28 44\n2 18\n4 19\n0 12\n21 40\n39 42\n6 24\n3 5\n8 41\n21 25\n16 21\n14 40\n29 34\n34 47\n7 48\n16 17\n15 38\n18 24\n15 46\n7 49\n4 40\n33 36\n41 45\n12 34\n8 45\n18 21\n29 44\n16 43\n39 48\n4 41\n7 8\n22 41\n22 44",
+      "output": "25"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "55 44\n2 12\n22 40\n0 19\n22 41\n9 41\n0 28\n41 47\n14 24\n2 26\n26 33\n7 37\n7 19\n19 38\n25 52\n9 15\n4 7\n3 47\n46 50\n13 53\n3 48\n24 32\n2 51\n5 25\n29 50\n23 36\n9 39\n10 43\n42 46\n5 14\n26 39\n4 18\n26 27\n36 49\n6 7\n26 35\n31 32\n23 41\n34 48\n12 48\n24 50\n4 27\n23 49\n12 32\n32 45",
+      "output": "32"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "84 1\n24 55",
+      "output": "1"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "37 71\n13 28\n13 19\n6 27\n17 33\n22 31\n15 16\n10 12\n11 28\n10 15\n10 24\n24 33\n5 29\n16 34\n20 35\n10 14\n23 35\n0 13\n16 21\n19 22\n10 17\n23 24\n22 33\n9 15\n0 3\n0 22\n13 24\n20 26\n28 34\n4 17\n12 22\n5 35\n23 34\n0 36\n21 36\n6 18\n5 30\n5 18\n1 36\n1 12\n7 11\n7 35\n2 16\n18 29\n7 17\n23 27\n9 23\n4 14\n1 31\n31 32\n2 10\n8 25\n15 21\n4 13\n8 13\n18 28\n10 29\n32 36\n7 13\n15 23\n11 23\n4 7\n10 23\n20 34\n15 20\n25 30\n5 28\n12 27\n8 27\n27 31\n14 24\n5 27",
+      "output": "2"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "50 89\n40 42\n17 33\n11 21\n26 49\n43 44\n12 16\n2 15\n16 17\n20 22\n8 12\n26 44\n19 45\n13 45\n28 37\n11 49\n42 47\n6 43\n26 45\n18 27\n0 26\n2 14\n10 17\n6 34\n19 42\n17 47\n34 38\n4 15\n23 25\n10 25\n26 42\n17 18\n4 36\n13 19\n36 37\n44 48\n20 38\n31 41\n22 49\n25 36\n6 7\n7 8\n42 44\n9 20\n33 47\n13 21\n13 35\n1 30\n23 38\n3 45\n0 1\n16 35\n33 42\n0 8\n21 45\n20 21\n26 33\n3 9\n24 37\n9 28\n21 46\n22 48\n0 24\n9 34\n2 43\n27 35\n7 28\n0 43\n12 13\n8 37\n24 43\n3 23\n15 22\n18 35\n11 28\n18 29\n31 42\n4 13\n43 45\n14 37\n32 43\n7 24\n2 23\n7 29\n16 19\n17 40\n3 44\n28 44\n11 23\n32 47",
+      "output": "5"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "36 59\n6 33\n12 31\n3 22\n19 31\n16 35\n10 33\n6 15\n9 14\n8 31\n13 26\n1 6\n29 30\n24 33\n2 6\n4 34\n22 31\n11 23\n0 9\n6 24\n8 16\n8 17\n15 32\n0 20\n28 34\n12 32\n4 28\n11 27\n20 25\n14 33\n0 35\n9 29\n2 3\n3 11\n10 13\n18 21\n13 20\n11 25\n3 16\n18 25\n13 28\n11 35\n20 22\n26 28\n25 27\n9 19\n4 35\n8 19\n5 23\n2 25\n11 24\n7 33\n0 24\n1 29\n25 32\n9 34\n7 15\n4 25\n10 26\n7 25",
+      "output": "6"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "90 123\n38 45\n7 67\n28 57\n19 88\n52 61\n17 73\n41 80\n12 52\n8 79\n3 79\n33 86\n39 68\n17 60\n69 77\n8 76\n3 86\n39 66\n31 75\n40 64\n75 88\n11 22\n81 87\n35 44\n32 52\n3 69\n42 43\n30 63\n40 85\n16 19\n67 88\n53 74\n76 82\n35 50\n12 65\n23 82\n35 84\n64 76\n36 49\n29 51\n24 69\n40 68\n44 89\n54 72\n40 56\n32 67\n26 28\n8 87\n52 64\n25 73\n11 68\n52 55\n14 36\n35 39\n9 17\n26 67\n7 63\n62 80\n25 76\n48 71\n2 53\n43 60\n40 44\n18 20\n59 84\n36 47\n16 63\n26 48\n58 77\n20 54\n25 41\n40 70\n57 64\n17 33\n15 30\n9 86\n15 20\n6 22\n24 83\n1 30\n1 73\n6 63\n34 74\n63 88\n15 34\n40 41\n20 56\n42 65\n34 57\n13 41\n4 38\n2 34\n28 63\n12 13\n3 31\n15 70\n14 64\n1 79\n35 52\n54 83\n23 70\n37 68\n26 52\n14 40\n28 81\n17 28\n42 52\n21 43\n19 49\n22 64\n35 41\n46 74\n38 68\n60 85\n59 67\n2 41\n27 37\n14 54\n42 83\n72 86\n2 29\n31 32\n40 71\n69 85",
+      "output": "20"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "58 79\n11 35\n6 30\n42 54\n28 30\n5 43\n2 26\n17 24\n16 23\n12 45\n0 11\n1 22\n2 22\n18 36\n25 49\n30 56\n38 43\n11 19\n1 16\n27 52\n28 43\n17 56\n30 42\n13 20\n37 52\n30 43\n1 56\n5 17\n3 35\n6 15\n7 36\n5 31\n16 29\n33 36\n17 39\n14 45\n19 54\n20 30\n13 24\n17 33\n18 43\n18 45\n43 55\n12 49\n14 37\n16 51\n34 45\n8 19\n5 32\n25 46\n10 43\n13 14\n5 50\n53 57\n23 41\n2 37\n15 56\n1 8\n24 26\n22 43\n9 46\n49 54\n51 54\n37 55\n27 32\n8 17\n47 48\n45 52\n14 33\n37 44\n3 36\n31 39\n22 41\n24 52\n17 30\n0 42\n49 56\n11 18\n8 42\n5 19",
+      "output": "12"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "39 63\n4 17\n8 27\n8 23\n29 34\n27 32\n16 30\n9 24\n3 7\n5 26\n20 24\n29 37\n18 25\n19 23\n15 20\n22 36\n34 38\n18 20\n0 35\n10 37\n13 30\n5 30\n6 34\n13 16\n9 12\n4 10\n12 15\n12 29\n0 14\n17 26\n7 14\n24 35\n6 31\n0 20\n0 10\n23 30\n8 26\n34 36\n14 21\n2 4\n14 15\n18 38\n0 34\n36 37\n0 1\n16 27\n19 32\n11 35\n6 10\n1 11\n6 37\n20 34\n17 31\n13 36\n29 32\n10 21\n10 15\n23 33\n27 38\n8 37\n4 28\n6 33\n13 14\n7 10",
+      "output": "5"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "57 105\n14 27\n15 24\n15 55\n4 25\n46 52\n13 54\n11 52\n8 11\n4 49\n11 54\n27 38\n3 38\n54 55\n15 16\n2 46\n32 39\n4 39\n31 36\n2 22\n22 29\n20 22\n41 43\n26 27\n14 48\n41 48\n22 34\n23 36\n1 14\n5 21\n49 54\n10 48\n6 22\n20 42\n32 46\n20 28\n51 52\n39 53\n28 29\n20 36\n32 49\n3 45\n0 16\n0 13\n36 44\n35 56\n16 45\n10 35\n19 27\n10 26\n12 34\n2 40\n28 37\n47 54\n24 38\n17 54\n37 44\n9 44\n5 42\n5 24\n42 56\n48 55\n16 19\n2 45\n18 52\n21 28\n1 36\n9 46\n3 40\n6 18\n31 38\n34 46\n29 36\n38 47\n0 3\n17 49\n34 43\n9 38\n4 48\n22 28\n10 28\n47 52\n36 45\n4 52\n3 23\n10 31\n15 26\n43 47\n21 26\n0 51\n25 42\n16 53\n16 31\n41 52\n15 18\n2 55\n25 48\n10 11\n20 26\n6 40\n0 23\n22 40\n29 39\n37 49\n10 47\n11 22",
+      "output": "2"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "79 95\n6 78\n31 36\n17 56\n8 54\n10 55\n28 43\n0 28\n9 33\n28 29\n59 75\n65 66\n21 50\n63 66\n24 26\n70 72\n13 16\n42 62\n8 62\n15 26\n7 53\n27 40\n11 56\n52 65\n8 51\n9 18\n67 76\n62 69\n13 53\n33 59\n21 64\n36 58\n46 77\n38 70\n38 76\n47 78\n41 59\n10 38\n15 69\n0 23\n12 69\n0 34\n64 67\n19 29\n29 64\n7 58\n18 74\n27 61\n23 61\n34 72\n56 75\n42 54\n30 62\n4 30\n6 54\n6 22\n19 35\n31 61\n29 76\n49 63\n14 25\n57 58\n22 23\n47 69\n53 54\n45 72\n20 25\n55 75\n8 44\n19 65\n6 69\n44 66\n9 57\n67 70\n53 70\n59 70\n15 61\n67 75\n11 53\n5 17\n27 58\n19 58\n54 72\n35 67\n3 66\n11 59\n36 54\n7 55\n15 36\n39 52\n30 33\n10 18\n22 73\n45 54\n23 57\n7 37",
+      "output": "25"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int countCriticalConnections(int n, vector<vector<int>>& connections) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m; if (!(cin >> n >> m)) return 0;\n    vector<vector<int>> e(m, vector<int>(2)); for (int i = 0; i < m; i++) for (int j = 0; j < 2; j++) cin >> e[i][j];\n    Solution sol;\n    cout << sol.countCriticalConnections(n, e) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int countCriticalConnections(int n, int** connections, int connectionsSize, int* connectionsColSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, m; if (scanf(\"%d %d\", &n, &m) != 2) return 0;\n    int** e = (int**)malloc(sizeof(int*)*(m>0?m:1)); int* cs = (int*)malloc(sizeof(int)*(m>0?m:1));\n    for (int i=0;i<m;i++){cs[i]=2;e[i]=(int*)malloc(sizeof(int)*2);for(int j=0;j<2;j++)scanf(\"%d\",&e[i][j]);}\n    printf(\"%d\\n\", countCriticalConnections(n, e, m, cs));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int countCriticalConnections(int n, int[][] connections) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), m = sc.nextInt(); int[][] e = new int[m][2];\n        for (int i=0;i<m;i++) for (int j=0;j<2;j++) e[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.countCriticalConnections(n, e));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def countCriticalConnections(self, n: int, connections: list[list[int]]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); m = next(it)\n    e = [[next(it) for _ in range(2)] for _ in range(m)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.countCriticalConnections if sol and hasattr(sol, 'countCriticalConnections') else globals().get('countCriticalConnections')\n    print(fn(n, e))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    countCriticalConnections(n, connections) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], m = tokens[idx++]; const e = []; for (let i=0;i<m;i++) e.push([tokens[idx++], tokens[idx++]]);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.countCriticalConnections === 'function') ? sol.countCriticalConnections.bind(sol) : (typeof countCriticalConnections === 'function' ? countCriticalConnections : null);\n    if (fn) console.log(fn(n, e));\n}\nmain();\n"
+    }
+  }
+}

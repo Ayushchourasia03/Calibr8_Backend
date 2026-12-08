@@ -21,6 +21,7 @@
     "test:themes": "node tests/themesPurchase.test.js",
     "test:theme-catalog": "node tests/themeCatalog.test.js",
     "test:problems": "node tests/problemsCatalog.test.js",
+    "test:problem-company-coverage": "node tests/problemCompanyCoverage.test.js",
     "test:solved-count": "node tests/problemSolvedCount.test.js",
     "test:rewards": "node tests/acceptedSubmissionReward.test.js && node tests/multiCaseHarness.test.js",
     "test:testcase-results": "node tests/testcaseResults.test.js",

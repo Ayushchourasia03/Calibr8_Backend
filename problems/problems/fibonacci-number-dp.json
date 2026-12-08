@@ -1,0 +1,242 @@
+{
+  "slug": "fibonacci-number-dp",
+  "title": "Fibonacci Number",
+  "difficulty": "Easy",
+  "topic": "Dynamic Programming",
+  "tags": [
+    "Dynamic Programming",
+    "Math"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "The Fibonacci numbers start with F(0) = 0 and F(1) = 1, and each later number is the sum of the two before it. Return F(n) for 0 <= n <= 40.\n\nInput Format:\nSingle integer n\n\nOutput Format:\nSingle integer F(n)",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 7",
+      "output": "13",
+      "explanation": "0, 1, 1, 2, 3, 5, 8, 13."
+    },
+    {
+      "order": 1,
+      "input": "n = 10",
+      "output": "55",
+      "explanation": "F(9) + F(8) = 34 + 21."
+    },
+    {
+      "order": 2,
+      "input": "n = 6",
+      "output": "8",
+      "explanation": "F(5) + F(4) = 5 + 3."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "7",
+      "output": "13"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "10",
+      "output": "55"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "6",
+      "output": "8"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "0",
+      "output": "0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "1",
+      "output": "1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "40",
+      "output": "102334155"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5",
+      "output": "5"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "8",
+      "output": "21"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "9",
+      "output": "34"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "11",
+      "output": "89"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "12",
+      "output": "144"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "13",
+      "output": "233"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "14",
+      "output": "377"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "15",
+      "output": "610"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "16",
+      "output": "987"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "17",
+      "output": "1597"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "18",
+      "output": "2584"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "19",
+      "output": "4181"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "20",
+      "output": "6765"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "21",
+      "output": "10946"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "22",
+      "output": "17711"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "23",
+      "output": "28657"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "24",
+      "output": "46368"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "25",
+      "output": "75025"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "26",
+      "output": "121393"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "27",
+      "output": "196418"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "28",
+      "output": "317811"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "31",
+      "output": "1346269"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "32",
+      "output": "2178309"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "36",
+      "output": "14930352"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int fib(int n) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    Solution sol;\n    cout << sol.fib(n) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int fib(int n) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%d\\n\", fib(n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int fib(int n) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.fib(n));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def fib(self, n: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.fib if sol and hasattr(sol, 'fib') else globals().get('fib')\n    print(fn(n))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    fib(n) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.fib === 'function') ? sol.fib.bind(sol) : (typeof fib === 'function' ? fib : null);\n    if (fn) console.log(fn(n));\n}\nmain();\n"
+    }
+  }
+}

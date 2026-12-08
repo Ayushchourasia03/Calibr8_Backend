@@ -19,6 +19,11 @@ export const getAllProblems = async (req, res, next) => {
       ...req.query,
       userId: req.user?.id,
     });
+    if (req.query.sort === "acceptance") {
+      data.sort((a, b) => (b.acceptanceRate ?? -1) - (a.acceptanceRate ?? -1));
+    } else if (req.query.sort === "points") {
+      data.sort((a, b) => (b.points ?? 0) - (a.points ?? 0));
+    }
     const { items, meta } = paginate(data, req.query);
     res.status(200).json({
       success: true,

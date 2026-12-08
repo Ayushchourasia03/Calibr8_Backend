@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-time-to-spread-across-a-grid",
+  "title": "Minimum Time to Spread Across a Grid",
+  "difficulty": "Medium",
+  "topic": "Graphs",
+  "tags": [
+    "Graphs",
+    "Breadth-First Search",
+    "Matrix"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Each cell of grid is 0 (empty), 1 (not yet reached) or 2 (reached). Every minute, each cell with 1 that is directly above, below, left or right of a reached cell becomes reached too. Return the number of minutes until no 1 is left, or -1 if some 1 can never be reached.\n\nInput Format:\nFirst line: r c\nNext r lines: c integers (0, 1, or 2)\n\nOutput Format:\nSingle integer minimum minutes, or -1",
+  "examples": [
+    {
+      "order": 0,
+      "input": "grid = [[2, 1], [1, 1]]",
+      "output": "2",
+      "explanation": "Two cells are reached after 1 minute and the last one after 2."
+    },
+    {
+      "order": 1,
+      "input": "grid = [[1, 0, 2]]",
+      "output": "-1",
+      "explanation": "The empty cell blocks the way."
+    },
+    {
+      "order": 2,
+      "input": "grid = [[0, 0]]",
+      "output": "0",
+      "explanation": "There is nothing to reach."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2 2\n2 1\n1 1",
+      "output": "2"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "1 3\n1 0 2",
+      "output": "-1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1 2\n0 0",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5 4\n1 1 1 1\n1 1 2 1\n0 1 1 1\n1 2 1 1\n1 0 1 1",
+      "output": "3"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "8 10\n1 2 0 1 0 1 1 1 1 2\n1 1 0 0 1 2 1 2 2 1\n1 1 1 1 0 2 1 1 1 0\n2 0 0 1 0 2 2 1 2 1\n0 1 2 0 0 0 0 1 1 1\n0 0 1 2 2 1 1 1 1 1\n0 1 0 1 1 1 1 0 0 1\n1 1 2 0 1 1 1 2 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "2 6\n1 0 0 0 1 1\n0 1 1 1 0 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "8 9\n1 1 1 1 1 0 1 1 1\n1 1 0 1 1 0 0 1 0\n1 0 1 1 1 0 1 1 1\n1 0 0 1 0 0 1 2 0\n1 1 0 1 1 0 1 0 1\n2 0 0 2 1 0 0 0 2\n1 0 1 1 1 1 0 0 1\n1 1 1 0 0 1 1 0 1",
+      "output": "6"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "10 10\n0 1 1 1 1 2 2 0 2 1\n2 2 2 1 1 2 1 0 2 2\n2 1 1 0 1 1 1 0 1 2\n1 2 1 1 1 1 2 0 0 1\n1 0 1 0 1 1 1 1 0 1\n1 1 1 1 1 2 0 0 1 0\n1 1 2 1 1 0 1 1 1 2\n0 1 1 0 1 1 1 1 0 1\n2 1 1 1 1 2 1 0 1 0\n1 2 1 0 1 1 1 0 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "9 9\n1 0 2 0 0 1 2 1 1\n0 0 1 0 0 1 1 0 0\n1 1 1 0 1 1 2 1 2\n1 1 0 1 1 1 1 1 0\n0 1 1 2 1 1 0 1 0\n2 1 0 0 1 0 1 1 2\n1 0 1 2 1 1 1 0 1\n1 1 0 2 1 2 0 0 0\n2 1 1 1 1 0 2 1 2",
+      "output": "-1"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "10 8\n1 0 1 1 1 0 1 1\n0 1 2 1 1 1 2 1\n1 1 1 1 1 1 1 1\n1 0 1 1 1 0 1 1\n0 1 1 0 2 1 1 0\n0 1 0 0 0 2 1 1\n1 1 0 0 1 0 1 2\n1 0 1 1 1 2 1 1\n1 1 0 1 0 1 0 0\n1 2 2 1 0 0 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "3 4\n2 0 1 0\n0 1 1 0\n1 2 1 2",
+      "output": "3"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "9 10\n2 1 2 1 1 0 1 1 0 0\n2 1 1 2 1 1 1 1 1 1\n2 1 1 2 1 2 2 1 1 0\n1 0 0 1 1 2 0 1 2 0\n1 1 0 0 0 1 0 1 1 2\n1 1 2 1 2 1 1 0 1 1\n1 0 0 1 0 1 2 0 0 2\n2 0 2 1 1 2 1 1 1 2\n1 0 0 1 1 2 2 1 1 0",
+      "output": "3"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "9 7\n1 1 0 1 1 1 2\n2 2 2 0 0 0 2\n1 1 1 0 1 0 1\n1 1 2 2 1 1 1\n1 1 1 1 1 1 1\n0 1 1 1 1 2 1\n1 1 1 1 2 2 2\n1 1 1 0 1 2 1\n1 1 1 1 1 2 1",
+      "output": "5"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "8 2\n0 0\n1 0\n0 1\n1 0\n1 1\n1 2\n1 1\n1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "8 8\n0 1 0 1 1 1 0 1\n0 0 0 1 1 0 1 2\n1 1 0 0 0 1 1 1\n2 0 1 0 1 0 1 1\n1 2 0 2 1 1 1 1\n1 1 1 1 1 2 2 0\n1 1 1 0 1 1 1 1\n1 1 1 0 1 1 0 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "14 22\n2 1 0 0 1 0 1 1 0 1 0 1 0 0 1 2 1 1 1 1 2 1\n2 2 1 1 1 0 0 1 1 2 2 1 1 0 1 0 0 1 1 1 0 1\n1 1 2 1 1 2 2 2 1 1 0 2 1 0 1 1 0 1 1 1 1 1\n1 1 1 1 1 0 1 2 1 1 0 1 1 1 1 1 2 2 1 2 0 0\n1 1 2 2 0 2 1 1 0 1 2 0 0 1 0 1 1 0 2 0 0 1\n1 1 1 1 2 2 1 0 1 1 2 0 0 2 1 1 1 1 1 1 0 1\n1 2 1 1 1 1 1 2 1 1 2 0 0 0 1 1 1 1 1 1 1 2\n0 0 1 1 1 1 0 1 0 1 1 1 1 1 1 2 2 1 2 0 1 1\n2 1 0 1 0 1 0 1 1 1 1 1 0 1 0 1 1 1 1 0 1 1\n1 1 1 0 1 2 2 1 1 0 1 1 1 1 0 1 0 1 1 1 1 1\n1 0 1 1 0 1 0 0 2 1 1 0 0 1 1 1 1 0 2 1 0 1\n1 2 1 0 1 1 1 0 0 1 1 2 0 2 1 1 2 0 1 1 1 2\n1 1 2 1 1 1 1 0 0 1 1 2 1 0 1 1 0 1 0 1 1 2\n0 1 1 1 1 1 0 1 1 0 1 0 0 2 1 1 1 0 0 1 1 0",
+      "output": "-1"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "13 29\n1 1 0 2 1 1 0 1 2 1 1 1 1 1 1 0 1 0 0 1 1 1 1 0 2 1 1 0 1\n1 1 0 1 1 1 0 1 1 2 1 0 1 0 2 1 1 2 1 1 1 1 1 1 1 0 0 1 1\n1 1 1 0 1 1 0 0 1 2 1 1 1 1 1 0 2 1 1 1 2 1 1 1 1 2 0 1 1\n1 0 1 0 1 0 1 0 0 1 0 0 1 1 1 0 2 1 1 1 1 2 1 1 0 1 1 0 1\n2 1 1 1 1 0 0 1 0 1 1 0 1 0 1 1 2 1 1 2 1 1 0 1 1 2 0 2 0\n2 1 2 1 1 0 0 2 1 1 0 1 1 1 0 1 2 1 0 1 0 2 1 2 0 2 0 1 1\n1 1 1 1 1 1 0 1 1 1 1 1 1 2 1 1 0 2 2 2 1 0 1 1 1 1 1 2 1\n0 2 2 0 0 0 1 1 1 0 2 1 0 1 2 1 2 1 2 1 2 1 1 0 2 1 2 1 0\n1 1 0 0 1 1 0 2 1 1 1 1 0 0 0 1 0 2 1 0 1 1 1 0 1 2 1 0 1\n2 1 2 1 0 1 0 0 1 1 1 0 1 1 1 0 1 1 1 1 0 2 1 0 2 1 1 1 1\n0 1 1 1 0 0 1 1 0 1 1 2 2 1 1 1 1 0 1 1 1 1 1 2 1 1 1 1 2\n1 1 1 0 0 1 1 1 1 1 1 2 1 1 1 1 1 1 0 1 1 1 1 1 1 1 0 0 1\n1 1 2 1 1 0 0 1 0 1 1 1 1 2 1 1 1 1 2 0 1 1 1 0 1 0 0 0 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "12 22\n0 1 2 0 1 0 1 1 2 1 0 1 2 1 1 1 1 1 0 1 0 1\n1 0 2 1 2 2 1 1 1 2 1 1 0 1 0 0 1 1 1 1 2 1\n0 1 1 1 2 1 1 0 1 1 0 0 1 2 1 1 2 1 1 0 0 1\n1 0 1 2 2 1 0 0 1 1 1 0 1 2 1 0 0 2 1 1 1 1\n1 0 1 1 1 1 1 0 0 1 1 0 1 1 1 1 1 1 2 1 1 1\n1 1 1 1 0 1 2 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1\n1 2 0 1 1 0 1 1 1 0 1 0 0 1 0 1 1 0 2 2 1 1\n1 2 1 0 1 1 0 1 1 0 0 0 1 0 0 1 2 1 1 0 0 2\n1 1 2 1 0 1 1 1 1 0 1 1 1 1 1 1 2 2 1 1 1 2\n0 0 1 1 1 0 1 1 2 1 1 1 1 0 1 0 0 2 1 2 1 1\n1 2 1 1 1 1 0 0 0 1 0 2 1 0 1 1 0 1 1 1 2 1\n1 1 0 0 0 1 1 1 2 2 1 1 1 1 1 1 0 1 0 1 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "18 25\n1 1 0 1 0 1 1 1 0 0 1 2 1 0 1 1 1 2 1 1 1 1 1 0 0\n2 0 2 1 2 0 1 1 1 1 2 2 1 1 0 0 1 0 1 2 2 1 1 2 1\n0 1 1 1 1 1 1 1 0 1 0 1 1 1 1 0 2 0 1 1 1 0 0 0 1\n2 1 0 1 1 0 1 1 2 0 1 1 2 2 1 1 2 0 1 1 1 1 2 0 0\n1 2 1 2 0 2 0 1 1 1 2 0 0 1 2 1 0 1 1 1 1 1 1 0 1\n0 1 2 1 1 1 0 0 1 0 2 0 1 1 2 1 2 1 1 1 1 1 1 0 1\n1 0 1 2 1 1 1 0 0 1 2 1 2 1 0 0 1 1 0 1 0 0 1 1 1\n0 1 1 1 1 1 2 0 2 1 2 1 2 1 1 1 0 1 0 2 0 0 1 2 2\n1 2 1 2 1 1 1 1 0 1 0 1 2 0 1 2 1 1 1 0 2 1 0 1 1\n0 1 2 1 2 1 0 1 2 1 1 1 2 1 2 1 1 1 0 1 1 1 1 2 1\n1 1 1 1 1 1 1 1 1 1 1 2 0 2 0 2 1 0 1 1 0 1 2 1 1\n1 2 1 0 0 0 1 1 1 0 0 1 1 1 1 1 1 0 1 0 1 0 1 1 1\n1 1 1 1 0 1 0 1 0 2 1 1 1 1 1 1 1 1 0 0 2 0 1 0 1\n1 1 1 0 2 1 1 2 2 1 1 1 2 1 1 1 1 1 1 1 1 1 1 1 0\n0 1 2 0 1 1 1 1 0 1 1 1 1 0 2 0 1 0 1 0 1 0 0 1 1\n1 1 2 1 2 1 0 2 1 1 1 2 1 1 1 1 0 1 1 1 2 1 2 1 1\n0 0 2 1 0 1 2 1 1 2 1 0 1 1 1 1 1 1 1 1 1 0 1 1 1\n1 1 1 1 0 1 2 1 0 1 1 2 2 1 1 0 2 2 1 0 1 1 0 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "17 16\n1 1 0 0 1 1 1 2 1 0 1 1 1 1 2 2\n0 1 1 1 1 0 2 1 1 1 0 0 1 0 1 0\n1 0 0 2 2 1 1 0 1 1 1 1 1 0 1 1\n0 1 1 1 1 1 1 0 1 1 0 1 1 1 1 1\n1 1 1 1 1 1 0 1 1 1 0 1 0 1 0 1\n1 1 1 1 0 1 0 1 1 0 2 1 1 2 1 1\n2 2 2 1 2 1 2 1 1 0 2 0 1 1 1 1\n0 1 0 0 1 2 1 2 1 1 1 0 1 2 0 0\n1 1 1 1 0 0 1 1 0 1 0 1 1 1 1 2\n1 0 1 1 1 1 0 1 0 2 0 1 1 2 0 1\n0 2 2 1 1 1 0 0 2 1 2 1 0 2 1 0\n1 0 1 2 1 1 1 1 1 1 0 1 1 1 1 1\n1 1 0 1 1 1 1 2 1 1 1 1 1 0 0 2\n1 1 1 0 1 0 1 2 1 1 0 0 2 2 0 0\n1 1 1 1 1 2 1 0 1 0 1 0 0 1 2 1\n1 2 1 1 0 0 2 0 0 0 0 1 0 2 2 1\n2 1 1 0 1 1 1 0 0 2 2 2 1 2 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "16 25\n1 1 0 1 1 1 0 1 0 1 1 1 0 1 1 0 2 2 0 2 1 1 1 1 2\n1 0 1 0 1 0 1 2 1 2 1 1 1 1 0 2 1 1 0 0 1 1 1 1 1\n1 2 1 1 1 2 1 0 1 1 1 1 1 1 1 0 1 0 1 2 1 1 1 1 1\n1 0 1 0 2 1 1 1 1 1 2 1 1 2 0 0 0 1 0 1 0 1 0 0 1\n0 1 1 1 1 0 2 1 1 2 1 1 1 1 2 1 0 1 1 0 1 1 1 1 0\n1 1 1 0 0 1 1 1 1 1 1 1 0 0 1 0 0 1 1 0 1 1 2 1 2\n0 1 0 0 0 1 0 0 0 1 1 1 1 0 0 2 1 0 0 1 2 1 1 1 1\n1 1 2 1 1 0 0 0 1 1 1 2 1 1 0 0 2 1 2 2 1 0 1 0 1\n2 1 1 0 1 1 1 0 1 2 2 0 0 1 1 2 1 1 2 1 2 1 1 1 1\n1 0 0 1 1 1 1 1 1 2 1 1 1 0 2 1 1 0 2 1 1 1 1 1 1\n1 1 2 1 0 1 2 0 1 0 1 0 1 2 1 0 0 1 0 1 2 1 1 0 0\n1 1 1 0 0 1 1 0 2 1 0 2 1 2 1 1 1 0 0 1 1 1 2 1 1\n1 1 1 1 1 1 0 0 1 1 1 1 2 0 0 1 0 0 2 1 1 0 0 0 1\n2 1 1 1 2 1 1 1 1 1 1 2 0 0 1 2 1 2 1 1 1 1 0 0 1\n1 0 1 1 1 1 1 1 1 1 1 0 1 1 1 1 2 1 0 1 1 2 1 1 2\n2 2 0 1 0 0 1 1 1 1 2 1 2 0 0 1 0 0 0 1 0 1 1 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "15 24\n1 1 1 1 1 1 1 1 1 0 1 1 1 0 1 1 2 0 1 1 2 1 0 2\n1 0 1 1 0 0 1 1 0 1 1 1 1 1 1 2 2 1 0 0 1 1 0 2\n2 0 0 2 1 1 2 1 0 0 0 1 0 1 2 0 1 0 0 1 2 1 2 0\n1 1 2 0 1 1 1 1 0 1 1 1 1 0 2 2 1 1 2 1 1 1 0 1\n2 1 0 0 1 2 1 1 2 1 1 1 1 1 0 1 2 1 1 0 1 2 1 1\n1 0 2 1 0 1 1 1 1 1 1 1 1 0 1 1 1 0 0 2 2 1 0 1\n1 1 1 1 1 1 1 0 1 1 1 1 0 1 2 0 1 0 2 1 2 1 1 0\n1 1 0 0 1 1 2 1 1 1 1 2 1 2 2 2 1 0 2 1 0 1 1 1\n0 1 0 1 0 1 2 0 2 0 0 2 1 1 0 1 0 0 2 0 0 1 0 0\n1 1 2 2 1 0 1 1 1 1 1 2 1 1 0 1 2 2 1 1 2 1 1 1\n2 1 1 0 1 1 1 1 0 1 0 1 2 1 1 1 1 1 0 2 1 0 1 1\n1 1 0 1 0 0 1 1 0 1 2 1 0 1 1 1 1 1 1 2 0 2 1 1\n0 2 1 1 1 2 0 1 1 1 1 1 0 0 1 0 1 1 1 1 0 2 1 0\n2 2 1 1 0 1 1 1 2 2 1 1 0 1 1 2 0 0 1 1 0 1 0 1\n1 1 0 1 0 2 1 1 2 1 1 0 1 2 1 1 0 1 1 0 1 0 1 0",
+      "output": "-1"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "13 30\n0 0 1 1 1 1 1 1 1 1 1 1 1 1 0 1 2 2 1 1 1 1 1 1 2 1 1 1 1 1\n2 1 1 0 1 1 1 0 1 1 2 1 0 0 1 1 2 1 1 0 0 1 0 1 0 1 2 0 1 1\n1 1 1 1 1 1 1 1 1 1 1 2 2 1 0 1 1 0 0 2 1 0 1 0 1 1 1 2 1 2\n1 2 1 0 2 1 1 0 0 1 1 1 0 1 1 2 0 1 1 1 1 1 2 0 1 1 2 1 2 1\n1 1 2 0 2 1 0 0 1 0 2 1 1 1 1 1 1 1 1 1 0 1 1 0 0 1 1 1 1 1\n0 1 2 0 1 1 1 2 0 1 1 1 0 1 0 1 1 1 1 0 1 1 1 1 1 0 0 0 0 2\n1 1 1 1 1 0 1 0 0 1 0 1 1 0 1 2 2 1 1 2 1 1 1 1 0 0 1 1 1 1\n1 1 0 0 1 1 1 1 1 2 1 1 0 0 1 2 2 1 1 0 0 2 0 0 1 0 1 1 1 2\n1 1 0 1 1 0 1 0 0 1 2 0 1 0 0 1 1 0 0 1 0 2 1 2 0 1 2 1 1 1\n0 2 1 2 1 1 1 0 1 2 1 0 1 2 1 0 1 1 1 2 1 1 1 1 1 0 0 0 1 2\n0 0 0 1 0 1 1 1 1 0 0 0 0 1 1 1 1 2 1 0 1 1 0 2 1 1 1 0 0 1\n2 0 1 0 1 0 1 1 1 1 1 0 2 1 2 1 1 1 1 1 0 2 1 0 1 2 1 1 1 1\n0 1 0 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 0 0 0 0 1 1 1 1 2 2",
+      "output": "-1"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "27 21\n1 1 0 1 0 0 1 2 1 0 1 1 2 0 1 1 2 1 2 2 0\n0 1 0 1 1 1 2 0 2 2 1 1 1 1 1 2 1 1 1 2 0\n1 1 2 2 1 0 0 1 2 1 1 1 1 0 2 1 0 1 1 1 0\n0 1 1 1 1 1 1 1 0 1 1 0 2 1 0 1 1 2 1 1 1\n0 0 0 0 1 1 2 2 1 2 1 1 0 1 1 1 0 1 2 2 2\n1 1 0 1 2 0 1 0 1 1 0 1 1 1 0 0 2 0 1 1 1\n1 1 0 1 2 0 0 0 2 0 1 1 1 2 1 0 1 2 2 1 1\n0 0 1 1 1 1 0 1 1 1 1 0 1 1 1 1 1 0 0 0 0\n2 1 0 0 0 1 2 1 2 1 0 1 1 0 1 1 0 1 1 1 1\n0 1 2 1 2 1 0 0 0 1 1 2 1 0 1 0 1 1 0 0 2\n1 1 1 1 1 0 0 1 2 0 1 2 1 0 1 1 2 2 1 2 1\n1 1 0 1 1 2 1 2 0 1 1 1 1 1 0 1 1 1 1 1 1\n0 1 0 1 1 1 2 0 1 0 1 1 0 0 2 2 0 2 1 1 1\n1 1 1 2 0 2 1 1 1 0 1 1 2 1 1 0 0 0 2 1 1\n0 0 1 1 1 1 1 1 2 0 1 0 0 1 1 0 1 1 1 1 2\n1 1 0 1 1 1 2 1 1 2 1 1 1 1 1 1 0 1 0 0 0\n2 1 1 1 1 1 1 1 1 1 1 1 1 2 1 1 0 1 1 1 2\n1 0 0 1 1 1 0 0 2 1 1 2 2 1 1 0 0 1 1 1 1\n2 1 0 1 0 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1\n2 0 1 1 1 1 1 1 0 1 2 1 2 1 1 1 2 1 1 0 0\n1 0 1 1 1 1 1 2 1 1 1 1 1 2 0 1 1 1 1 0 1\n1 1 1 1 1 1 1 1 0 1 2 0 1 2 0 1 1 2 0 1 1\n1 0 0 1 1 1 1 1 1 0 2 1 1 1 0 1 1 1 0 1 0\n1 1 1 1 1 1 0 0 1 0 1 2 1 0 1 0 1 0 0 1 1\n1 0 1 0 0 1 1 2 1 2 0 1 1 1 1 1 1 1 0 1 1\n1 1 1 0 2 1 2 0 0 1 1 2 1 1 0 1 1 1 1 0 1\n1 1 1 1 0 1 2 1 1 1 1 0 2 2 1 0 0 0 2 0 2",
+      "output": "-1"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "19 15\n0 1 1 1 0 2 0 0 2 2 1 0 1 1 1\n0 1 1 1 1 1 2 0 0 1 1 1 1 1 2\n1 1 1 1 0 0 1 1 1 1 1 0 2 2 0\n1 0 0 2 0 0 2 0 1 1 1 2 0 1 1\n0 1 1 1 1 0 1 1 1 0 0 1 0 2 1\n0 0 0 1 1 2 1 1 1 1 2 1 1 1 1\n1 2 1 1 2 1 1 2 1 1 1 2 2 1 0\n2 1 2 2 1 0 1 0 2 2 1 1 1 0 1\n1 0 1 1 1 2 1 0 1 1 1 1 2 1 0\n1 1 1 1 1 1 0 0 1 1 2 0 1 1 0\n1 1 0 0 1 2 1 1 0 1 0 2 1 0 1\n1 1 1 0 2 0 1 1 0 1 2 1 1 1 1\n1 1 1 0 1 0 1 1 1 0 2 0 0 1 1\n1 1 0 1 0 1 0 0 0 0 2 1 2 2 0\n0 1 1 0 1 0 1 0 1 0 2 1 1 1 0\n1 0 0 1 0 0 1 1 1 1 2 1 1 2 1\n1 0 2 0 1 1 1 2 1 1 1 1 1 2 0\n1 0 0 1 1 1 2 0 2 0 0 1 0 1 2\n1 1 0 0 0 1 1 1 0 1 0 0 0 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "29 13\n1 0 1 1 1 1 1 2 1 1 0 0 0\n1 1 1 1 2 1 1 1 1 1 1 0 1\n1 1 1 0 1 1 1 1 2 1 1 2 1\n1 1 1 1 0 0 1 0 0 1 1 0 1\n2 1 1 0 0 1 1 2 1 0 2 2 0\n1 1 0 2 1 0 1 0 1 1 1 0 0\n2 1 0 2 1 1 1 0 0 1 1 2 0\n1 2 1 1 1 0 1 1 1 0 1 1 2\n1 1 0 1 1 1 1 1 1 1 1 1 2\n1 1 1 2 2 1 1 0 1 2 1 2 1\n1 0 0 2 0 1 1 1 2 0 1 2 0\n1 0 1 1 1 1 1 1 0 1 0 1 2\n1 0 1 1 2 1 1 1 1 0 1 1 1\n0 0 1 1 1 1 1 0 2 1 2 1 2\n0 0 1 2 1 1 0 1 2 2 1 1 1\n0 1 2 0 0 1 0 1 1 1 0 2 2\n1 1 1 0 2 1 0 1 0 1 1 0 2\n2 0 1 1 1 2 0 1 0 0 0 0 1\n2 0 1 2 1 1 2 1 2 1 2 0 0\n1 1 1 2 2 0 1 1 1 1 0 1 0\n1 2 0 1 2 2 1 1 0 0 1 1 0\n1 1 0 1 1 1 1 2 0 1 1 1 2\n0 1 1 1 2 0 0 2 2 1 0 1 1\n0 1 2 0 1 0 1 1 1 1 1 2 0\n1 1 1 1 1 1 1 2 1 1 0 1 1\n1 0 1 2 2 0 2 0 1 0 1 1 1\n2 1 2 1 0 2 1 0 0 1 1 0 2\n2 1 2 2 0 1 0 0 1 0 1 1 0\n0 1 1 1 1 0 1 1 0 1 1 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "12 30\n2 1 0 1 1 2 1 1 0 2 1 1 1 2 1 2 1 1 1 1 2 1 2 2 2 0 1 2 1 0\n1 1 1 2 1 0 0 1 1 1 1 1 2 2 2 1 1 1 1 2 1 1 1 1 1 2 1 0 1 1\n0 0 2 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 0 0 1 1 1 1 1 2 2 0 1 1\n1 2 1 0 1 1 1 1 1 1 1 1 1 0 1 1 0 1 1 0 1 2 0 0 2 1 2 2 1 2\n1 1 1 2 0 1 1 1 2 1 2 1 0 1 1 0 1 1 2 2 1 1 1 0 2 1 1 1 1 0\n1 2 0 0 0 0 2 2 1 0 2 2 1 1 1 0 2 2 1 1 1 1 1 1 0 0 1 1 1 1\n1 2 1 0 1 1 2 0 1 2 1 1 0 0 2 1 1 1 1 1 1 0 1 1 0 0 2 1 1 1\n1 0 0 1 1 1 0 2 2 2 0 2 0 1 1 1 1 0 0 1 1 2 1 0 0 0 1 1 1 1\n0 1 2 0 0 0 0 1 1 2 1 2 2 0 1 1 1 2 1 1 0 1 0 1 2 0 2 2 0 2\n0 1 1 1 0 0 1 2 0 0 0 0 2 0 1 1 1 1 2 1 1 2 2 1 1 1 1 1 1 1\n0 1 0 1 1 2 2 1 1 0 1 1 0 0 1 1 1 1 0 0 2 2 0 2 2 1 1 1 1 1\n1 1 2 0 0 2 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 0 2 1 1 1",
+      "output": "7"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "17 12\n2 1 0 0 2 0 1 1 2 2 2 2\n2 2 1 1 1 1 0 2 1 1 1 1\n1 1 1 0 1 2 0 1 1 0 1 2\n2 1 1 1 0 1 1 0 2 1 1 1\n2 1 1 1 1 1 1 0 0 1 0 1\n1 1 0 1 1 1 1 1 2 0 1 0\n0 1 1 1 0 0 0 1 0 0 0 1\n1 1 1 0 1 1 0 1 2 2 1 0\n1 2 1 1 1 0 1 1 1 1 2 1\n1 1 1 1 1 1 0 1 1 0 1 1\n1 0 1 0 1 1 1 1 1 0 0 1\n1 2 1 1 1 0 0 0 1 0 0 1\n1 2 1 1 0 1 2 1 2 1 1 0\n1 0 1 2 1 1 2 1 0 1 0 2\n0 0 1 0 1 0 2 1 1 0 2 2\n1 1 1 1 2 0 1 1 1 2 1 0\n1 0 1 2 0 1 1 2 0 1 1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "27 26\n1 1 1 1 1 2 1 1 2 0 0 0 2 1 1 1 0 1 1 1 1 1 2 1 2 1\n0 2 0 0 1 1 0 1 1 0 1 1 1 0 1 2 1 0 1 1 0 2 1 1 1 0\n1 1 1 1 1 1 2 1 2 1 1 1 1 2 1 0 1 2 2 0 1 1 2 2 2 1\n1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 2 1 1 2 1 1 1 0\n1 1 2 1 1 2 1 1 1 1 1 1 2 1 1 1 1 0 0 1 0 1 2 1 1 1\n0 2 0 1 1 0 1 1 0 1 1 0 1 1 1 1 1 1 1 1 1 0 1 0 1 1\n0 2 1 0 1 2 2 2 1 2 1 0 1 1 1 2 0 1 1 1 2 0 0 1 1 0\n0 2 1 1 0 0 0 1 2 1 0 2 1 1 1 1 1 2 2 1 0 0 1 0 2 1\n0 1 1 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 2 1 1 1 1\n1 1 1 1 2 1 0 1 1 1 1 0 2 1 0 0 0 0 0 1 1 0 1 1 0 2\n0 2 2 0 2 1 1 2 1 1 0 1 0 0 0 1 1 1 1 2 0 0 2 2 2 1\n1 1 2 1 0 1 1 1 0 1 1 1 2 2 1 1 2 0 1 2 0 0 0 0 1 1\n1 0 2 1 1 1 2 0 0 1 1 0 1 2 2 2 1 1 1 2 1 1 0 2 1 0\n1 1 1 2 0 1 1 1 1 1 1 2 1 1 1 1 1 1 1 1 1 1 2 1 1 1\n1 1 1 1 2 0 0 1 1 1 1 1 0 0 1 0 1 0 1 1 1 0 1 0 1 2\n1 0 1 1 2 1 2 1 0 1 1 2 0 1 2 2 0 0 1 0 1 2 1 1 0 2\n1 1 1 1 1 0 1 2 1 0 0 0 2 2 2 1 1 0 1 0 1 1 1 0 1 1\n2 1 1 2 0 1 2 2 2 2 1 1 0 0 0 0 1 1 1 1 1 1 1 1 0 0\n0 0 2 1 0 0 2 0 1 0 1 1 0 2 1 1 1 2 1 1 2 2 1 1 0 1\n1 1 1 1 1 1 1 1 1 1 2 1 2 2 0 1 2 0 2 1 1 2 1 0 1 1\n1 1 2 2 1 1 0 1 2 1 0 1 1 1 1 1 2 1 1 0 1 2 1 1 1 1\n1 1 1 1 2 0 0 0 2 0 0 0 1 2 1 0 1 1 1 1 1 2 1 1 2 1\n1 1 1 2 1 1 0 1 1 0 1 1 1 0 2 1 0 1 1 1 1 1 1 1 0 0\n0 0 0 1 1 2 1 1 1 0 0 0 2 0 0 1 1 1 1 2 1 1 0 1 1 1\n0 1 0 1 1 0 0 1 0 1 0 1 0 1 1 1 0 1 1 1 0 1 2 0 1 1\n1 0 0 1 2 0 1 1 1 2 1 0 1 2 0 1 1 1 1 1 0 1 1 0 1 2\n2 2 0 1 0 1 0 1 1 0 1 1 1 1 2 2 1 0 1 1 1 0 1 0 0 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "13 12\n1 1 0 1 2 1 1 1 0 1 2 1\n1 1 2 2 0 0 1 1 1 0 2 2\n1 1 2 0 2 0 1 1 2 1 1 0\n1 1 1 1 0 1 1 1 2 0 1 1\n1 1 1 1 0 2 1 1 1 1 1 2\n0 1 1 1 0 1 0 0 0 1 1 1\n2 1 1 1 1 2 0 2 0 1 0 1\n0 0 0 2 2 1 1 0 1 2 1 2\n0 0 1 1 1 1 1 0 1 1 0 1\n1 1 1 0 1 1 0 1 1 1 1 2\n1 1 1 2 1 1 0 1 1 0 2 0\n0 1 1 0 1 1 1 1 0 0 1 1\n2 0 1 0 0 1 1 1 1 1 2 1",
+      "output": "5"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minTimeToSpread(vector<vector<int>>& grid) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int r, c; if (!(cin >> r >> c)) return 0;\n    vector<vector<int>> g(r, vector<int>(c)); for (int i = 0; i < r; i++) for (int j = 0; j < c; j++) cin >> g[i][j];\n    Solution sol;\n    cout << sol.minTimeToSpread(g) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minTimeToSpread(int** grid, int gridSize, int* gridColSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int r, c; if (scanf(\"%d %d\", &r, &c) != 2) return 0;\n    int** g = (int**)malloc(sizeof(int*)*(r>0?r:1)); int* cs = (int*)malloc(sizeof(int)*(r>0?r:1));\n    for (int i=0;i<r;i++){cs[i]=c;g[i]=(int*)malloc(sizeof(int)*(c>0?c:1));for(int j=0;j<c;j++)scanf(\"%d\",&g[i][j]);}\n    printf(\"%d\\n\", minTimeToSpread(g, r, cs));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minTimeToSpread(int[][] grid) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int r = sc.nextInt(), c = sc.nextInt(); int[][] g = new int[r][c];\n        for (int i=0;i<r;i++) for (int j=0;j<c;j++) g[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minTimeToSpread(g));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minTimeToSpread(self, grid: list[list[int]]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    r = next(it); c = next(it)\n    g = [[next(it) for _ in range(c)] for _ in range(r)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minTimeToSpread if sol and hasattr(sol, 'minTimeToSpread') else globals().get('minTimeToSpread')\n    print(fn(g))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minTimeToSpread(grid) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const r = tokens[idx++], c = tokens[idx++]; const g = []; for (let i=0;i<r;i++){g.push(tokens.slice(idx,idx+c));idx+=c;}\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minTimeToSpread === 'function') ? sol.minTimeToSpread.bind(sol) : (typeof minTimeToSpread === 'function' ? minTimeToSpread : null);\n    if (fn) console.log(fn(g));\n}\nmain();\n"
+    }
+  }
+}

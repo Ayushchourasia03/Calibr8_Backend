@@ -1,0 +1,243 @@
+{
+  "slug": "shortest-subarray-with-sum-at-least-k",
+  "title": "Shortest Subarray with Sum at Least K",
+  "difficulty": "Hard",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Prefix Sum",
+    "Monotonic Queue"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "nums may contain negative values. Return the length of the shortest non-empty contiguous subarray whose sum is at least k, or -1 if there is none.\n\nInput Format:\nFirst line: n k\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer shortest length or -1",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [3, -2, 5], k = 6",
+      "output": "3",
+      "explanation": "Only the whole array reaches 6."
+    },
+    {
+      "order": 1,
+      "input": "nums = [7, -1, 1], k = 7",
+      "output": "1",
+      "explanation": "7 alone is enough."
+    },
+    {
+      "order": 2,
+      "input": "nums = [-1, -2], k = 1",
+      "output": "-1",
+      "explanation": "No subarray has a positive sum."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3 6\n3 -2 5",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "3 7\n7 -1 1",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 1\n-1 -2",
+      "output": "-1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5 167\n84 -37 32 40 95",
+      "output": "3"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "11 14\n89 96 -46 96 89 -17 77 44 13 -36 91",
+      "output": "1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "23 128\n65 92 -10 43 -6 49 -1 -33 32 -50 60 43 56 93 31 -2 -21 10 -29 -46 86 35 -37",
+      "output": "2"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "21 271\n5 -18 -8 74 69 57 69 77 1 87 20 93 99 75 75 -46 -14 95 65 74 -17",
+      "output": "4"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "18 64\n95 89 -23 17 80 96 -18 27 68 45 31 11 25 78 -46 -20 -22 30",
+      "output": "1"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "8 148\n44 16 68 -16 68 -3 93 -33",
+      "output": "3"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "6 48\n56 63 72 79 2 41",
+      "output": "1"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "8 295\n66 14 -45 87 24 85 91 53",
+      "output": "5"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "18 181\n-31 91 30 92 1 -6 92 62 -21 86 34 17 -28 85 -44 80 60 -14",
+      "output": "3"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "9 169\n88 20 6 31 80 64 15 57 31",
+      "output": "3"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "9 375\n-46 77 59 42 58 -19 76 -7 19",
+      "output": "-1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "24 343\n-33 16 47 99 63 38 37 85 -18 67 58 47 78 -49 81 100 -28 61 -8 44 93 -44 -1 79",
+      "output": "6"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "106 298\n10 7 99 -36 -45 43 11 48 79 38 46 42 -49 9 6 42 95 78 -17 43 99 56 87 59 57 21 31 65 13 -46 54 40 -22 -14 15 -50 76 12 49 31 7 -2 -23 68 28 -38 37 69 -18 -24 59 70 24 -16 13 -2 94 40 52 1 66 60 26 -23 86 65 -21 -22 -47 -44 33 17 7 1 37 -42 14 -39 16 56 -36 56 68 42 94 -23 75 -40 62 -26 49 -41 81 -21 47 75 95 -5 -41 -7 39 26 -15 42 42 0",
+      "output": "4"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "184 291\n83 -15 27 -33 -4 33 -44 67 -4 17 66 10 1 77 23 4 -47 15 8 65 80 -18 -47 37 83 -39 -6 -26 9 20 -13 28 80 -18 -1 -22 46 78 1 47 69 -26 -4 45 45 75 78 73 6 -17 98 38 -23 85 -11 98 33 -10 67 -35 46 18 12 4 -24 12 2 21 92 61 58 -20 99 62 93 98 -44 75 -25 -30 85 -36 44 -7 34 62 -23 -40 38 82 -24 3 74 25 -12 40 18 -50 100 88 -24 5 14 -38 69 81 53 33 42 -38 32 -23 7 4 20 -10 61 -24 6 -46 -4 95 16 57 -48 3 20 87 -28 90 48 78 1 89 86 33 16 21 90 0 90 -3 69 92 19 -37 42 -4 27 43 47 57 4 79 98 79 77 -13 21 -32 35 83 47 100 31 39 71 31 23 65 37 -19 -24 68 14 33 38 -34 -34 34 66 29 99 41",
+      "output": "4"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "75 162\n49 6 31 94 8 -24 72 2 -12 20 92 36 99 38 73 -17 93 94 -34 -10 51 -6 -45 -45 98 39 22 4 43 74 52 50 66 60 84 63 -46 -24 76 31 58 66 72 -36 28 84 49 37 76 -15 -41 -43 16 38 89 -17 -23 4 53 40 93 -29 82 35 -38 -6 -10 16 89 4 12 22 -17 72 21",
+      "output": "2"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "208 308\n-7 32 76 22 42 92 90 3 97 -23 72 44 -20 25 60 38 94 -11 -17 74 -4 44 -3 -6 -34 -28 88 88 79 0 57 76 -13 2 -10 36 28 -12 -16 63 -24 38 56 -22 78 -32 -9 2 -3 -31 -7 48 88 25 -18 -40 90 20 8 84 40 83 -1 65 85 -9 12 -11 -4 -41 68 50 -49 59 33 53 13 75 63 -13 87 -37 52 54 -27 99 22 83 24 44 -21 -21 -36 52 28 -6 98 77 -41 -29 -21 -50 92 73 21 -47 70 84 14 97 56 28 -41 -38 36 28 92 68 96 -39 40 58 9 75 72 6 38 25 88 88 -6 -10 -5 -3 36 47 51 60 45 31 67 100 53 37 62 6 15 -26 -36 -27 -43 52 -23 48 73 64 39 54 77 49 58 52 14 -29 46 69 -43 -5 81 89 -49 -4 65 9 -10 -42 34 36 96 -34 -3 90 42 16 -2 -24 -42 81 52 13 43 -11 -38 46 -39 60 -34 73 -10 43 22 27 50 75 -39 65 -43 68",
+      "output": "5"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "196 29\n-27 -7 -21 32 -40 70 -14 79 20 -44 55 16 -10 97 -3 46 -37 17 24 4 48 -27 -46 -15 -37 54 68 66 43 70 -14 57 -13 -37 -16 99 -1 86 -3 -36 -22 -38 51 57 -29 54 8 78 40 -29 22 92 -32 -29 -19 47 31 16 3 -26 41 1 29 23 63 3 67 76 75 42 -46 -32 -36 64 -48 -10 43 26 85 65 -50 -29 46 54 -33 33 77 -30 -45 36 46 63 47 77 68 76 16 7 -32 -12 30 21 -45 98 78 69 29 -17 -36 56 -39 -19 95 -17 14 -5 41 -47 84 91 6 28 84 18 7 94 75 -50 5 88 13 95 84 62 -32 36 82 78 10 64 97 69 74 0 11 41 -19 -45 -42 90 19 -38 -35 54 63 -15 22 29 -32 33 76 -27 56 -8 85 9 -20 39 4 36 -17 -29 53 18 48 44 27 95 -18 63 19 -2 69 19 32 17 -14 -26 45 41 62 7 14 64 91 -36",
+      "output": "1"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "58 233\n3 38 -12 29 94 60 51 40 58 84 64 14 37 82 -1 96 -9 64 69 -38 68 5 29 16 15 57 95 74 89 81 3 -27 67 90 -8 -13 97 93 6 0 76 -11 77 38 1 12 51 2 16 29 53 79 -22 -41 83 25 35 -36",
+      "output": "3"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "281 124\n9 49 2 56 73 71 88 -16 -45 -7 -8 96 18 -18 67 20 10 93 -45 43 93 -33 78 100 48 31 13 14 -28 11 41 -41 95 -38 -40 26 95 -14 13 86 -9 0 80 -49 47 30 70 36 36 48 21 49 42 57 50 47 66 -26 85 -36 77 79 58 57 -31 1 -38 -46 77 -36 71 50 -15 63 45 -25 -29 2 15 76 32 -13 33 -43 6 0 -8 92 28 9 -42 36 93 98 70 68 -8 -19 19 17 -15 -43 78 79 76 -10 -35 6 -4 -36 21 50 87 -39 3 -40 -1 75 42 93 -8 63 53 -31 10 48 -48 50 55 -42 71 48 -46 40 -34 67 11 56 71 60 -27 36 94 84 -28 -48 22 55 56 81 1 54 71 75 36 -17 66 -43 73 -25 35 71 -19 -16 -6 -37 83 52 47 93 -6 37 -2 81 -19 75 44 33 -44 45 81 93 86 -28 -12 -1 29 32 -8 55 83 36 91 98 -4 19 -19 53 -12 66 49 98 -30 16 -35 14 71 -15 39 61 52 -12 0 10 28 -12 -25 -50 5 96 68 17 -21 43 65 51 -15 1 -35 7 -39 -20 90 77 86 -45 14 -50 40 -3 -18 -21 30 49 63 8 -26 84 23 53 90 36 69 21 96 23 85 33 48 35 19 99 93 -37 2 51 -21 -3 80 54 56 59 28 -28 -10 47 87 83 37 84 30",
+      "output": "2"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "58 205\n47 15 -9 58 73 -39 80 58 30 82 -25 -13 25 -25 49 44 10 44 88 25 38 16 6 -42 57 63 56 -10 -42 -48 74 50 51 23 54 -22 55 89 16 -32 2 -32 9 -33 17 -41 -36 73 45 33 12 44 20 71 -14 39 -41 1",
+      "output": "4"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "173 295\n-32 -42 3 38 2 7 83 12 52 93 52 -40 71 -38 96 19 85 -38 2 12 35 -28 -11 99 8 -2 55 -36 40 85 60 1 68 -30 -47 61 34 -24 1 53 63 35 36 -10 13 69 -47 93 67 50 77 -39 90 31 81 67 73 38 -11 -8 91 66 55 36 55 -27 -39 -44 12 36 82 35 5 -39 51 95 10 14 29 -46 96 48 -33 21 54 24 95 14 54 -36 -46 8 8 19 28 65 19 7 72 15 -19 88 45 83 15 49 -31 85 49 -5 -11 84 -6 -11 63 -5 98 15 40 47 8 -14 53 -24 94 41 -26 -11 46 24 42 77 16 -22 -37 57 -4 10 47 -1 72 81 77 27 31 -34 14 -11 -24 11 -24 10 60 -6 23 88 6 96 10 -27 60 32 92 -12 74 -49 -43 14 70 -10 29 -44 -22",
+      "output": "5"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "230 143\n44 16 -21 85 -39 74 -33 9 91 -47 12 -11 10 -43 22 77 -1 -20 98 2 45 -11 47 46 45 -25 -32 47 0 70 44 -22 60 53 89 99 23 52 83 -5 64 100 49 15 89 -32 -21 91 10 21 50 17 96 81 -49 -4 -17 -31 58 18 -48 6 14 -2 -37 88 -39 42 -15 58 54 -9 45 77 98 98 -4 11 -4 91 67 87 71 92 -7 96 46 78 3 80 54 98 11 2 -28 -42 61 60 74 64 -37 -35 -27 -48 39 -19 -19 22 84 16 -27 92 43 75 -46 40 40 -39 59 8 16 98 37 76 4 78 95 -27 21 51 63 23 76 -20 31 32 91 -21 -39 -39 27 19 -16 82 79 28 3 -9 94 87 -36 2 -26 35 70 -20 -17 57 -25 -20 79 -13 70 92 -8 39 60 -17 -14 3 -20 24 33 10 -30 23 -22 -21 -23 87 11 10 -18 26 21 -29 51 77 81 22 -21 43 -17 88 -2 2 -15 -42 -9 60 0 53 -37 -45 82 85 47 3 -40 -44 -4 26 -45 51 -22 94 38 55 9 -35 54 8 45 46 48 -40 -41 -50 28 35",
+      "output": "2"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "61 269\n-3 49 -29 39 84 -6 49 84 60 -21 88 -27 88 -42 67 -30 99 49 -41 86 39 7 -21 0 -49 -38 -28 -8 99 -5 64 43 31 -24 47 42 26 47 -18 -2 -26 61 37 -47 -27 -36 4 70 12 88 51 62 100 -33 63 42 89 -10 -36 47 26",
+      "output": "4"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "297 275\n-49 47 42 68 -30 -28 54 24 57 -31 58 -11 3 83 27 96 -49 84 73 -38 55 75 91 -4 -22 68 84 74 43 92 -16 -32 -13 28 66 45 67 64 84 74 95 -29 -31 -1 21 -17 -10 -8 -20 52 -27 -39 14 33 85 -50 44 63 -25 45 74 -21 69 86 50 -1 91 -28 61 71 10 51 67 26 87 28 67 -1 23 41 -36 -1 -24 -5 -27 -31 65 -33 -4 61 -9 -18 92 -25 3 58 86 24 75 -22 67 -12 -39 45 58 -11 96 97 63 5 30 84 66 48 37 -5 54 -44 98 -38 17 15 1 47 63 68 -34 39 94 57 44 24 -11 40 22 19 -27 -15 -27 -17 93 28 92 60 43 59 27 30 16 -7 60 19 -39 -5 16 11 -37 99 19 -23 -32 91 93 54 -34 77 82 -46 -7 -49 -9 -23 -50 99 22 4 4 82 40 -4 4 7 81 94 -40 32 42 4 83 61 -49 69 -43 9 85 -3 74 27 -14 7 -27 92 -37 -26 45 97 -36 49 -43 59 83 78 99 3 95 13 -33 -26 77 65 -29 100 36 5 54 35 100 67 25 46 -15 52 42 -28 -3 80 44 58 93 -31 -40 -30 84 -9 20 63 -6 76 62 85 -41 -11 90 63 -26 25 2 -18 -14 7 69 68 -14 -17 3 27 41 7 78 19 11 91 -33 -14 37 37 22 44 76 1 -3 -10 -24 83 14 -49 97 10 47 3 -39 -1 92 -50 0 20 83",
+      "output": "4"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "193 192\n-22 -11 19 -45 82 -15 18 6 49 -2 34 -10 -22 99 33 -48 -41 78 69 18 93 29 -10 9 56 67 85 -7 100 34 -41 75 -25 82 99 41 7 69 14 -29 -7 76 47 96 71 70 70 9 43 30 -33 -21 47 -10 27 31 22 53 33 40 32 31 77 80 36 72 2 -38 29 20 -33 -18 -28 21 24 -46 59 34 74 -43 64 78 -44 -44 47 22 86 -2 30 46 38 17 98 76 96 -26 -41 -15 75 47 -45 -6 55 5 71 -15 -17 -15 47 92 -20 54 -39 -7 46 -49 59 -36 28 100 43 -20 -30 59 -3 -8 -27 -26 52 12 66 51 -10 42 48 75 55 59 21 -39 10 17 -9 97 35 8 97 0 -2 7 57 -10 8 25 77 -47 56 28 80 -15 78 53 25 62 -18 -36 55 -6 -22 -35 9 63 95 8 -27 29 41 67 -27 17 25 88 -37 -5 6 -13 81 47 15 -44 2 60 12",
+      "output": "3"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "138 344\n47 29 65 77 85 25 -32 50 -27 15 87 58 84 95 -25 -7 98 97 45 30 57 -49 58 85 37 91 -26 43 91 37 -12 65 5 21 91 2 -17 66 -33 19 84 -38 -50 40 39 71 1 25 68 -36 66 -21 35 44 70 -34 31 68 -47 16 -36 94 43 -42 -35 97 -9 61 -1 -50 98 24 -10 -7 20 -18 -36 53 -27 91 84 78 86 21 7 14 88 -16 89 55 38 3 11 31 -18 47 -15 42 66 70 55 -33 -20 97 -8 39 90 60 76 31 33 63 33 82 91 -43 -30 28 -36 21 77 30 48 51 -48 58 65 93 6 35 62 40 -7 85 77 46 48 50",
+      "output": "5"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "61 219\n-22 55 33 -32 -19 16 -35 81 -11 84 93 38 -33 -9 79 19 -46 -11 -38 10 -3 54 75 18 26 -43 31 60 69 -1 30 97 21 85 -12 -15 28 19 94 -30 45 14 46 73 -13 -41 46 33 25 3 -43 17 -42 19 -48 95 -20 -30 26 -48 73",
+      "output": "4"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int shortestSubarray(vector<int>& nums, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k;\n    if (!(cin >> n >> k)) return 0;\n    vector<int> nums(n);\n    for (int i = 0; i < n; i++) cin >> nums[i];\n    Solution sol;\n    cout << sol.shortestSubarray(nums, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int shortestSubarray(int* nums, int numsSize, int k) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n",
+      "footer": "\nint main() {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int) * (n > 0 ? n : 1));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", shortestSubarray(a, n, k));\n    free(a);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int shortestSubarray(int[] nums, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.shortestSubarray(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def shortestSubarray(self, nums: list[int], k: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = map(int, tokens)\n    n = next(it)\n    k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.shortestSubarray if sol and hasattr(sol, 'shortestSubarray') else globals().get('shortestSubarray')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    shortestSubarray(nums, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++];\n    const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.shortestSubarray === 'function') ? sol.shortestSubarray.bind(sol) : (typeof shortestSubarray === 'function' ? shortestSubarray : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

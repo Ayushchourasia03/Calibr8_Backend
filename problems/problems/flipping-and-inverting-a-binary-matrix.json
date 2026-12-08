@@ -1,0 +1,243 @@
+{
+  "slug": "flipping-and-inverting-a-binary-matrix",
+  "title": "Flipping and Inverting a Binary Matrix",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Matrix",
+    "Two Pointers"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "image contains only 0s and 1s. Reverse every row (left becomes right), then change every 0 into 1 and every 1 into 0. Return the result written row by row as a single list.\n\nInput Format:\nFirst line: r c\nNext r lines: c space-separated bits\n\nOutput Format:\nr*c space-separated bits",
+  "examples": [
+    {
+      "order": 0,
+      "input": "image = [[1, 0], [0, 0]]",
+      "output": "1 0 1 1",
+      "explanation": "Row [1, 0] becomes [0, 1] and then [1, 0]."
+    },
+    {
+      "order": 1,
+      "input": "image = [[1]]",
+      "output": "0",
+      "explanation": "A single 1 becomes 0."
+    },
+    {
+      "order": 2,
+      "input": "image = [[1, 1, 0], [0, 1, 0]]",
+      "output": "1 0 0 1 0 1",
+      "explanation": "Reversed rows [0, 1, 1] and [0, 1, 0], then inverted."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2 2\n1 0\n0 0",
+      "output": "1 0 1 1"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "1 1\n1",
+      "output": "0"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 3\n1 1 0\n0 1 0",
+      "output": "1 0 0 1 0 1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "5 5\n1 0 0 0 1\n0 0 0 1 0\n0 1 1 0 1\n1 1 0 0 1\n1 0 1 0 1",
+      "output": "0 1 1 1 0 1 0 1 1 1 0 1 0 0 1 0 1 1 0 0 0 1 0 1 0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "3 3\n1 1 1\n0 0 0\n0 0 0",
+      "output": "0 0 0 1 1 1 1 1 1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "6 6\n1 1 1 0 1 1\n1 0 0 1 1 1\n1 1 1 1 1 0\n0 0 1 0 1 0\n1 1 1 0 0 0\n0 1 1 0 0 1",
+      "output": "0 0 1 0 0 0 0 0 0 1 1 0 1 0 0 0 0 0 1 0 1 0 1 1 1 1 1 0 0 0 0 1 1 0 0 1"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "6 6\n1 1 0 0 0 1\n0 1 0 0 0 0\n0 0 0 0 0 1\n0 1 0 0 1 1\n1 1 1 1 0 1\n1 1 1 0 1 0",
+      "output": "0 1 1 1 0 0 1 1 1 1 0 1 0 1 1 1 1 1 0 0 1 1 0 1 0 1 0 0 0 0 1 0 1 0 0 0"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "3 3\n1 1 0\n1 0 1\n1 1 0",
+      "output": "1 0 0 0 1 0 1 0 0"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "6 6\n1 0 0 0 0 0\n0 0 1 0 0 0\n0 0 0 1 1 1\n1 0 0 0 1 1\n1 1 1 1 0 0\n0 1 1 0 0 1",
+      "output": "1 1 1 1 1 0 1 1 1 0 1 1 0 0 0 1 1 1 0 0 1 1 1 0 1 1 0 0 0 0 0 1 1 0 0 1"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "2 2\n0 0\n0 0",
+      "output": "1 1 1 1"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "6 6\n1 0 0 0 1 1\n1 1 1 1 0 1\n0 1 0 1 1 1\n1 1 0 0 1 1\n1 0 0 0 1 0\n0 1 0 0 0 1",
+      "output": "0 0 1 1 1 0 0 1 0 0 0 0 0 0 0 1 0 1 0 0 1 1 0 0 1 0 1 1 1 0 0 1 1 1 0 1"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "6 6\n1 1 0 1 1 0\n1 0 0 1 1 0\n0 0 1 0 0 0\n1 1 1 0 1 0\n0 0 0 0 0 0\n0 1 0 0 1 1",
+      "output": "1 0 0 1 0 0 1 0 0 1 1 0 1 1 1 0 1 1 1 0 1 0 0 0 1 1 1 1 1 1 0 0 1 1 0 1"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "5 5\n0 0 1 0 0\n1 0 1 1 0\n1 0 0 0 0\n0 1 0 0 1\n0 0 0 1 0",
+      "output": "1 1 0 1 1 1 0 0 1 0 1 1 1 1 0 0 1 1 0 1 1 0 1 1 1"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "5 5\n0 1 0 0 1\n1 1 0 0 1\n1 0 0 0 1\n1 0 0 0 0\n0 1 0 0 0",
+      "output": "0 1 1 0 1 0 1 1 0 0 0 1 1 1 0 1 1 1 1 0 1 1 1 0 1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "5 5\n0 1 0 0 0\n1 1 1 0 0\n1 1 0 1 0\n0 0 0 0 1\n0 1 1 1 1",
+      "output": "1 1 1 0 1 1 1 0 0 0 1 0 1 0 0 0 1 1 1 1 0 0 0 0 1"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "15 15\n1 1 1 0 0 0 0 0 1 0 0 0 0 1 1\n0 1 0 1 0 0 1 1 1 0 1 1 1 0 0\n0 1 1 0 0 0 0 1 0 1 0 1 1 1 0\n0 0 0 0 1 0 0 0 0 0 1 0 1 0 0\n0 0 1 0 0 0 0 0 0 0 1 1 1 0 0\n0 1 1 1 1 1 1 0 1 1 1 0 0 1 0\n0 0 0 0 1 1 1 1 0 0 0 1 1 1 0\n0 0 0 1 0 1 1 0 1 1 1 1 0 0 1\n0 0 0 0 1 0 0 0 0 0 1 0 0 1 0\n1 1 0 0 0 0 0 0 1 0 1 0 0 1 0\n0 0 1 1 0 1 0 0 1 0 0 0 0 1 0\n0 0 0 1 0 0 1 0 0 1 0 1 0 0 1\n1 1 1 0 1 1 0 0 1 0 0 1 0 1 0\n1 0 1 0 1 0 0 0 0 1 1 0 1 1 1\n1 0 0 0 1 0 0 1 1 0 1 0 1 0 1",
+      "output": "0 0 1 1 1 1 0 1 1 1 1 1 0 0 0 1 1 0 0 0 1 0 0 0 1 1 0 1 0 1 1 0 0 0 1 0 1 0 1 1 1 1 0 0 1 1 1 0 1 0 1 1 1 1 1 0 1 1 1 1 1 1 0 0 0 1 1 1 1 1 1 1 0 1 1 1 0 1 1 0 0 0 1 0 0 0 0 0 0 1 1 0 0 0 1 1 1 0 0 0 0 1 1 1 1 0 1 1 0 0 0 0 1 0 0 1 0 1 1 1 1 0 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 1 0 1 0 1 1 1 1 1 1 0 0 1 0 1 1 1 1 0 1 1 0 1 0 0 1 1 0 1 1 0 1 0 1 1 0 1 1 0 1 1 1 1 0 1 0 1 1 0 1 1 0 0 1 0 0 0 0 0 0 1 0 0 1 1 1 1 0 1 0 1 0 0 1 0 1 0 1 0 0 1 1 0 1 1 1 0"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "20 20\n1 1 1 0 1 0 1 1 0 1 0 0 1 1 1 0 1 0 0 0\n1 0 0 1 1 1 1 0 0 1 0 1 1 0 1 1 1 0 0 1\n1 1 1 1 0 0 1 0 0 0 0 1 0 0 1 1 0 0 0 1\n0 1 0 0 0 1 1 1 1 1 0 0 0 1 0 0 1 1 0 1\n1 1 0 0 1 1 0 1 1 0 1 1 0 0 1 0 1 1 1 0\n1 1 0 1 1 0 0 1 0 0 0 0 0 0 0 1 1 0 1 1\n1 1 1 1 0 1 1 1 0 1 1 0 0 1 0 0 1 0 0 1\n1 1 1 1 1 1 0 1 1 1 1 0 0 1 0 0 0 0 1 1\n0 0 1 0 1 0 0 0 0 1 0 0 1 0 1 0 1 1 1 0\n0 0 1 0 1 0 1 1 0 1 0 1 1 1 0 1 0 0 1 1\n0 0 1 0 0 0 1 0 1 1 1 0 1 1 0 1 0 1 0 0\n0 0 1 1 1 0 0 0 1 0 1 0 0 1 0 1 1 0 0 0\n1 1 1 1 1 0 1 0 0 1 1 0 0 0 0 1 1 1 0 0\n1 0 1 0 0 1 1 1 0 1 1 1 0 0 0 1 1 0 0 1\n0 0 1 0 1 0 0 1 1 0 0 1 0 1 0 1 1 0 0 1\n1 1 0 0 0 1 1 0 1 1 0 1 0 0 0 1 0 1 0 1\n0 0 1 0 0 1 1 1 1 0 1 1 0 0 0 1 0 0 1 0\n0 0 1 1 0 0 0 0 1 1 0 1 0 0 0 0 0 1 1 1\n1 0 0 1 1 0 0 1 0 1 1 1 0 0 1 1 1 1 1 0\n0 0 0 0 1 0 0 0 0 1 1 1 0 0 1 0 0 1 0 0",
+      "output": "1 1 1 0 1 0 0 0 1 1 0 1 0 0 1 0 1 0 0 0 0 1 1 0 0 0 1 0 0 1 0 1 1 0 0 0 0 1 1 0 0 1 1 1 0 0 1 1 0 1 1 1 1 0 1 1 0 0 0 0 0 1 0 0 1 1 0 1 1 1 0 0 0 0 0 1 1 1 0 1 1 0 0 0 1 0 1 1 0 0 1 0 0 1 0 0 1 1 0 0 0 0 1 0 0 1 1 1 1 1 1 1 0 1 1 0 0 1 0 0 0 1 1 0 1 1 0 1 1 0 0 1 0 0 0 1 0 0 0 0 0 0 1 1 1 1 0 1 1 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 1 0 1 1 0 1 1 1 1 0 1 0 1 1 0 0 1 1 0 1 0 0 0 1 0 1 0 0 1 0 1 0 1 1 1 1 0 1 0 1 0 0 1 0 0 0 1 0 1 1 1 0 1 1 1 1 1 0 0 1 0 1 1 0 1 0 1 1 1 0 0 0 1 1 1 1 0 0 0 1 1 1 1 0 0 1 1 0 1 0 0 0 0 0 0 1 1 0 0 1 1 1 0 0 0 1 0 0 0 1 1 0 1 0 0 1 1 0 0 1 0 1 0 1 1 0 0 1 1 0 1 0 1 1 0 1 0 1 0 1 1 1 0 1 0 0 1 0 0 1 1 1 0 0 1 0 1 1 0 1 1 1 0 0 1 0 0 0 0 1 1 0 1 1 0 0 0 1 1 1 1 1 0 1 0 0 1 1 1 1 0 0 1 1 1 0 0 0 0 0 1 1 0 0 0 1 0 1 1 0 0 1 1 0 1 1 0 1 1 0 1 1 0 0 0 1 1 1 1 0 1 1 1 1"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "14 14\n1 1 1 1 0 1 0 1 0 1 1 1 1 1\n1 1 1 1 1 0 0 0 0 0 1 1 1 0\n1 1 0 0 1 1 0 0 1 0 1 1 1 0\n0 0 1 1 0 0 1 0 1 0 1 1 0 0\n0 0 1 0 0 1 0 0 0 0 1 0 1 0\n1 0 0 0 0 0 0 1 1 0 1 0 1 0\n0 0 0 1 1 0 0 0 1 1 1 1 0 1\n0 1 1 0 0 0 0 1 1 0 1 0 1 1\n0 1 0 1 1 1 1 1 0 1 0 1 1 1\n0 1 1 1 1 1 1 1 1 1 1 1 0 0\n1 0 1 1 0 0 1 1 1 0 0 1 1 1\n1 1 1 1 0 0 0 0 0 1 0 1 0 1\n0 1 0 1 0 1 0 1 0 1 0 1 0 1\n0 1 1 1 0 0 0 0 1 0 0 0 0 1",
+      "output": "0 0 0 0 0 1 0 1 0 1 0 0 0 0 1 0 0 0 1 1 1 1 1 0 0 0 0 0 1 0 0 0 1 0 1 1 0 0 1 1 0 0 1 1 0 0 1 0 1 0 1 1 0 0 1 1 1 0 1 0 1 1 1 1 0 1 1 0 1 1 1 0 1 0 1 0 0 1 1 1 1 1 1 0 0 1 0 0 0 0 1 1 1 0 0 1 1 1 0 0 1 0 1 0 0 1 1 1 1 0 0 1 0 0 0 1 0 1 0 0 0 0 0 1 0 1 1 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 1 0 0 0 1 1 0 0 1 0 0 1 0 1 0 1 1 1 1 1 0 0 0 0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 1 1 1 0 1 1 1 1 0 0 0 1"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "19 19\n0 0 0 1 1 0 0 0 0 0 1 0 0 1 1 1 1 1 1\n0 0 1 0 1 0 1 0 1 0 1 1 1 1 1 0 0 0 0\n0 1 0 0 1 1 1 0 1 0 1 1 1 1 0 0 0 1 1\n1 0 0 0 0 1 0 0 1 0 1 1 1 1 1 1 0 0 1\n0 0 1 1 0 1 0 0 1 0 0 1 1 0 1 0 0 0 1\n0 0 1 0 0 0 0 1 1 1 1 0 0 1 1 1 1 1 0\n1 1 1 0 0 1 0 1 0 1 1 1 1 1 1 0 1 0 0\n1 1 0 0 0 1 1 0 0 0 1 0 1 1 0 1 1 1 0\n0 1 0 0 0 1 1 0 1 1 1 0 1 1 0 1 1 1 1\n0 0 1 1 1 1 1 0 0 0 0 0 0 1 1 1 1 1 1\n1 1 0 0 0 1 1 0 0 0 0 0 1 0 1 0 0 0 1\n1 1 0 0 0 1 0 0 0 1 1 0 0 0 1 0 0 0 0\n1 1 0 1 0 0 0 0 1 1 1 1 1 1 0 0 0 1 0\n1 1 1 0 0 1 1 0 0 1 1 1 0 0 0 0 0 1 1\n0 0 0 0 0 1 1 1 0 0 0 1 0 1 1 0 1 1 0\n1 1 1 0 1 0 0 1 1 0 1 0 1 1 0 0 1 0 0\n0 1 1 0 0 1 0 0 1 0 1 0 1 1 1 0 0 1 1\n1 0 1 1 1 0 1 1 1 1 0 1 1 0 1 1 0 0 1\n1 0 0 0 1 0 0 1 0 0 1 0 0 1 1 0 0 0 1",
+      "output": "0 0 0 0 0 0 1 1 0 1 1 1 1 1 0 0 1 1 1 1 1 1 1 0 0 0 0 0 1 0 1 0 1 0 1 0 1 1 0 0 1 1 1 0 0 0 0 1 0 1 0 0 0 1 1 0 1 0 1 1 0 0 0 0 0 0 1 0 1 1 0 1 1 1 1 0 0 1 1 1 0 1 0 0 1 1 0 1 1 0 1 0 0 1 1 1 0 0 0 0 0 1 1 0 0 0 0 1 1 1 1 0 1 1 1 1 0 1 0 0 0 0 0 0 1 0 1 0 1 1 0 0 0 1 0 0 0 1 0 0 1 0 1 1 1 0 0 1 1 1 0 0 0 0 0 0 1 0 0 1 0 0 0 1 0 0 1 1 1 0 1 0 0 0 0 0 0 1 1 1 1 1 1 0 0 0 0 0 1 1 0 1 1 1 0 1 0 1 1 1 1 1 0 0 1 1 1 0 0 1 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1 1 0 0 1 0 1 1 1 0 0 0 0 0 0 1 1 1 1 0 1 0 0 0 0 1 1 1 1 1 0 0 0 1 1 0 0 1 1 0 0 0 1 0 0 1 0 0 1 0 1 1 1 0 0 0 1 1 1 1 1 1 1 0 1 1 0 0 1 0 1 0 0 1 1 0 1 0 0 0 0 0 1 1 0 0 0 1 0 1 0 1 1 0 1 1 0 0 1 0 1 1 0 0 1 0 0 1 0 0 0 0 1 0 0 0 1 0 0 1 1 1 0 0 1 1 0 1 1 0 1 1 0 1 1 1 0"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "16 16\n1 0 1 1 1 1 1 0 1 1 1 0 1 0 0 0\n1 0 1 0 0 1 1 0 0 0 1 1 0 0 1 0\n0 1 0 1 1 0 0 1 1 0 1 1 0 0 0 1\n0 0 0 0 1 0 0 0 1 1 1 0 1 1 1 0\n0 0 1 1 1 0 1 0 0 1 1 1 1 0 1 0\n0 1 0 1 1 1 1 1 1 0 1 1 0 1 1 0\n0 1 0 0 1 0 0 0 0 0 1 0 1 0 0 1\n0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0\n1 0 0 1 0 0 0 0 0 0 0 0 1 1 0 0\n1 0 1 1 1 0 1 1 1 1 0 0 0 0 1 1\n0 0 1 0 0 0 0 0 1 0 1 1 0 1 0 0\n0 1 0 1 1 1 1 0 0 0 1 1 0 1 1 1\n1 0 0 1 1 1 0 1 0 1 0 1 0 0 1 0\n0 0 1 0 0 1 0 1 1 1 1 0 1 1 1 1\n1 0 0 0 1 1 1 1 1 1 1 0 1 1 1 0\n0 0 0 0 1 0 0 1 1 1 0 1 1 1 0 1",
+      "output": "1 1 1 0 1 0 0 0 1 0 0 0 0 0 1 0 1 0 1 1 0 0 1 1 1 0 0 1 1 0 1 0 0 1 1 1 0 0 1 0 0 1 1 0 0 1 0 1 1 0 0 0 1 0 0 0 1 1 1 0 1 1 1 1 1 0 1 0 0 0 0 1 1 0 1 0 0 0 1 1 1 0 0 1 0 0 1 0 0 0 0 0 0 1 0 1 0 1 1 0 1 0 1 1 1 1 1 0 1 1 0 1 1 1 0 1 1 1 1 1 0 1 1 1 1 0 1 1 1 1 0 0 1 1 1 1 1 1 1 1 0 1 1 0 0 0 1 1 1 1 0 0 0 0 1 0 0 0 1 0 1 1 0 1 0 0 1 0 1 1 1 1 1 0 1 1 0 0 0 1 0 0 1 1 1 0 0 0 0 1 0 1 1 0 1 1 0 1 0 1 0 1 0 0 0 1 1 0 0 0 0 0 1 0 0 0 0 1 0 1 1 0 1 1 1 0 0 0 1 0 0 0 0 0 0 0 1 1 1 0 0 1 0 0 0 1 0 0 0 1 1 0 1 1 1 1"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "7 7\n1 0 1 1 0 1 0\n1 0 0 0 0 0 1\n1 0 0 0 1 1 0\n1 0 1 1 0 1 1\n0 1 0 1 0 1 1\n0 1 0 1 0 1 1\n0 1 0 0 1 1 1",
+      "output": "1 0 1 0 0 1 0 0 1 1 1 1 1 0 1 0 0 1 1 1 0 0 0 1 0 0 1 0 0 0 1 0 1 0 1 0 0 1 0 1 0 1 0 0 0 1 1 0 1"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "6 6\n1 1 1 1 1 1\n1 1 1 0 1 0\n1 0 1 1 1 0\n0 0 0 1 0 1\n1 1 0 1 1 0\n1 1 1 1 1 0",
+      "output": "0 0 0 0 0 0 1 0 1 0 0 0 1 0 0 0 1 0 0 1 0 1 1 1 1 0 0 1 0 0 1 0 0 0 0 0"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "6 6\n0 0 0 0 0 0\n1 0 0 0 0 1\n0 1 0 1 0 1\n0 1 0 1 1 1\n1 0 0 1 1 1\n0 0 1 1 0 1",
+      "output": "1 1 1 1 1 1 0 1 1 1 1 0 0 1 0 1 0 1 0 0 0 1 0 1 0 0 0 1 1 0 0 1 0 0 1 1"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "20 20\n0 0 1 1 0 0 0 0 1 1 0 1 1 1 0 1 0 0 1 0\n0 0 0 0 1 0 1 0 0 0 1 0 0 0 1 1 1 1 0 1\n0 0 0 1 1 0 1 1 1 0 1 0 0 0 0 0 0 0 0 1\n1 1 1 0 0 1 1 0 0 0 0 0 1 0 0 0 1 0 1 0\n0 0 0 0 1 1 1 0 1 0 0 0 0 1 0 0 0 1 1 1\n1 1 0 1 1 1 0 1 0 0 0 0 0 1 1 0 1 1 1 1\n1 0 0 1 1 0 0 0 1 0 1 1 1 1 0 0 1 0 1 1\n0 1 0 1 0 1 1 0 0 1 0 1 0 1 1 0 0 1 1 0\n0 1 1 0 1 0 1 1 1 0 0 1 0 0 0 1 0 0 0 1\n0 1 0 1 1 1 0 0 1 0 0 0 1 0 0 1 1 0 1 0\n0 1 0 1 0 1 1 1 1 1 0 0 1 0 1 0 1 1 0 1\n1 1 1 1 1 1 0 1 1 0 0 1 0 0 1 0 1 1 1 1\n0 0 1 1 1 1 0 1 0 1 1 1 0 0 1 0 0 1 0 0\n0 1 1 1 0 1 0 1 0 0 0 1 0 1 1 1 0 0 1 1\n1 0 1 1 0 1 0 1 0 0 0 1 0 0 0 0 1 0 1 0\n0 0 1 0 1 1 0 1 1 0 1 1 0 0 1 1 0 0 0 0\n0 1 1 0 1 1 1 0 0 1 1 1 1 1 1 0 0 1 0 1\n1 0 0 1 1 1 1 0 0 0 0 0 1 0 0 1 0 1 0 1\n0 0 0 0 1 0 1 1 1 0 0 0 0 1 0 0 1 0 0 1\n1 0 1 1 1 0 1 0 0 1 0 1 0 1 0 1 1 1 1 0",
+      "output": "1 0 1 1 0 1 0 0 0 1 0 0 1 1 1 1 0 0 1 1 0 1 0 0 0 0 1 1 1 0 1 1 1 0 1 0 1 1 1 1 0 1 1 1 1 1 1 1 1 0 1 0 0 0 1 0 0 1 1 1 1 0 1 0 1 1 1 0 1 1 1 1 1 0 0 1 1 0 0 0 0 0 0 1 1 1 0 1 1 1 1 0 1 0 0 0 1 1 1 1 0 0 0 0 1 0 0 1 1 1 1 1 0 1 0 0 0 1 0 0 0 0 1 0 1 1 0 0 0 0 1 0 1 1 1 0 0 1 1 0 1 0 0 1 1 0 0 1 0 1 0 1 1 0 0 1 0 1 0 1 0 1 1 1 0 1 1 1 0 1 1 0 0 0 1 0 1 0 0 1 1 0 1 0 0 1 1 0 1 1 1 0 1 1 0 0 0 1 0 1 0 1 0 0 1 0 1 0 1 1 0 0 0 0 0 1 0 1 0 1 0 0 0 0 1 0 1 1 0 1 1 0 0 1 0 0 0 0 0 0 1 1 0 1 1 0 1 1 0 0 0 1 0 1 0 0 0 0 1 1 0 0 1 1 0 0 0 1 0 1 1 1 0 1 0 1 0 0 0 1 1 0 1 0 1 1 1 1 0 1 1 1 0 1 0 1 0 0 1 0 1 1 1 1 0 0 1 1 0 0 1 0 0 1 0 0 1 0 1 1 0 1 0 1 1 0 0 0 0 0 0 1 1 0 0 0 1 0 0 1 0 1 0 1 0 1 1 0 1 1 1 1 1 0 0 0 0 1 1 0 0 1 1 0 1 1 0 1 1 1 1 0 0 0 1 0 1 1 1 1 1 0 0 0 0 1 0 1 0 1 0 1 1 0 1 0 0 0 1 0"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "9 9\n0 0 1 1 0 1 1 1 0\n0 1 0 1 1 1 1 0 0\n0 1 0 0 0 1 0 1 1\n0 1 0 1 1 1 1 1 1\n0 0 1 0 0 0 1 0 0\n1 1 0 1 1 0 1 1 0\n1 1 0 1 0 1 1 0 1\n1 1 1 1 0 0 1 0 0\n0 1 1 0 0 1 1 1 0",
+      "output": "1 0 0 0 1 0 0 1 1 1 1 0 0 0 0 1 0 1 0 0 1 0 1 1 1 0 1 0 0 0 0 0 0 1 0 1 1 1 0 1 1 1 0 1 1 1 0 0 1 0 0 1 0 0 0 1 0 0 1 0 1 0 0 1 1 0 1 1 0 0 0 0 1 0 0 0 1 1 0 0 1"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "11 11\n0 1 0 1 1 1 0 0 1 1 0\n0 1 1 0 1 0 1 0 1 1 1\n1 1 0 1 0 1 0 1 1 1 0\n0 0 1 0 0 0 0 1 0 1 0\n0 0 0 0 1 1 1 1 1 0 1\n1 1 0 0 1 1 1 1 0 1 1\n0 1 1 1 0 0 0 0 0 0 0\n0 0 0 0 1 0 1 0 1 0 1\n1 0 0 0 0 0 0 0 1 0 1\n0 0 1 0 1 1 0 1 0 1 1\n1 0 1 0 1 1 1 0 1 1 1",
+      "output": "1 0 0 1 1 0 0 0 1 0 1 0 0 0 1 0 1 0 1 0 0 1 1 0 0 0 1 0 1 0 1 0 0 1 0 1 0 1 1 1 1 0 1 1 0 1 0 0 0 0 0 1 1 1 1 0 0 1 0 0 0 0 1 1 0 0 1 1 1 1 1 1 1 0 0 0 1 0 1 0 1 0 1 0 1 1 1 1 0 1 0 1 1 1 1 1 1 1 0 0 0 1 0 1 0 0 1 0 1 1 0 0 0 1 0 0 0 1 0 1 0"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "13 13\n1 0 0 1 1 1 1 0 1 1 0 0 1\n0 0 1 1 0 0 1 1 0 0 0 0 1\n1 1 1 0 1 1 0 1 1 1 1 0 0\n1 0 0 1 0 1 0 1 1 1 0 1 1\n1 1 0 0 1 0 0 0 1 1 0 1 0\n0 0 0 0 0 0 0 0 1 1 0 1 0\n0 1 0 0 1 0 1 0 1 1 0 1 1\n1 0 0 1 0 0 0 1 0 1 1 0 1\n0 0 0 1 1 0 0 0 0 0 1 1 1\n1 0 0 0 1 0 0 0 1 1 1 0 1\n1 1 0 0 0 1 0 0 0 0 0 0 1\n0 0 1 1 0 1 1 1 0 1 0 1 1\n1 1 0 0 1 1 0 1 1 0 0 1 1",
+      "output": "0 1 1 0 0 1 0 0 0 0 1 1 0 0 1 1 1 1 0 0 1 1 0 0 1 1 1 1 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1 0 1 0 1 1 0 1 0 1 0 0 1 1 1 0 1 1 0 0 1 0 1 0 0 1 1 1 1 1 1 1 1 0 0 1 0 0 1 0 1 0 1 1 0 1 0 1 0 0 1 0 1 1 1 0 1 1 0 0 0 0 1 1 1 1 1 0 0 1 1 1 0 1 0 0 0 1 1 1 0 1 1 1 0 0 1 1 1 1 1 1 0 1 1 1 0 0 0 0 1 0 1 0 0 0 1 0 0 1 1 0 0 1 1 0 0 1 0 0 1 1 0 0"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "8 8\n1 1 0 0 1 1 1 0\n0 1 1 0 0 1 1 1\n0 0 1 1 0 0 1 0\n1 1 0 1 0 0 1 0\n1 0 0 0 1 0 1 1\n0 1 1 1 1 1 1 0\n1 1 1 1 1 1 1 1\n1 0 1 1 0 0 0 0",
+      "output": "1 0 0 0 1 1 0 0 0 0 0 1 1 0 0 1 1 0 1 1 0 0 1 1 1 0 1 1 0 1 0 0 0 0 1 0 1 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 1 1 1 1 0 0 1 0"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "18 18\n1 0 1 0 1 0 1 0 0 1 0 0 0 1 1 1 0 0\n1 1 1 0 1 1 1 0 0 0 0 1 0 0 1 0 1 1\n0 1 0 0 1 0 1 0 1 0 1 0 1 0 0 1 1 1\n1 0 0 1 0 1 0 0 0 0 0 1 1 0 1 1 1 1\n1 0 0 1 0 0 1 0 1 1 1 1 1 1 0 0 0 1\n1 1 1 1 0 0 0 0 0 0 0 0 1 1 1 0 0 1\n1 1 1 0 0 1 0 0 1 1 1 0 0 1 0 0 1 1\n0 0 1 0 1 1 1 1 0 1 1 0 1 0 0 1 0 0\n0 0 1 1 0 0 1 1 1 1 0 0 0 0 0 1 1 0\n1 0 1 1 1 0 1 1 0 0 0 0 1 0 0 1 0 0\n1 1 0 1 1 1 1 1 1 1 1 0 1 0 0 1 0 0\n0 0 0 1 0 0 1 0 0 0 0 1 0 0 1 1 1 1\n0 0 0 1 1 0 1 0 0 1 1 0 1 0 1 0 0 1\n0 0 1 0 1 0 0 1 0 1 1 1 1 1 1 1 1 1\n0 1 1 0 0 1 1 1 0 0 0 1 1 0 0 1 0 0\n0 1 0 1 1 1 0 0 1 1 1 1 0 0 0 1 1 1\n0 1 1 0 1 0 1 0 0 0 1 0 0 0 0 0 1 1\n1 1 0 0 0 1 1 0 0 0 1 1 0 0 0 0 1 1",
+      "output": "1 1 0 0 0 1 1 1 0 1 1 0 1 0 1 0 1 0 0 0 1 0 1 1 0 1 1 1 1 0 0 0 1 0 0 0 0 0 0 1 1 0 1 0 1 0 1 0 1 0 1 1 0 1 0 0 0 0 1 0 0 1 1 1 1 1 0 1 0 1 1 0 0 1 1 1 0 0 0 0 0 0 1 0 1 1 0 1 1 0 0 1 1 0 0 0 1 1 1 1 1 1 1 1 0 0 0 0 0 0 1 1 0 1 1 0 0 0 1 1 0 1 1 0 0 0 1 1 0 1 1 0 1 0 0 1 0 0 0 0 1 0 1 1 1 0 0 1 1 1 1 1 0 0 0 0 1 1 0 0 1 1 1 1 0 1 1 0 1 1 1 1 0 0 1 0 0 0 1 0 1 1 0 1 1 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 1 0 1 1 1 1 0 1 1 0 1 1 1 0 1 1 0 1 0 1 0 0 1 1 0 1 0 0 1 1 1 0 0 0 0 0 0 0 0 0 1 0 1 1 0 1 0 1 1 1 1 0 1 1 0 0 1 1 1 0 0 0 1 1 0 0 1 0 0 0 1 1 1 0 0 0 0 1 1 0 0 0 1 0 1 0 0 1 1 1 1 1 0 1 1 1 0 1 0 1 0 0 1 0 0 1 1 1 1 0 0 1 1 1 0 0 1 1 1 0 0"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "8 8\n1 1 1 0 0 0 0 0\n0 0 0 1 0 1 1 1\n1 1 0 0 1 0 1 1\n1 1 1 0 1 0 0 0\n0 1 0 0 0 0 1 0\n1 0 0 1 1 0 0 1\n0 1 1 1 0 0 1 1\n0 1 1 1 0 1 1 0",
+      "output": "1 1 1 1 1 0 0 0 0 0 0 1 0 1 1 1 0 0 1 0 1 1 0 0 1 1 1 0 1 0 0 0 1 0 1 1 1 1 0 1 0 1 1 0 0 1 1 0 0 0 1 1 0 0 0 1 1 0 0 1 0 0 0 1"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    vector<int> flipAndInvertImageFlat(vector<vector<int>>& image) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int r, c; if (!(cin >> r >> c)) return 0;\n    vector<vector<int>> g(r, vector<int>(c)); for (int i = 0; i < r; i++) for (int j = 0; j < c; j++) cin >> g[i][j];\n    Solution sol;\n    auto res = sol.flipAndInvertImageFlat(g);\n    for (size_t i = 0; i < res.size(); i++) { if (i) cout << \" \"; cout << res[i]; }\n    cout << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int* flipAndInvertImageFlat(int** image, int imageSize, int* imageColSize, int* returnSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int r, c; if (scanf(\"%d %d\", &r, &c) != 2) return 0;\n    int** g = (int**)malloc(sizeof(int*)*(r>0?r:1)); int* cs = (int*)malloc(sizeof(int)*(r>0?r:1));\n    for (int i=0;i<r;i++){cs[i]=c;g[i]=(int*)malloc(sizeof(int)*(c>0?c:1));for(int j=0;j<c;j++)scanf(\"%d\",&g[i][j]);}\n    int retSize = 0;\n    int* res = flipAndInvertImageFlat(g, r, cs, &retSize);\n    for (int i = 0; i < retSize; i++) { if (i) printf(\" \"); printf(\"%d\", res[i]); }\n    printf(\"\\n\");\n    free(res);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int[] flipAndInvertImageFlat(int[][] image) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int r = sc.nextInt(), c = sc.nextInt(); int[][] g = new int[r][c];\n        for (int i=0;i<r;i++) for (int j=0;j<c;j++) g[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        int[] res = sol.flipAndInvertImageFlat(g);\n        StringBuilder sb = new StringBuilder();\n        for (int i=0;i<res.length;i++){if(i>0)sb.append(\" \");sb.append(res[i]);}\n        System.out.println(sb.toString());\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def flipAndInvertImageFlat(self, image: list[list[int]]) -> list[int]:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    r = next(it); c = next(it)\n    g = [[next(it) for _ in range(c)] for _ in range(r)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.flipAndInvertImageFlat if sol and hasattr(sol, 'flipAndInvertImageFlat') else globals().get('flipAndInvertImageFlat')\n    res = fn(g)\n    print(\" \".join(str(x) for x in res))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    flipAndInvertImageFlat(image) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const r = tokens[idx++], c = tokens[idx++]; const g = []; for (let i=0;i<r;i++){g.push(tokens.slice(idx,idx+c));idx+=c;}\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.flipAndInvertImageFlat === 'function') ? sol.flipAndInvertImageFlat.bind(sol) : (typeof flipAndInvertImageFlat === 'function' ? flipAndInvertImageFlat : null);\n    if (fn) console.log((fn(g) || []).join(' '));\n}\nmain();\n"
+    }
+  }
+}

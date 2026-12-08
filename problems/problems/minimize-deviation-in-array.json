@@ -1,0 +1,243 @@
+{
+  "slug": "minimize-deviation-in-array",
+  "title": "Minimize Deviation in Array",
+  "difficulty": "Hard",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Heap",
+    "Greedy"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "All values in nums are positive. As often as you like, you may double any odd value or halve any even value. The deviation of the array is its largest value minus its smallest value. Return the smallest deviation you can reach.\n\nInput Format:\nFirst line: n\nSecond line: n space-separated positive integers\n\nOutput Format:\nSingle integer minimum deviation",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [3, 6]",
+      "output": "0",
+      "explanation": "Double 3 to get [6, 6]."
+    },
+    {
+      "order": 1,
+      "input": "nums = [7, 10]",
+      "output": "2",
+      "explanation": "Halve 10 to get [7, 5]."
+    },
+    {
+      "order": 2,
+      "input": "nums = [4, 1, 5]",
+      "output": "3",
+      "explanation": "For example [2, 2, 5]: 5 is odd and cannot shrink, and doubling it to 10 makes things worse."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2\n3 6",
+      "output": "0"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "2\n7 10",
+      "output": "2"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3\n4 1 5",
+      "output": "3"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "11\n4837 7401 6428 1406 906 538 7659 5967 3818 734 7844",
+      "output": "7121"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "9\n3436 4237 8205 7902 7801 1639 833 1956 3788",
+      "output": "6539"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "12\n3742 6507 660 1659 6086 4246 1680 2817 4958 7955 1437 8006",
+      "output": "7295"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "12\n3470 9041 5895 5835 2145 9838 4907 468 8597 815 4374 8976",
+      "output": "8573"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "4\n7339 8075 8481 1846",
+      "output": "6635"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "3\n2208 1566 1017",
+      "output": "321"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "7\n2308 3443 2691 6623 6158 1953 8615",
+      "output": "6307"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "2\n2213 4288",
+      "output": "69"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "15\n1567 5576 6853 4044 6685 6052 7162 2224 3722 5315 9186 8094 4781 2715 6059",
+      "output": "4629"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "10\n1983 1763 6531 3054 8673 1817 4098 2083 1191 2005",
+      "output": "6291"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "2\n786 8854",
+      "output": "3641"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "11\n5413 910 2304 6110 4973 8909 2885 1890 7673 4472 8201",
+      "output": "7999"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "60\n9385 5117 1506 350 5228 7630 5103 6666 6723 9626 374 8297 2878 7030 9632 2475 6588 5733 7427 9814 267 8232 1478 7308 7111 8511 5872 5923 6904 963 1704 9791 7776 1624 2799 6553 7805 2500 6675 869 2886 2273 3418 5641 9764 9167 7601 7965 5638 4253 924 9354 8248 5971 5719 2262 2837 9156 1984 7435",
+      "output": "9441"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "89\n4351 3092 9120 220 5677 7849 7678 5764 8059 9034 1605 8419 7063 1096 3524 9894 7163 2161 7151 9543 6675 7989 4785 8906 178 8068 7346 4379 1681 6466 1490 6925 4318 2628 841 233 4871 9754 859 1236 3873 921 9387 9379 4601 5608 7400 3562 6718 1779 6993 8146 2858 1172 6133 1951 8937 7968 2213 6623 1452 3470 8934 3303 7580 1984 3553 8990 6329 5517 4013 6507 1541 7484 8011 4478 18 8057 8507 6218 561 6329 2733 8950 2194 6930 4205 7246 2359",
+      "output": "9525"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "45\n9800 7107 8368 6055 6395 9578 7883 4237 4138 5318 6709 6047 5838 4020 4691 277 4553 5084 2979 8456 3862 8471 8456 7093 7891 7112 3603 5625 590 4813 2590 231 6323 6028 6860 6184 6281 6435 6005 3871 7757 5705 2199 6161 5812",
+      "output": "8009"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "107\n8985 7260 9370 5222 7680 5720 6264 6081 7194 6757 4270 5446 5540 1525 7655 4828 3806 3515 1282 6240 5888 4727 6782 9716 9754 6776 7855 4291 8517 4579 4195 6321 2113 2799 6102 1572 2846 7674 4294 9969 602 9414 1955 4421 5990 2806 8553 7625 2214 6191 7454 3250 8946 1462 1868 417 3971 247 6156 2874 914 3931 2028 6776 3798 7668 1668 3472 1737 1047 2312 6210 9534 563 9311 2165 2467 1549 7215 3693 6053 9735 903 5225 4055 5070 1293 4693 527 2987 2667 910 4171 750 1134 806 5796 9045 6271 2915 2142 1476 463 6035 1877 7109 2986",
+      "output": "9475"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "83\n2020 3742 8354 3678 5593 2029 968 2986 3773 3142 588 3852 8325 5106 5674 5509 2602 5478 4117 1634 1890 516 3393 4551 6381 3502 4669 5833 2550 7365 7906 4741 1226 9278 7465 8382 3134 7362 274 11 5184 2172 1069 4362 3298 8117 1747 1437 49 2460 4362 2641 7898 2072 9797 5686 1306 574 6637 7148 3502 1049 7281 4107 6196 1958 823 8764 3009 6427 4726 2434 9906 7562 9833 7844 8411 4941 5735 1117 9888 9951 6035",
+      "output": "9929"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "119\n1668 110 5529 6282 8300 5047 3853 6679 3713 9285 2602 1309 2569 9488 5485 5937 1581 6327 3508 9045 4088 3620 9755 1078 3661 9908 770 4630 5027 110 4083 9492 3079 7435 3916 8957 3277 8181 9584 6285 9197 4602 3641 2754 5519 3480 9289 1172 7245 567 9088 1290 8410 3560 9495 5997 6076 8749 8263 9710 7901 9002 4235 2878 4041 3256 1564 8986 6684 145 2880 2978 2995 939 8449 2505 9749 9453 855 5897 428 9061 7215 3273 8082 9503 3492 9692 9714 8604 7908 1749 482 6600 3002 1525 8496 3191 8364 4299 3496 11 8571 8926 5183 3638 3363 2282 9492 6832 9583 1694 3586 8130 6917 1752 2848 2475 1967",
+      "output": "9733"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "83\n5666 8021 7681 3796 4268 6781 7674 9595 2416 9262 7484 5485 3222 5759 7269 1456 2866 9448 2996 1462 8516 8948 5655 304 1207 498 506 6143 6981 2408 923 7560 2052 6951 3836 6555 291 7330 6324 1406 3807 9898 5377 5787 9901 4275 5366 3049 181 6525 246 7077 117 3040 34 3621 9813 5298 3574 8518 9286 8143 2143 1695 4025 6753 913 8386 9114 9938 7806 1431 2702 9934 1775 1103 2103 1352 5036 1343 8296 4431 6291",
+      "output": "9867"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "76\n7123 251 4465 3699 7953 8067 4993 3603 3099 7424 3191 4534 3770 192 1729 5306 831 201 1755 4301 1170 611 9693 9991 2931 1688 4236 9133 5411 4134 590 4024 1895 5630 1473 2745 6210 752 6919 8783 6288 6903 7413 8949 500 1439 7383 989 5067 7623 8587 4801 3308 9578 5424 3662 18 8887 6701 4368 6757 8007 883 7702 6322 8135 4365 3123 7198 1702 4788 4099 1251 2138 3938 2969",
+      "output": "9973"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "35\n6072 7258 6764 979 5613 9499 7875 5244 887 8546 5984 5527 5461 1949 155 4594 9832 3193 2507 1828 627 7230 7355 5561 5674 7315 2246 4918 7593 7672 9777 6937 1073 9016 1616",
+      "output": "9467"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "117\n1488 6471 8622 5140 5001 1916 3482 6155 2827 5280 4758 8218 4795 1822 3753 9365 9876 4936 8118 7975 3832 6501 8579 8751 6638 9306 7716 229 4833 8599 2187 2112 6467 2262 2296 3187 8784 1674 5338 3128 1308 7773 1595 3952 9489 9354 4411 9419 6556 3134 8244 3148 3746 7623 1105 8741 1550 5312 283 7681 7149 234 2775 3303 5681 413 4309 1608 5510 7239 3388 2204 134 6290 9242 5151 1914 6655 5106 2004 5250 8257 723 1818 9391 9243 490 5413 3512 7940 6131 3662 9222 6425 5335 8107 8163 5248 229 4657 4857 1313 2126 3673 7442 3475 1431 2203 1474 2871 4121 6669 4443 7517 8702 6755 1150",
+      "output": "9355"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "68\n55 3821 2613 5224 9070 9577 3661 7961 9477 3339 6855 1869 5779 8620 2911 9878 8701 2355 272 7750 7050 2527 8983 5431 7394 2491 6531 8909 5481 2760 5810 4627 5779 3552 7848 979 8067 3859 4481 3910 2468 5341 8602 6163 6839 1813 2163 2199 2919 7601 4575 3322 142 570 6657 44 8521 8080 7814 1208 4520 6666 6566 1919 6295 8723 7119 4802",
+      "output": "9533"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "117\n1972 7103 1622 9231 9990 4158 4794 9447 4584 1512 820 7243 3296 5204 177 9908 7815 8121 701 8753 1577 8496 3971 9432 7334 3020 6764 2894 7983 7234 2069 5876 6414 8354 6728 2346 2691 8183 5211 9794 9312 6260 1568 6791 7853 5920 4083 705 2773 8406 9672 6997 654 2692 7537 3989 5662 1177 4129 9522 4511 3906 3939 8403 6712 6469 3141 2047 8383 9242 5643 4230 408 8118 3551 9337 4218 9391 6589 2046 988 3949 7511 9817 2515 8420 3024 2117 4574 3453 2264 2781 6019 1757 7351 4413 9424 1087 3053 6228 1534 9807 5099 9259 4313 5203 9157 5313 9867 7191 5025 8601 5033 2591 3053 1433 3894",
+      "output": "9513"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "122\n2334 7900 9028 8665 2697 1932 4749 4313 5026 8655 8141 3254 6940 436 6145 6257 3370 1543 9500 2036 4057 7805 6809 9798 2503 193 4515 3584 3412 3721 1057 6078 8148 5577 6012 2040 240 8889 7476 4006 5467 1031 3484 5423 3558 7875 5747 8875 1030 7900 6473 9549 7202 2557 1584 6600 7915 1806 6070 7581 3985 6214 9801 3577 3929 9544 4546 5210 2983 8224 5503 2176 2957 6602 3106 1452 9944 9406 3402 1853 9432 5303 7768 5074 825 7969 5260 5887 5936 3577 3367 6645 8452 6100 5454 3745 3922 4353 5681 6214 2302 7165 4667 9068 7560 5584 1691 6606 1417 3546 1706 3287 710 883 7952 2354 440 5097 3441 4860 7021 800",
+      "output": "9561"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "115\n4245 8769 8224 2877 4133 3153 4713 2500 9495 2849 5595 5336 3834 5123 3348 952 7557 1577 6468 2782 5181 7782 1925 3622 1537 4842 7652 6260 9621 7407 3926 5015 5253 5179 5088 6459 6197 7428 5487 116 5906 2561 6054 2408 4532 7274 425 9638 2381 2305 2001 8289 3444 4345 5874 3407 9177 6106 2003 8380 5184 9111 8561 1859 5951 6203 6849 123 5300 3335 1697 5673 2702 2656 3741 5313 8125 1419 2497 3526 563 3763 1630 9412 7891 4877 327 7968 8233 9592 7175 8998 5463 9933 5468 9430 4026 8643 1321 7323 710 8244 8519 8348 3547 7630 6506 8012 485 749 407 5424 2991 4394 4499",
+      "output": "9817"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "113\n2245 4638 3039 9997 8072 3938 4849 1839 3284 3452 568 6552 8570 7585 3973 1043 5602 306 1287 9348 8511 5265 4860 8998 6387 4235 152 5172 1963 925 7404 918 4133 9670 1922 4216 4467 1064 9362 5163 376 9031 4934 9082 83 6393 7932 3799 7058 8452 5490 1912 4069 6620 1967 1294 9515 6630 2885 9642 1181 8360 4801 1333 5091 6796 5044 7379 9597 6171 7706 1758 7375 1812 4798 9905 471 6714 3981 7638 6065 2395 6774 1309 3105 6037 3650 2456 2458 8466 4916 2737 5753 9987 8799 7428 558 3618 629 8272 2047 7742 9533 8946 3822 2719 1550 8942 3044 8477 558 4138 7517",
+      "output": "9845"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minimumDeviation(vector<int>& nums) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.minimumDeviation(a) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minimumDeviation(int* nums, int numsSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", minimumDeviation(a, n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minimumDeviation(int[] nums) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.minimumDeviation(a));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minimumDeviation(self, nums: list[int]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minimumDeviation if sol and hasattr(sol, 'minimumDeviation') else globals().get('minimumDeviation')\n    print(fn(a))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minimumDeviation(nums) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minimumDeviation === 'function') ? sol.minimumDeviation.bind(sol) : (typeof minimumDeviation === 'function' ? minimumDeviation : null);\n    if (fn) console.log(fn(a));\n}\nmain();\n"
+    }
+  }
+}

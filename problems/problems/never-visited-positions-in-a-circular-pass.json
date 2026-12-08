@@ -1,0 +1,242 @@
+{
+  "slug": "never-visited-positions-in-a-circular-pass",
+  "title": "Never-Visited Positions in a Circular Pass",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Simulation"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Positions 1 to n are arranged in a circle. A marker starts at position 1. On move i (i = 1, 2, 3, ...), it moves i * k positions clockwise. The process stops as soon as the marker lands on a position it has already visited. Return, in increasing order, the positions that were never visited, or -1 if every position was visited.\n\nInput Format:\nSingle line: n k\n\nOutput Format:\nSpace-separated unvisited positions, or -1",
+  "examples": [
+    {
+      "order": 0,
+      "input": "n = 6, k = 1",
+      "output": "3 5 6",
+      "explanation": "The marker visits 1, 2 and 4, then lands on 1 again."
+    },
+    {
+      "order": 1,
+      "input": "n = 4, k = 2",
+      "output": "2 4",
+      "explanation": "The marker visits 1, 3, then 1 again."
+    },
+    {
+      "order": 2,
+      "input": "n = 2, k = 1",
+      "output": "-1",
+      "explanation": "Both positions are visited before the marker repeats."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "6 1",
+      "output": "3 5 6"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 2",
+      "output": "2 4"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "1 1",
+      "output": "-1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "64 36",
+      "output": "2 3 4 6 7 8 10 11 12 14 15 16 18 19 20 22 23 24 26 27 28 30 31 32 34 35 36 38 39 40 42 43 44 46 47 48 50 51 52 54 55 56 58 59 60 62 63 64"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "8 40",
+      "output": "2 3 4 5 6 7 8"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "85 39",
+      "output": "2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 22 23 24 26 27 28 29 30 31 32 34 35 36 37 38 39 41 42 43 44 46 47 48 49 50 52 53 54 57 58 59 60 61 62 63 64 66 67 69 70 71 72 74 75 77 78 79 80 81 82 83 84 85"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "32 14",
+      "output": "2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "49 38",
+      "output": "2 3 4 5 6 7 8 9 10 11 12 13 14 16 18 19 20 21 22 23 24 25 26 27 28 29 30 31 34 35 37 40 41 42 43 44 47 48 49"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "15 5",
+      "output": "2 3 4 5 7 8 9 10 11 12 13 14 15"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "79 13",
+      "output": "3 4 6 7 8 9 10 11 13 16 18 19 20 21 24 25 27 28 32 35 36 41 43 44 46 53 56 57 58 59 62 63 64 66 68 70 72 76 77"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "20 30",
+      "output": "2 3 4 5 6 7 8 9 10 12 13 14 15 16 17 18 19 20"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "47 49",
+      "output": "2 4 8 9 11 12 15 18 19 20 22 24 27 28 29 30 32 33 34 35 41 46 47"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "93 2",
+      "output": "2 4 5 6 8 9 10 11 12 14 15 16 17 19 20 22 23 24 26 27 29 30 32 33 34 35 36 37 38 39 41 42 44 45 46 47 48 49 50 51 52 53 54 56 58 59 60 61 62 63 65 66 67 68 69 70 71 72 74 75 76 77 78 79 80 81 82 83 84 85 86 88 89 92 93"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "36 13",
+      "output": "2 3 6 8 9 10 11 12 13 15 17 18 19 20 21 24 25 26 27 28 29 30 31 32 33 34 35 36"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "75 6",
+      "output": "2 3 4 5 6 8 9 10 11 12 13 14 15 17 18 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 38 39 40 41 42 43 44 45 46 47 48 49 50 51 53 54 55 56 57 58 59 60 62 63 64 65 66 67 68 69 70 71 72 73 74 75"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "94 17",
+      "output": "2 3 4 5 6 8 10 12 13 15 16 17 19 20 21 22 23 24 26 27 28 29 30 31 32 33 34 36 37 38 39 40 41 42 43 45 46 47 48 50 51 53 54 55 56 58 59 60 61 62 63 65 66 69 70 71 73 75 78 79 80 81 82 83 84 85 86 91 92"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "30 35",
+      "output": "2 3 4 5 7 8 9 10 11 12 13 14 15 17 18 19 20 21 22 23 24 25 26 27 28 29 30"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "61 49",
+      "output": "6 8 11 13 14 17 18 19 20 21 24 28 29 30 32 34 36 37 38 42 45 46 47 48 49 52 53 55 58 60"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "58 40",
+      "output": "2 4 6 7 8 10 11 12 13 14 15 16 17 18 20 22 23 24 26 27 28 30 32 33 34 35 36 37 38 39 40 42 43 44 46 48 50 51 52 54 56 57 58"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "59 49",
+      "output": "3 4 6 7 9 11 15 18 20 21 22 24 26 29 32 33 34 36 37 38 39 42 43 44 45 46 52 53 58"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "30 3",
+      "output": "2 3 5 6 7 8 9 11 12 13 14 15 16 17 18 20 21 22 23 24 25 26 27 28 29 30"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "89 42",
+      "output": "3 4 5 6 11 12 15 21 24 25 30 31 32 33 37 41 42 44 45 46 47 48 49 51 53 55 56 59 61 64 66 69 70 72 74 76 77 78 79 80 81 83 84 88"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "39 24",
+      "output": "2 3 4 5 6 8 9 11 12 13 14 15 16 17 18 19 20 21 22 23 24 26 27 29 30 31 32 33 35 36 38 39"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "71 21",
+      "output": "2 3 4 8 11 12 14 18 26 27 28 29 30 31 33 34 35 37 40 41 43 44 45 49 50 52 54 55 57 61 62 63 65 68 70"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "97 5",
+      "output": "7 8 11 12 13 14 17 18 25 26 28 29 30 34 36 37 39 43 45 49 50 52 53 55 57 58 59 60 62 63 64 65 67 69 70 72 73 77 79 83 85 86 88 92 93 94 96 97"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "15 13",
+      "output": "2 3 5 6 7 8 9 12 13 15"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "100 32",
+      "output": "2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 22 23 24 25 26 27 28 29 30 31 32 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 74 75 76 77 78 79 80 82 83 84 85 86 87 88 89 90 91 92 94 95 96 98 99 100"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "11 12",
+      "output": "3 6 8 9 10"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "24 40",
+      "output": "2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 23 24"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    vector<int> neverVisited(int n, int k) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int a, b; if (!(cin >> a >> b)) return 0;\n    Solution sol;\n    auto res = sol.neverVisited(a, b);\n    for (size_t i = 0; i < res.size(); i++) { if (i) cout << \" \"; cout << res[i]; }\n    cout << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int* neverVisited(int n, int k, int* returnSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int a, b; if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    int retSize = 0;\n    int* res = neverVisited(a, b, &retSize);\n    for (int i = 0; i < retSize; i++) { if (i) printf(\" \"); printf(\"%d\", res[i]); }\n    printf(\"\\n\");\n    free(res);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int[] neverVisited(int n, int k) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int a = sc.nextInt(), b = sc.nextInt();\n        Solution sol = new Solution();\n        int[] res = sol.neverVisited(a, b);\n        StringBuilder sb = new StringBuilder();\n        for (int i=0;i<res.length;i++){if(i>0)sb.append(\" \");sb.append(res[i]);}\n        System.out.println(sb.toString());\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def neverVisited(self, n: int, k: int) -> list[int]:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    a = next(it); b = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.neverVisited if sol and hasattr(sol, 'neverVisited') else globals().get('neverVisited')\n    res = fn(a, b)\n    print(\" \".join(str(x) for x in res))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    neverVisited(n, k) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const a = tokens[idx++], b = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.neverVisited === 'function') ? sol.neverVisited.bind(sol) : (typeof neverVisited === 'function' ? neverVisited : null);\n    if (fn) console.log((fn(a, b) || []).join(' '));\n}\nmain();\n"
+    }
+  }
+}

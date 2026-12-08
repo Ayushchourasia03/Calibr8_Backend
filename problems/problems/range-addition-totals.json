@@ -1,0 +1,243 @@
+{
+  "slug": "range-addition-totals",
+  "title": "Range Addition Totals",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Prefix Sum",
+    "Intervals"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Positions are numbered from 1. Each update [first, last, value] adds value to every position from first to last, inclusive. Let m be the largest last among all updates. Return the final totals of positions 1 to m.\n\nInput Format:\nFirst line: r 3\nNext r lines: first last value\n\nOutput Format:\nm space-separated totals, where m is the largest last",
+  "examples": [
+    {
+      "order": 0,
+      "input": "updates = [[1, 3, 4], [2, 4, 1]]",
+      "output": "4 5 5 1",
+      "explanation": "Positions 2 and 3 get both updates."
+    },
+    {
+      "order": 1,
+      "input": "updates = [[2, 2, 7]]",
+      "output": "0 7",
+      "explanation": "Position 1 is never updated."
+    },
+    {
+      "order": 2,
+      "input": "updates = [[1, 1, 3], [1, 1, 2]]",
+      "output": "5",
+      "explanation": "Both updates hit position 1."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2 3\n1 3 4\n2 4 1",
+      "output": "4 5 5 1"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "1 3\n2 2 7",
+      "output": "0 7"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 3\n1 1 3\n1 1 2",
+      "output": "5"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "2 3\n1 2 8\n5 9 29",
+      "output": "8 8 0 0 29 29 29 29 29"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "2 3\n5 5 33\n5 5 24",
+      "output": "0 0 0 0 57"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "5 3\n4 7 47\n1 4 36\n6 8 22\n3 3 38\n6 6 11",
+      "output": "36 36 74 83 47 80 69 22"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "9 3\n10 10 23\n1 10 5\n3 6 15\n7 7 26\n9 10 41\n10 10 25\n5 7 47\n4 10 41\n4 4 36",
+      "output": "5 5 20 97 108 108 119 46 87 135"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "8 3\n7 9 32\n1 1 39\n8 9 32\n8 9 4\n9 9 40\n9 9 7\n6 6 18\n6 7 8",
+      "output": "39 0 0 0 0 26 40 68 115"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "2 3\n10 10 21\n2 8 50",
+      "output": "0 50 50 50 50 50 50 50 0 21"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "4 3\n3 3 4\n1 2 41\n1 1 9\n3 3 31",
+      "output": "50 41 35"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "8 3\n3 3 30\n2 2 12\n1 2 46\n1 1 41\n2 2 39\n3 3 19\n1 2 5\n2 2 13",
+      "output": "92 115 49"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "10 3\n3 3 12\n1 5 23\n2 5 11\n4 5 2\n2 2 45\n1 3 7\n2 2 45\n5 5 8\n5 5 9\n1 5 38",
+      "output": "68 169 91 74 91"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "2 3\n6 9 7\n8 8 11",
+      "output": "0 0 0 0 0 7 7 18 7"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "3 3\n3 3 7\n1 3 27\n1 2 17",
+      "output": "44 44 34"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "6 3\n6 6 6\n5 6 37\n6 6 32\n3 4 40\n3 6 9\n1 5 44",
+      "output": "44 44 93 93 90 84"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "31 3\n4 11 44\n20 21 48\n17 23 20\n2 5 6\n23 23 17\n21 21 4\n9 23 1\n20 23 13\n20 20 42\n18 19 11\n22 22 22\n12 22 23\n10 18 32\n6 19 32\n1 5 27\n18 19 28\n2 13 32\n22 22 37\n7 23 26\n1 19 13\n5 23 44\n4 19 20\n11 23 19\n2 19 11\n11 15 5\n2 15 12\n12 12 18\n16 19 29\n16 21 46\n16 17 7\n18 21 13",
+      "output": "40 101 101 165 209 208 234 234 235 267 291 288 270 238 238 303 323 368 336 295 257 205 140"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "63 3\n73 81 21\n5 5 42\n5 17 37\n75 76 10\n9 17 34\n64 80 27\n9 55 7\n40 75 37\n76 78 49\n17 77 1\n77 79 12\n74 80 21\n80 81 18\n13 51 3\n40 75 43\n67 75 33\n34 47 21\n19 48 10\n28 37 12\n20 47 13\n59 79 32\n56 60 26\n12 39 41\n81 81 31\n33 53 12\n29 30 14\n20 58 45\n28 39 24\n12 37 35\n7 78 5\n1 63 22\n9 62 17\n11 68 31\n7 14 17\n60 79 40\n11 69 32\n34 75 34\n19 34 27\n13 66 17\n75 79 37\n30 38 31\n26 65 37\n72 72 46\n77 80 39\n8 45 44\n57 62 44\n21 42 50\n67 76 45\n58 76 45\n66 79 5\n33 76 32\n19 63 8\n27 60 27\n50 72 6\n57 81 33\n55 66 16\n4 75 49\n70 80 9\n57 57 47\n81 81 22\n6 41 6\n60 77 30\n23 34 12",
+      "output": "22 22 22 71 150 114 136 180 238 238 301 377 397 397 380 380 381 310 355 413 463 463 475 475 475 512 539 575 589 620 606 606 650 705 666 666 666 619 588 603 603 597 547 547 547 503 503 469 459 465 465 462 462 450 466 485 609 607 594 664 611 611 550 547 547 515 560 560 529 506 506 552 521 542 589 442 361 330 276 168 125"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "69 3\n32 33 27\n10 27 17\n18 44 21\n30 34 50\n14 26 41\n12 58 47\n18 33 34\n11 55 20\n56 59 6\n49 50 24\n54 58 22\n1 36 24\n50 52 11\n55 55 36\n56 59 11\n36 46 11\n4 10 41\n32 53 44\n39 40 31\n26 35 19\n24 32 11\n2 51 45\n43 44 28\n18 40 2\n58 59 17\n26 36 20\n34 48 26\n20 50 11\n14 38 14\n19 31 23\n8 30 49\n55 58 6\n16 35 20\n30 52 42\n44 59 4\n24 56 22\n39 45 29\n55 57 38\n25 31 34\n11 41 22\n2 30 16\n5 40 49\n8 22 6\n50 52 9\n59 59 32\n54 59 30\n49 57 7\n8 42 32\n24 58 8\n10 58 24\n54 54 12\n1 59 42\n55 55 31\n33 54 30\n49 55 48\n26 36 22\n20 20 41\n11 27 42\n49 58 6\n58 58 46\n12 44 34\n10 54 21\n58 59 49\n53 58 34\n37 52 48\n21 44 30\n14 29 43\n12 22 31\n32 45 45",
+      "output": "66 127 127 168 217 217 217 304 304 366 409 521 521 619 619 639 639 696 719 771 760 760 723 764 798 859 818 759 759 808 743 802 821 786 736 708 690 690 736 736 654 632 628 632 519 445 434 434 493 513 478 433 357 377 425 307 285 352 191"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "65 3\n8 46 12\n37 55 40\n52 54 50\n37 50 33\n25 26 12\n57 58 23\n55 55 23\n11 42 13\n40 59 35\n43 49 29\n16 34 11\n42 58 35\n17 36 29\n23 57 42\n14 41 34\n50 55 50\n19 26 42\n31 50 13\n40 58 39\n23 44 28\n48 52 28\n1 21 1\n41 43 23\n9 10 16\n14 21 21\n3 52 14\n37 60 36\n8 44 33\n31 57 1\n27 53 34\n50 54 15\n34 50 25\n7 30 23\n45 47 38\n12 55 46\n41 46 1\n19 34 18\n2 3 17\n4 12 46\n52 56 9\n49 54 33\n31 46 18\n26 51 21\n49 49 34\n54 57 14\n18 52 4\n27 33 25\n57 58 15\n9 56 27\n57 58 12\n17 48 47\n52 58 26\n16 48 36\n37 51 2\n18 26 39\n43 57 7\n37 50 6\n59 60 33\n2 49 15\n7 47 8\n21 39 35\n14 17 37\n8 58 23\n28 60 44\n23 26 4",
+      "output": "1 33 47 76 76 76 107 175 218 218 215 261 215 307 307 354 430 436 496 496 531 509 583 583 595 616 578 622 622 622 631 631 631 631 602 602 690 690 690 729 753 754 777 754 731 731 700 682 666 653 576 638 592 572 497 338 352 288 148 113"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "54 3\n35 59 27\n1 1 48\n40 67 47\n39 66 10\n16 36 8\n37 49 20\n21 24 22\n55 56 9\n19 53 15\n72 73 15\n13 69 35\n34 34 24\n67 70 25\n18 26 29\n55 80 25\n72 77 11\n60 67 40\n50 81 23\n60 75 24\n31 60 26\n15 71 9\n34 34 42\n49 64 46\n41 64 42\n31 33 44\n60 72 3\n67 81 12\n51 62 14\n55 63 27\n16 52 16\n25 41 28\n48 82 7\n21 41 35\n16 79 6\n68 79 31\n28 35 32\n57 72 8\n83 84 36\n69 78 40\n33 75 17\n42 81 7\n32 60 25\n65 71 25\n60 65 46\n81 84 11\n84 84 30\n24 73 33\n9 59 9\n59 68 31\n81 81 25\n52 74 17\n47 70 27\n46 66 8\n84 84 4",
+      "output": "48 0 0 0 0 0 0 0 9 9 9 9 44 44 53 83 83 112 127 127 184 184 184 217 223 223 194 226 226 226 296 321 338 360 321 289 301 301 311 358 400 344 344 344 344 352 379 386 432 435 449 466 450 435 496 496 495 495 526 603 552 552 538 511 448 402 421 365 374 339 287 279 268 220 203 162 162 151 111 74 85 18 47 81"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "60 3\n50 64 20\n20 22 42\n6 60 6\n24 53 21\n7 37 28\n42 55 45\n41 42 41\n20 32 38\n66 66 40\n48 53 39\n35 50 29\n3 45 9\n23 56 15\n57 64 3\n53 58 23\n27 63 38\n15 34 12\n23 47 2\n37 52 23\n54 62 40\n54 59 18\n12 29 32\n3 24 38\n61 64 6\n35 64 36\n34 60 27\n32 46 24\n16 47 30\n66 66 44\n45 56 3\n49 51 10\n63 66 26\n29 45 13\n47 54 27\n41 52 11\n48 56 33\n34 56 20\n36 45 14\n40 40 21\n49 59 23\n62 63 24\n15 28 23\n62 62 48\n52 62 13\n13 47 48\n2 57 11\n9 37 15\n58 60 49\n17 59 35\n64 66 14\n3 31 22\n46 52 16\n8 30 25\n35 49 26\n38 43 46\n4 14 21\n35 40 8\n18 26 21\n24 42 24\n55 56 46",
+      "output": "0 11 80 101 101 107 135 160 175 175 175 207 255 255 269 299 334 355 355 435 435 435 410 455 417 417 434 434 424 392 367 369 331 378 465 479 502 505 505 526 549 594 529 483 486 466 469 461 494 488 459 462 435 433 452 407 293 331 308 232 156 228 153 105 40 124"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "74 3\n23 39 44\n9 46 11\n9 24 25\n9 15 1\n31 43 7\n15 39 30\n16 29 5\n40 43 44\n3 27 36\n25 43 23\n24 32 10\n28 31 44\n21 30 15\n22 34 19\n39 39 27\n20 27 39\n9 42 27\n36 43 43\n45 45 22\n40 41 44\n23 31 1\n3 15 47\n20 41 41\n43 44 41\n21 29 40\n12 25 40\n26 36 43\n2 19 3\n46 46 29\n6 44 36\n44 44 21\n27 31 13\n43 46 32\n4 21 31\n9 42 41\n6 46 15\n11 30 5\n18 20 10\n15 17 6\n13 36 20\n22 32 17\n25 39 5\n19 45 11\n4 46 41\n36 44 10\n22 33 38\n41 44 33\n27 42 2\n13 42 38\n35 40 1\n44 45 22\n7 21 10\n45 45 29\n40 41 22\n34 35 32\n27 38 27\n35 35 30\n15 16 44\n14 41 31\n44 44 47\n31 41 19\n16 34 50\n34 35 40\n43 45 28\n38 40 10\n5 44 28\n33 38 24\n41 45 35\n20 35 12\n44 45 39\n18 32 24\n1 12 4\n12 43 29\n41 42 3",
+      "output": "4 7 90 162 190 241 251 251 356 356 361 430 484 515 595 602 558 586 597 686 731 764 809 819 822 825 867 836 836 791 797 739 712 746 708 647 584 594 570 574 634 477 467 450 285 128"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "33 3\n4 26 39\n49 51 3\n19 37 44\n43 48 38\n31 51 48\n15 40 1\n45 47 45\n21 29 6\n7 39 35\n19 29 4\n15 19 42\n2 49 41\n35 36 30\n46 49 23\n46 51 49\n27 44 28\n36 47 24\n26 29 44\n22 27 21\n12 28 3\n23 43 37\n47 51 27\n15 47 50\n8 43 21\n47 47 5\n19 44 37\n26 31 26\n24 24 40\n30 32 50\n11 40 1\n35 35 47\n46 51 10\n15 48 21",
+      "output": "0 41 41 80 80 80 115 136 136 136 137 140 140 140 254 254 254 254 339 297 303 324 361 401 361 431 420 399 396 392 440 414 364 364 441 418 388 344 344 309 307 307 345 287 267 349 381 257 201 137 137"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "51 3\n26 42 24\n17 29 8\n22 43 18\n10 27 6\n2 24 10\n41 43 31\n21 24 31\n1 34 38\n30 47 18\n26 36 2\n21 29 6\n20 39 49\n12 34 13\n32 35 27\n13 31 35\n40 46 37\n29 34 16\n10 28 24\n10 32 3\n27 37 22\n41 48 18\n22 32 10\n45 46 44\n28 34 32\n13 48 21\n33 34 7\n15 23 21\n12 36 45\n41 46 3\n38 43 27\n24 39 11\n2 17 14\n26 45 16\n16 25 39\n33 43 35\n45 46 23\n13 33 50\n31 31 8\n21 39 50\n1 16 22\n22 31 1\n38 38 12\n33 39 17\n17 25 22\n18 32 48\n23 42 28\n26 41 32\n18 42 15\n16 47 49\n21 47 9\n28 34 23",
+      "output": "60 84 84 84 84 84 84 84 84 117 117 175 281 281 302 390 398 447 447 496 592 621 649 639 598 611 633 682 674 678 686 669 667 617 488 461 414 431 419 329 381 349 282 171 238 222 115 39"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "46 3\n21 25 28\n31 41 11\n5 25 26\n44 46 11\n20 44 43\n40 41 3\n41 46 42\n39 48 39\n24 41 30\n46 48 12\n36 36 6\n41 42 26\n38 40 39\n40 47 29\n19 20 29\n25 40 6\n37 45 21\n39 39 29\n32 43 35\n6 15 2\n21 40 25\n32 36 40\n6 31 10\n9 25 28\n16 46 3\n31 44 24\n31 48 3\n7 27 9\n5 25 6\n39 41 50\n32 48 37\n39 43 2\n21 48 41\n11 18 19\n17 20 4\n20 23 28\n21 35 15\n34 44 22\n34 47 4\n44 46 23\n47 48 50\n19 31 38\n11 35 44\n44 46 37\n17 42 12\n11 41 20",
+      "output": "0 0 0 0 32 44 53 53 81 81 164 164 164 164 164 165 181 181 229 300 376 376 376 378 384 296 296 287 287 287 325 389 389 415 415 362 337 376 496 499 497 383 345 379 290 281 215 182"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "80 3\n65 75 48\n38 53 46\n49 80 23\n76 78 12\n72 76 49\n38 72 41\n29 68 49\n30 63 24\n36 40 7\n70 77 6\n57 71 40\n78 80 7\n48 59 48\n52 77 15\n78 78 35\n8 69 45\n71 75 8\n29 31 29\n59 76 25\n45 56 18\n22 61 16\n48 79 37\n53 62 45\n75 78 49\n14 35 8\n4 36 4\n41 74 17\n13 62 12\n24 31 16\n10 56 6\n40 47 32\n8 43 33\n52 61 25\n38 70 10\n11 18 20\n1 52 32\n50 70 20\n2 48 37\n6 73 48\n4 8 42\n28 44 31\n12 28 16\n55 80 42\n24 74 37\n47 49 39\n17 67 50\n28 52 13\n73 77 34\n60 80 49\n55 58 36\n56 64 8\n28 29 16\n6 11 49\n28 40 16\n24 25 38\n75 77 23\n64 72 24\n40 69 42\n39 60 31\n75 75 32\n79 80 1\n6 71 5\n30 80 26\n10 10 49\n24 34 1\n7 52 23\n19 20 4\n44 66 47\n76 77 24\n66 76 35\n63 74 26\n62 79 25\n42 80 30\n63 70 50\n80 80 5\n71 72 18\n35 70 17\n11 44 30\n49 57 12\n15 31 18",
+      "output": "32 69 69 115 115 217 240 318 276 331 332 299 311 319 337 337 387 387 371 371 367 383 383 475 475 437 437 513 575 609 609 546 546 546 562 561 557 654 685 759 753 783 783 797 754 754 793 846 844 825 825 865 842 796 874 882 898 886 875 876 845 829 848 848 888 923 876 826 777 696 625 629 580 532 556 504 395 335 240 183"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "51 3\n18 22 39\n36 37 3\n12 17 2\n22 24 10\n30 36 23\n20 34 5\n18 27 50\n40 40 44\n29 31 20\n1 6 21\n7 38 6\n32 38 11\n17 22 31\n19 25 20\n16 16 30\n26 39 13\n14 21 43\n10 26 43\n5 12 23\n31 37 22\n2 32 5\n16 34 25\n9 11 8\n22 23 11\n14 33 21\n33 37 6\n29 35 38\n28 38 27\n15 39 3\n4 30 12\n28 38 24\n32 34 31\n6 13 10\n9 34 25\n21 30 23\n7 36 34\n3 34 38\n35 37 42\n14 14 49\n23 33 31\n28 29 34\n24 32 14\n37 38 43\n25 31 37\n25 34 47\n37 38 33\n35 38 17\n6 29 46\n15 16 30\n28 40 49\n22 32 46",
+      "output": "21 26 64 76 99 155 174 174 207 250 250 244 221 324 308 363 334 421 441 446 469 493 454 457 531 524 481 565 623 566 553 538 479 427 315 280 299 226 65 93"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "27 3\n35 38 29\n23 36 16\n5 30 9\n37 37 28\n35 37 19\n1 22 49\n34 38 24\n36 37 25\n3 34 24\n2 12 11\n25 29 47\n18 29 40\n38 38 48\n32 34 15\n14 34 20\n1 30 16\n14 21 22\n8 22 46\n25 25 50\n21 27 17\n34 38 34\n19 31 22\n24 33 6\n13 13 20\n30 30 11\n14 38 42\n22 26 35",
+      "output": "65 76 100 100 109 109 109 155 155 155 155 155 164 228 228 228 228 268 290 290 307 320 241 247 344 294 259 242 242 166 130 123 123 175 164 189 201 177"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "60 3\n18 29 5\n14 15 34\n21 21 45\n29 29 47\n23 29 3\n19 19 29\n25 25 3\n27 29 24\n29 29 4\n22 28 8\n25 25 22\n8 8 8\n17 26 14\n23 25 48\n6 12 25\n19 22 3\n14 29 6\n20 23 47\n16 26 37\n3 3 26\n8 12 27\n13 27 33\n3 26 14\n9 12 48\n24 28 1\n25 27 22\n19 27 11\n28 29 50\n28 28 31\n19 28 4\n6 16 29\n9 23 16\n22 27 28\n15 28 32\n14 29 7\n26 26 3\n8 26 14\n7 11 19\n26 26 13\n24 29 42\n23 29 27\n8 29 31\n16 23 31\n28 28 35\n9 22 12\n6 22 35\n11 20 19\n10 26 20\n4 8 50\n21 27 39\n16 28 9\n19 22 3\n7 15 39\n21 27 13\n19 28 3\n13 24 2\n28 28 45\n5 8 16\n19 27 15\n13 13 23",
+      "output": "0 0 40 64 80 169 227 307 309 329 348 329 287 311 343 347 332 337 405 423 501 492 517 466 511 454 363 363 246"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "68 3\n21 55 43\n39 40 5\n41 62 35\n57 58 27\n68 70 40\n53 54 47\n50 62 9\n15 29 49\n39 48 41\n36 76 32\n53 77 13\n43 74 34\n51 77 26\n15 28 6\n24 70 34\n57 59 15\n59 65 34\n3 4 4\n61 69 44\n35 53 30\n27 44 43\n48 66 23\n40 74 18\n40 53 2\n61 76 39\n32 51 4\n42 66 8\n51 54 34\n44 62 18\n64 75 18\n47 59 41\n31 55 30\n42 43 11\n39 67 43\n42 73 23\n40 61 28\n22 63 29\n42 71 20\n25 65 14\n44 44 47\n57 67 27\n38 66 23\n68 69 17\n3 50 28\n46 56 6\n16 69 6\n34 69 16\n78 78 4\n17 18 39\n30 77 20\n17 56 48\n72 72 36\n13 71 5\n60 67 9\n50 69 10\n47 64 32\n15 29 44\n55 63 43\n11 64 6\n7 20 15\n57 69 47\n48 53 10\n62 78 14\n65 69 26\n11 26 14\n13 17 29\n58 68 12\n72 72 6",
+      "output": "0 0 32 32 28 28 43 43 43 43 63 63 97 97 196 202 289 260 221 221 249 278 278 312 326 326 355 355 349 276 306 310 310 326 356 388 388 411 500 548 578 640 674 728 638 644 717 750 709 728 760 756 816 774 736 663 725 737 744 697 780 766 704 650 638 590 536 514 502 336 262 279 237 214 162 144 73 18"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    vector<int> rangeAdditionTotals(vector<vector<int>>& updates) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int r, c; if (!(cin >> r >> c)) return 0;\n    vector<vector<int>> g(r, vector<int>(c)); for (int i = 0; i < r; i++) for (int j = 0; j < c; j++) cin >> g[i][j];\n    Solution sol;\n    auto res = sol.rangeAdditionTotals(g);\n    for (size_t i = 0; i < res.size(); i++) { if (i) cout << \" \"; cout << res[i]; }\n    cout << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int* rangeAdditionTotals(int** updates, int updatesSize, int* bookingsColSize, int* returnSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int r, c; if (scanf(\"%d %d\", &r, &c) != 2) return 0;\n    int** g = (int**)malloc(sizeof(int*)*(r>0?r:1)); int* cs = (int*)malloc(sizeof(int)*(r>0?r:1));\n    for (int i=0;i<r;i++){cs[i]=c;g[i]=(int*)malloc(sizeof(int)*(c>0?c:1));for(int j=0;j<c;j++)scanf(\"%d\",&g[i][j]);}\n    int retSize = 0;\n    int* res = rangeAdditionTotals(g, r, cs, &retSize);\n    for (int i = 0; i < retSize; i++) { if (i) printf(\" \"); printf(\"%d\", res[i]); }\n    printf(\"\\n\");\n    free(res);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int[] rangeAdditionTotals(int[][] updates) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int r = sc.nextInt(), c = sc.nextInt(); int[][] g = new int[r][c];\n        for (int i=0;i<r;i++) for (int j=0;j<c;j++) g[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        int[] res = sol.rangeAdditionTotals(g);\n        StringBuilder sb = new StringBuilder();\n        for (int i=0;i<res.length;i++){if(i>0)sb.append(\" \");sb.append(res[i]);}\n        System.out.println(sb.toString());\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def rangeAdditionTotals(self, updates: list[list[int]]) -> list[int]:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    r = next(it); c = next(it)\n    g = [[next(it) for _ in range(c)] for _ in range(r)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.rangeAdditionTotals if sol and hasattr(sol, 'rangeAdditionTotals') else globals().get('rangeAdditionTotals')\n    res = fn(g)\n    print(\" \".join(str(x) for x in res))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    rangeAdditionTotals(updates) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const r = tokens[idx++], c = tokens[idx++]; const g = []; for (let i=0;i<r;i++){g.push(tokens.slice(idx,idx+c));idx+=c;}\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.rangeAdditionTotals === 'function') ? sol.rangeAdditionTotals.bind(sol) : (typeof rangeAdditionTotals === 'function' ? rangeAdditionTotals : null);\n    if (fn) console.log((fn(g) || []).join(' '));\n}\nmain();\n"
+    }
+  }
+}
