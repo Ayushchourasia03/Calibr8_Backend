@@ -123,7 +123,7 @@
 | [src/profiling/problems/cppDriverCommon.js](src/profiling/problems/cppDriverCommon.js) | C++ allocation counter and timing helpers for drivers | `CPP_ALLOC_COUNTER`, `CPP_TIMING_HELPERS` |
 | [src/profiling/problems/selfTestArray.js](src/profiling/problems/selfTestArray.js) | Test-only profiling definition (never offered to users) | – |
 | [prisma/schema.prisma](prisma/schema.prisma) | `Problem`, `Testcase`, `CodeTemplate`, `Submission`, `UserProblemProgress`, `ComplexityProfile`, … | – |
-| [problems/*.json](problems/) + [scripts/upload-problem.js](scripts/upload-problem.js), [scripts/bulk-push.js](scripts/bulk-push.js), [scripts/reset-and-upload.js](scripts/reset-and-upload.js), [scripts/seedProblems.js](scripts/seedProblems.js) | Source of testcases and templates loaded into the database | – |
+| [problems/problems/*.json](problems/problems/) + [scripts/upload-problem.js](scripts/upload-problem.js), [scripts/bulk-push.js](scripts/bulk-push.js), [scripts/reset-and-upload.js](scripts/reset-and-upload.js), [scripts/seedProblems.js](scripts/seedProblems.js) | Source of testcases and templates loaded into the database | – |
 
 ---
 
@@ -288,7 +288,7 @@ Both `runCode` and `submitSolution` check in this order:
 | `testIndex` | order and identifier |
 | `sizeBytes`, `r2Key` | **not used** at runtime. Every input comes from `stdinSmall`. |
 
-**Where the data comes from**: `problems/<slug>.json` is loaded by [scripts/upload-problem.js](scripts/upload-problem.js) (and the bulk scripts):
+**Where the data comes from**: `problems/problems/<slug>.json` is loaded by [scripts/upload-problem.js](scripts/upload-problem.js) (and the bulk scripts):
 
 - `testcases[].input` → `stdinSmall`, `output` → `expectedSmall`;
 - `isVisible` defaults to `true` if missing;
@@ -1336,8 +1336,8 @@ These live only in the in-memory submission cache for 30 minutes.
 |---|---|
 | [scripts/benchmarkExecution.js](scripts/benchmarkExecution.js) | Benchmarks `executeCodeBatch` / `evaluateAllTestcases` against CodeBox (`--url`, `--token`, `--langs`, `--cases`) |
 | [scripts/complexity-accuracy.mjs](scripts/complexity-accuracy.mjs) | Measures the static analyzer against `tests/fixtures/complexityCorpus.js` |
-| [scripts/upload-problem.js](scripts/upload-problem.js), [scripts/bulk-push.js](scripts/bulk-push.js), [scripts/seedProblems.js](scripts/seedProblems.js) | Load `problems/*.json` (testcases and templates) into the database |
-| [scripts/reset-and-upload.js](scripts/reset-and-upload.js) | ⚠ `TRUNCATE`s `problems`, `examples`, `testcases`, `code_templates` **and `submissions`** (CASCADE), then re-uploads every problem |
+| [scripts/upload-problem.js](scripts/upload-problem.js), [scripts/bulk-push.js](scripts/bulk-push.js), [scripts/seedProblems.js](scripts/seedProblems.js) | Load `problems/problems/*.json` (testcases and templates) into the database |
+| [scripts/reset-and-upload.js](scripts/reset-and-upload.js) | Validates `problems/problems/*.json`, then replaces the catalog in one transaction; ⚠ CASCADE also deletes submissions, solve progress, daily problems and completions |
 | [tests/multiCaseHarness.test.js](tests/multiCaseHarness.test.js), [tests/multiCaseExecution.test.js](tests/multiCaseExecution.test.js) | Harness framing, parsing, normalisation; path A behaviour and fallbacks (mocked CodeBox) |
 | [tests/codeboxBatchExecution.test.js](tests/codeboxBatchExecution.test.js) | Path B (`/batches`) requests, long-poll and results |
 | [tests/executionBatch.test.js](tests/executionBatch.test.js) | Path C chunking (50 cases → 3 legacy batch requests) |

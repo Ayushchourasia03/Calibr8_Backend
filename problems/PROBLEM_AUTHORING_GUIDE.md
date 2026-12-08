@@ -6,7 +6,7 @@
 
 ## 1. What a problem file is
 
-Each problem is one JSON file in `problems/`, named `<slug>.json`. The file name and the `slug` field must always match.
+Each problem is one JSON file in `problems/problems/` relative to `backend/`, named `<slug>.json`. The file name and the `slug` field must always match.
 
 | Field | Type | Rule |
 |---|---|---|
