@@ -6,7 +6,7 @@
 
 ## 1. What a problem file is
 
-Each problem is one JSON file in `problems/problems/` relative to `backend/`, named `<slug>.json`. The file name and the `slug` field must always match.
+Each problem is one JSON file in `problems/`, named `<slug>.json`. The file name and the `slug` field must always match.
 
 | Field | Type | Rule |
 |---|---|---|
@@ -154,6 +154,7 @@ Company tags ("asked at Amazon") live in the database table that links problems 
   - `last_asked`: one of `30_days`, `3_months`, `6_months`, `over_6_months`, `unknown`.
 - The private mapping to the original external question lives in `private/problem_source_map.csv` (`problem_slug, orig_slug, via_leetcode_question, match`). It is internal: **never send it to the API, put it in a public file or show it in the UI.**
 - Decide `match` from the problem's **actual content** (statement, function and tests), not from its title or slug. Several old problems had a slug naming one task and content solving another.
+- In the backend, tags are joined through `backend/.../companySlugAliases.js` (`companySlugFor(slug)`, `isVariantMatch(slug)`). A problem not listed there uses its own slug. When a problem's slug differs from the matching question's slug, add an alias. Variants also go in the `VARIANTS` set. If nothing matches, add `null`. Never alias by name similarity alone; read the statement and tests first. Afterwards, run `npm run test:problem-company-coverage`; it should report 0 review candidates.
 - When you add a new problem, check whether it matches a question in the company data. If it does, add its tags with the right `match` value and add a row to the private map. If it matches nothing, it simply has no company tags; do not borrow tags from a loosely related question.
 - When you retire a problem (for example a duplicate), move its tags to the problem it merged into, keep one row per company (the most recent `last_asked`), and log it in `slug_changes.csv` with `change = retired`.
 
