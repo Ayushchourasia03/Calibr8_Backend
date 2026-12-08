@@ -1,0 +1,242 @@
+{
+  "slug": "maximum-nesting-depth-of-the-parentheses",
+  "title": "Maximum Nesting Depth of Parentheses",
+  "difficulty": "Easy",
+  "topic": "Stack",
+  "tags": [
+    "Stack",
+    "String"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "s is a valid expression made of digits, the operators + - * / and balanced parentheses. The nesting depth at a position is how many parentheses are open there. Return the largest nesting depth anywhere in s.\n\nInput Format:\nSingle string s\n\nOutput Format:\nSingle integer max nesting depth",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"(4*(2+(1)))\"",
+      "output": "3",
+      "explanation": "The 1 sits inside three open parentheses."
+    },
+    {
+      "order": 1,
+      "input": "s = \"7-2\"",
+      "output": "0",
+      "explanation": "There are no parentheses."
+    },
+    {
+      "order": 2,
+      "input": "s = \"((9))+(3)\"",
+      "output": "2",
+      "explanation": "The 9 is inside two parentheses."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "(4*(2+(1)))",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "7-2",
+      "output": "0"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "((9))+(3)",
+      "output": "2"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "((1+1)+1)",
+      "output": "2"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "(((1+1)+1)+(1+1))",
+      "output": "3"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "(1+1)",
+      "output": "1"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "((((((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1)))+((((1+1)+1)+(1+1))+((1+1)+1)))+(((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1))))+((((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1)))+((((1+1)+1)+(1+1))+((1+1)+1))))",
+      "output": "8"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "(((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1)))",
+      "output": "5"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "((((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1)))+((((1+1)+1)+(1+1))+((1+1)+1)))",
+      "output": "6"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "(((((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1)))+((((1+1)+1)+(1+1))+((1+1)+1)))+(((((1+1)+1)+(1+1))+((1+1)+1))+(((1+1)+1)+(1+1))))",
+      "output": "7"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "((((1+1)+1)+(1+1))+((1+1)+1))",
+      "output": "4"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "((3)-((8)*8)-(3*8*((4)-7)))/(0/0/((((0))-((0/(4/9)/8)*(0+(5))))))",
+      "output": "6"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "2/3",
+      "output": "0"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "(1-7-3)",
+      "output": "1"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "(5/(((((7)+(7)+(1+4+1))+2+8)*(((5)/4)/((3)-(1+1+9)-(1/7)))*2)))*(4)*(4+2)",
+      "output": "6"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "2-((((7*((9+5+3)))*((4*6)/((9)*5*(2/6))))/4)+((((4+6+1)+7)+(7/0/(6+(4-1)))+3)))-(9/(((3+6)))/((2+(9)+(((4)-(8-2-2)-(6/0))-((0-8-9)*(3))-(9)))*((1)+(((3)))+(7-7-9))))",
+      "output": "6"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "((((5)*2*(((4+7+4)/9/(3+4+1))/(4)))))+1",
+      "output": "6"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "(1/((((4+6)))/3/((8*((6/1)/(3))*0)*((6+(3))-8)))/((((5))/(((2+2)-(9))+((0)-(7)-7)+(8/(2-2)/(2/8)))/(((1+4+1)-(6/9/6)-(8-4-2))/((6)+(8))/(6-6-1)))))-(7/(((((5+6+8)+9)/((9)/(2))/((8/8)+(6)+(5+5)))*(((9*1)*0)-(6*(3+7+6))-8))))",
+      "output": "6"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "9-((2+((((0+7)+(0)+(0+0+3))/((0-6)-0)/(2))/3)+7)+((7-(6)-(9))/4)+(2+(2)+((((7/6)*(5))-((2*8*8)/3)-((2/9/4)*(6))))))-(5)",
+      "output": "6"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "((4/(((4)-((0*2*7)/(3)))*(((6))-7-3)*4))*8*(1))/8/(1+((7-6-(((6-4-4))))/(6/(2/((4*8)))/(((4*4*6))+(2)))/8)+((4/(7*((5*2*0)+(3/6)+3)*1))*(5/(((9+7))-6-(6/7))/3)))",
+      "output": "6"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "3*(2-((0)+((((5*0*3))*((2)-(1+2)-(0))*8))))",
+      "output": "6"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "(2)",
+      "output": "1"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "(0/7/(0))-(((5)-(((7+(6*2*6)+4)-((1+9)-(4)))/(3*4*((8*1)*(1*2)*(7/7/0)))/((6/1/(0+3))))-((6)))*0*(((8+(3/(6*3*4)/(4*3*9))+(3)))))-7",
+      "output": "6"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "((8-((0)-6)))/8",
+      "output": "4"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "2/2",
+      "output": "0"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "(6)",
+      "output": "1"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "(((2)+(5)))/((((((9-2-2)-6-2)/1/5)*9)*((3+6)+0+(1))*3))/(1/(3*8)/(((((8-3-1)*(1+4)*9)+(6))*(7/5/((9/8/6)+1+(0*5*3)))*(((3/9/8)-(0)-3)))))",
+      "output": "6"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "(1*((4*1)/((5)*0))*6)",
+      "output": "4"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "4+((((((4))-((4))))-((((8-9)*(8-3-0))+((3*3*5)+7+5)+(0)))-((8+((8+3+2)-0-(7)))))+7)",
+      "output": "6"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "7*((6-8)*((((9)/((5+9+6)*(1)*8)/(8))+(((0)/(0*6*1)))+(((3))*(8-1)*1))))",
+      "output": "6"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int maxDepthParens(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.maxDepthParens(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int maxDepthParens(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%d\\n\", maxDepthParens(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int maxDepthParens(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.maxDepthParens(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def maxDepthParens(self, s: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.maxDepthParens if sol and hasattr(sol, 'maxDepthParens') else globals().get('maxDepthParens')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    maxDepthParens(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.maxDepthParens === 'function') ? sol.maxDepthParens.bind(sol) : (typeof maxDepthParens === 'function' ? maxDepthParens : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

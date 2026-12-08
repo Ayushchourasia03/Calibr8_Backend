@@ -1,0 +1,243 @@
+{
+  "slug": "minimum-average-of-smallest-and-largest-elements",
+  "title": "Minimum Average of Smallest-Largest Pairs",
+  "difficulty": "Easy",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Two Pointers",
+    "Sorting"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "nums has an even number of elements. Repeat until nums is empty: remove the smallest and the largest remaining element and record their average. Return the smallest recorded average, printed with exactly 5 digits after the decimal point.\n\nInput Format:\nFirst line: 2n\nSecond line: 2n space-separated integers\n\nOutput Format:\nFloating-point minimum average (5 decimal places)",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [6, 2, 9, 1]",
+      "output": "4.00000",
+      "explanation": "The pairs are (1, 9) with average 5 and (2, 6) with average 4."
+    },
+    {
+      "order": 1,
+      "input": "nums = [3, 3]",
+      "output": "3.00000",
+      "explanation": "One pair, average 3."
+    },
+    {
+      "order": 2,
+      "input": "nums = [10, 4, 7, 1, 8, 2]",
+      "output": "5.00000",
+      "explanation": "The averages are 5.5, 5 and 5.5."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4\n6 2 9 1",
+      "output": "4.00000"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "2\n3 3",
+      "output": "3.00000"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "6\n10 4 7 1 8 2",
+      "output": "5.00000"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "14\n195 131 63 35 47 70 21 122 112 98 137 92 117 76",
+      "output": "86.00000"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "6\n121 37 22 89 4 28",
+      "output": "32.50000"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "6\n23 116 104 137 88 188",
+      "output": "105.50000"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "14\n161 194 14 91 170 196 175 69 192 106 192 172 161 175",
+      "output": "105.00000"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "14\n47 111 5 54 37 185 164 112 96 133 171 12 172 198",
+      "output": "98.50000"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "4\n127 26 139 127",
+      "output": "82.50000"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "10\n98 192 43 147 90 37 122 32 180 54",
+      "output": "88.00000"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "20\n134 27 36 67 99 194 152 11 189 51 27 137 113 57 22 176 141 20 86 36",
+      "output": "76.50000"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "20\n116 172 37 137 156 76 123 136 8 198 171 50 135 178 5 189 77 15 145 96",
+      "output": "96.50000"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "14\n118 184 14 150 193 144 69 29 118 175 30 84 15 73",
+      "output": "90.00000"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "20\n2 158 80 103 69 42 114 131 44 143 31 61 96 191 143 148 68 192 90 16",
+      "output": "91.50000"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "20\n123 15 101 171 32 13 104 184 154 113 177 54 110 77 34 115 64 152 193 13",
+      "output": "93.50000"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "46\n172 53 100 27 50 113 83 16 148 121 35 55 65 181 150 98 35 94 36 150 185 63 29 136 117 133 41 167 192 8 96 158 70 110 183 198 178 13 88 134 168 35 114 58 131 5",
+      "output": "95.50000"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "98\n69 143 96 101 91 181 39 134 20 116 108 80 87 105 99 134 9 184 175 75 108 101 121 85 67 73 167 176 29 19 24 3 174 51 6 82 195 60 155 67 122 107 169 8 185 130 141 160 88 188 198 150 86 61 165 169 117 105 29 117 94 100 42 43 119 92 125 122 7 47 116 16 182 37 30 139 49 69 166 199 190 171 132 20 193 166 125 123 161 19 37 172 6 109 13 53 91 13",
+      "output": "97.00000"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "194\n4 200 32 78 62 118 171 108 131 98 92 155 65 191 39 131 139 16 188 36 21 55 87 108 118 148 148 48 94 152 176 6 153 175 170 52 173 24 89 122 180 179 132 45 162 42 113 153 3 69 166 183 29 35 96 65 73 129 84 9 15 44 162 184 34 62 82 101 10 175 84 96 24 164 91 125 87 174 128 160 145 198 3 107 2 114 149 32 93 187 151 112 59 188 164 4 150 118 56 142 125 22 169 156 139 156 34 37 25 97 37 116 142 173 70 1 88 81 65 36 178 190 146 126 55 80 191 182 50 130 43 144 158 195 68 132 146 86 192 177 154 196 8 189 9 94 1 110 122 106 178 10 66 30 35 172 27 97 70 37 119 11 62 129 43 103 25 155 4 111 162 92 41 138 23 150 5 189 98 134 32 136 136 185 36 31 146 126 187 93 41 91 184 3",
+      "output": "96.50000"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "236\n174 3 131 196 62 12 19 107 85 44 66 83 172 26 14 126 26 38 97 107 101 110 143 176 15 139 1 161 69 114 77 196 8 150 43 55 190 10 24 155 9 111 200 1 33 11 54 119 191 47 91 170 197 48 145 184 21 76 30 103 101 17 130 75 12 90 183 190 182 181 168 200 74 184 40 8 112 138 121 174 87 59 200 123 16 151 44 199 78 184 69 155 117 42 189 115 21 116 70 107 183 46 124 101 40 190 164 149 192 27 155 54 26 165 84 77 4 62 74 12 74 38 86 20 52 179 9 61 125 15 4 24 41 67 189 84 20 51 27 86 61 139 25 188 173 145 180 60 113 163 100 182 50 3 123 18 45 59 72 126 64 63 61 78 107 48 91 140 83 79 164 97 108 173 127 71 147 71 105 16 194 178 11 31 199 37 105 83 37 152 188 187 34 26 95 120 35 131 185 24 49 174 185 73 124 71 187 64 17 104 51 5 2 170 128 49 68 86 33 166 171 169 98 186 80 161 141 117 183 2 55 59 90 30 182 123",
+      "output": "86.50000"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "142\n15 57 192 109 98 192 200 199 145 198 91 157 88 185 33 195 64 67 134 106 18 9 152 12 86 113 132 134 130 122 171 54 28 118 146 200 195 78 92 144 47 196 177 120 172 119 66 60 30 92 104 64 33 88 22 84 147 197 96 61 147 52 157 168 172 80 85 120 30 36 87 104 163 127 93 162 57 70 62 118 99 95 35 161 137 146 41 68 92 176 171 102 146 96 35 54 153 180 30 154 127 174 107 47 118 22 192 43 53 151 34 127 145 127 135 58 150 128 39 132 168 146 141 45 181 57 178 119 113 183 70 36 101 176 189 45 80 141 190 76 59 155",
+      "output": "104.50000"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "40\n47 85 168 73 68 181 159 162 150 163 30 156 28 100 15 170 177 39 184 159 159 58 104 85 71 157 172 169 126 167 151 38 39 72 127 187 157 32 139 68",
+      "output": "101.00000"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "132\n3 181 132 143 136 130 14 40 156 3 117 163 194 200 65 5 197 32 180 12 58 87 173 71 103 37 79 145 194 149 136 56 159 179 150 37 119 37 128 127 130 190 29 147 197 82 112 26 190 65 36 106 5 189 93 112 15 65 17 105 51 46 56 6 39 33 57 106 64 53 146 57 68 24 46 58 44 148 126 19 64 43 116 132 70 160 89 133 85 101 135 162 74 68 36 33 193 179 66 103 181 170 115 56 118 110 184 100 4 173 122 171 89 167 167 170 107 185 67 110 31 165 33 96 28 28 200 126 112 82 155 133",
+      "output": "96.50000"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "100\n60 102 150 67 184 126 127 35 110 32 172 78 65 99 50 159 121 150 22 11 6 175 138 167 118 187 177 27 34 67 53 114 72 185 169 146 106 20 49 186 90 102 15 181 195 189 157 62 109 76 50 24 101 92 174 35 110 150 181 109 157 114 74 99 34 60 147 23 67 78 27 199 23 94 198 90 42 79 27 41 165 199 180 111 53 180 141 69 151 159 36 72 200 168 161 194 51 40 119 9",
+      "output": "96.50000"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "228\n180 76 103 198 87 119 38 118 177 153 112 183 87 198 152 196 101 32 193 169 1 143 168 139 72 30 161 107 52 126 53 112 70 64 21 79 72 82 199 166 57 178 81 137 125 97 67 190 182 91 26 68 177 6 191 180 32 153 151 65 37 9 148 16 159 112 164 111 161 92 87 153 58 98 146 77 115 70 18 24 16 15 73 132 103 34 75 157 19 151 106 64 154 15 126 3 123 194 35 116 177 59 155 78 85 63 94 133 73 115 8 15 63 156 134 21 113 136 95 130 172 3 160 122 178 192 58 104 103 138 27 94 61 193 200 167 8 177 104 111 29 31 80 8 47 117 97 176 53 126 67 191 193 38 37 136 97 193 58 77 106 24 24 23 68 12 157 72 63 96 144 98 32 23 117 177 157 155 141 13 89 122 147 56 152 138 50 80 118 72 81 10 5 186 1 60 171 133 102 76 52 30 176 56 144 98 42 23 49 181 136 127 100 142 32 71 82 139 105 7 60 87 120 120 139 11 22 139",
+      "output": "94.50000"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "88\n77 54 90 143 141 148 28 44 64 22 175 44 158 42 94 80 110 158 11 184 31 98 47 161 101 10 148 112 138 44 174 127 70 169 50 67 144 2 133 27 135 61 192 130 102 110 63 140 53 105 77 24 156 115 9 72 178 28 167 192 60 113 55 102 38 146 124 124 108 69 168 1 127 5 158 158 83 83 166 106 99 191 100 134 10 32 181 60",
+      "output": "93.00000"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "224\n89 178 116 124 166 50 15 14 24 105 179 56 72 11 94 60 142 88 47 24 192 110 122 81 74 139 9 39 117 127 11 191 151 106 85 129 31 8 16 130 182 16 59 162 123 15 46 154 197 123 180 100 161 181 43 135 156 79 113 47 29 90 21 73 11 10 164 126 26 153 169 25 141 108 163 154 126 11 13 37 140 135 7 140 3 45 43 99 176 36 74 188 16 192 7 107 108 73 86 23 160 89 57 38 162 60 49 114 175 112 168 136 178 120 43 26 22 142 11 115 17 152 86 170 117 32 98 173 119 7 49 177 132 197 176 12 45 177 45 76 155 105 99 82 162 6 68 94 13 94 152 28 98 199 108 53 163 88 39 153 165 52 117 199 133 36 137 95 134 196 43 28 140 57 10 112 180 48 129 131 62 99 185 187 184 175 66 52 173 115 193 135 6 179 18 156 43 145 70 135 111 80 102 110 198 112 120 62 162 27 137 180 145 134 146 41 177 108 50 134 160 148 136 8",
+      "output": "95.50000"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "74\n82 146 164 34 39 16 86 199 19 44 16 183 93 64 174 81 54 70 135 128 155 187 146 120 52 116 20 126 98 62 64 115 187 163 196 167 13 136 4 163 33 59 193 145 102 92 92 148 169 171 143 170 93 174 160 199 91 88 182 61 155 178 200 107 47 194 75 197 137 104 47 106 170 102",
+      "output": "102.00000"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "72\n120 118 70 64 14 138 148 5 116 60 89 42 137 138 151 48 151 187 108 113 140 143 30 78 165 64 111 77 75 104 93 113 136 198 81 139 173 56 177 176 108 146 32 56 1 130 60 197 168 141 93 107 178 83 130 136 5 20 62 61 55 141 118 116 14 76 22 171 159 148 97 162",
+      "output": "95.50000"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "212\n18 16 169 197 37 133 161 78 41 186 85 24 7 15 33 143 12 179 66 172 11 29 108 162 167 5 17 145 163 13 123 31 121 169 52 71 54 55 28 34 190 60 157 122 178 73 6 93 26 199 63 94 75 44 103 182 163 160 136 146 183 96 73 93 80 138 77 111 6 76 36 183 169 200 34 159 191 160 144 62 23 176 128 28 120 144 65 63 33 30 192 18 13 185 78 61 95 83 120 145 143 12 177 60 36 109 29 59 167 195 190 145 145 77 38 123 164 79 115 187 25 175 51 57 191 180 58 125 147 81 161 142 148 43 196 194 127 104 62 189 156 162 141 129 110 187 74 67 50 163 123 128 64 171 181 199 180 51 186 168 193 122 82 11 127 118 192 100 60 118 52 156 136 113 45 93 16 106 20 91 51 76 114 46 156 10 56 21 171 31 86 163 171 115 69 1 19 149 17 88 125 101 123 7 13 165 5 5 138 148 163 165",
+      "output": "100.00000"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "100\n62 67 97 182 97 150 142 86 18 39 174 194 83 10 104 186 13 76 56 95 17 3 31 22 99 177 122 129 145 94 199 28 134 114 24 103 56 141 20 172 179 176 155 154 165 97 51 23 155 125 94 20 47 21 157 124 163 169 196 20 43 106 45 89 68 138 161 157 124 113 154 6 144 82 151 123 14 26 113 149 185 77 81 26 185 111 153 10 71 43 66 22 105 195 95 37 6 177 34 60",
+      "output": "91.50000"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    double minimumPairAverageDouble(vector<int>& nums) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << fixed << setprecision(5) << sol.minimumPairAverageDouble(a) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "double minimumPairAverageDouble(int* nums, int numsSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%.5f\\n\", minimumPairAverageDouble(a, n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public double minimumPairAverageDouble(int[] nums) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(String.format(java.util.Locale.US, \"%.5f\", sol.minimumPairAverageDouble(a)));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minimumPairAverageDouble(self, nums: list[int]) -> float:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minimumPairAverageDouble if sol and hasattr(sol, 'minimumPairAverageDouble') else globals().get('minimumPairAverageDouble')\n    print(f\"{fn(a):.5f}\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minimumPairAverageDouble(nums) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minimumPairAverageDouble === 'function') ? sol.minimumPairAverageDouble.bind(sol) : (typeof minimumPairAverageDouble === 'function' ? minimumPairAverageDouble : null);\n    if (fn) console.log(Number(fn(a)).toFixed(5));\n}\nmain();\n"
+    }
+  }
+}

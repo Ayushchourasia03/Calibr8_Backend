@@ -1,0 +1,243 @@
+{
+  "slug": "3sum-closest",
+  "title": "3Sum Closest",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Two Pointers",
+    "Sorting"
+  ],
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "You are given an integer array nums and an integer target. Choose three elements from three different positions so that their sum is as close as possible to target, and return that sum. Every input has exactly one closest sum.\n\nInput Format:\nFirst line: n target\nSecond line: n space-separated integers\n\nOutput Format:\nSingle integer closest sum",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [4, -2, 7, 1], target = 3",
+      "output": "3",
+      "explanation": "4 + (-2) + 1 = 3, which equals the target."
+    },
+    {
+      "order": 1,
+      "input": "nums = [1, 1, 1, 5], target = 10",
+      "output": "7",
+      "explanation": "The largest possible sum is 1 + 1 + 5 = 7, and it is the closest to 10."
+    },
+    {
+      "order": 2,
+      "input": "nums = [-6, 2, 9, 3], target = 0",
+      "output": "-1",
+      "explanation": "-6 + 2 + 3 = -1 is one away from 0; no other choice gets closer."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "4 3\n4 -2 7 1",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 10\n1 1 1 5",
+      "output": "7"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "4 0\n-6 2 9 3",
+      "output": "-1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "9 -2\n4 0 5 -5 3 3 0 -4 -5",
+      "output": "-2"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "9 14\n-58 -52 -5 98 -72 69 79 58 82",
+      "output": "16"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "6 53\n-54 3 69 -60 13 -68",
+      "output": "28"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "12 67\n97 -84 -59 -76 -8 -60 -67 -38 60 -89 58 1",
+      "output": "66"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "17 -22\n51 97 72 -22 16 -39 79 76 -80 -28 48 76 47 -78 -37 -6 -2",
+      "output": "-22"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "20 15\n59 85 54 -39 14 -1 -42 11 -86 -99 -99 -97 -49 -80 92 93 -77 -98 -64 43",
+      "output": "15"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "3 -30\n1 -27 -80",
+      "output": "-106"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "3 -176\n96 40 9",
+      "output": "145"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "9 41\n74 56 20 41 -56 -41 90 37 -23",
+      "output": "41"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "20 106\n80 -42 57 74 23 54 22 4 -43 62 90 -69 -43 71 -46 23 55 -92 -81 -79",
+      "output": "106"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "9 85\n31 95 34 56 -63 -35 93 -2 19",
+      "output": "85"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "16 -164\n-89 -22 -60 -36 -14 -68 13 -80 -2 95 -25 -25 87 -7 -60 73",
+      "output": "-164"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "76 -105\n-35 -90 68 52 8 33 47 -25 99 71 -100 68 -65 90 -80 14 -7 60 65 58 69 -80 -44 73 45 -58 -42 -96 92 -27 67 -53 -4 -41 36 24 -61 22 -4 28 -97 10 41 -99 -67 72 -30 -87 -67 94 -37 89 -73 36 55 88 -42 -85 -95 57 59 -29 26 60 -32 52 59 -79 -79 77 -40 -33 99 85 -1 24",
+      "output": "-105"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "100 -185\n-78 38 71 89 84 -20 -1 38 -13 -83 35 91 -29 -16 -22 71 -49 61 40 85 53 -18 43 -40 -27 -19 -94 13 -15 -99 39 89 -79 -33 -88 -90 -46 -45 -52 -13 29 59 98 5 32 -12 -61 68 72 86 -27 -9 60 -91 42 -70 49 -29 50 53 39 -33 24 15 -16 96 -28 64 34 99 90 33 30 -79 73 -62 -12 -66 -16 -51 96 89 -67 -53 52 75 -88 -68 -22 -43 -42 2 25 20 71 65 10 32 -33 96",
+      "output": "-185"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "58 -133\n-6 19 22 33 -10 -93 -29 53 -93 92 12 35 86 -31 -71 -88 100 3 -71 73 -39 0 38 23 -99 60 -25 3 14 -8 91 -33 84 76 13 34 -18 73 -62 -59 59 62 84 -91 3 -85 -80 -77 -97 71 49 -33 94 -75 0 -94 -8 14",
+      "output": "-133"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "98 128\n38 -20 23 -5 34 28 -13 82 84 -67 78 -37 -62 19 55 -90 58 82 -19 75 77 -46 64 6 93 0 64 -34 -31 -71 18 28 -38 -72 76 -4 -25 -12 -90 51 33 -70 3 46 2 -90 -53 53 27 7 -5 -3 25 -39 76 71 -2 -16 5 64 15 1 37 11 -84 -55 -53 -16 88 -39 -75 -72 74 45 -43 83 58 77 60 -34 93 71 -26 -11 5 92 -34 -43 -47 -22 33 24 64 14 81 86 32 -21",
+      "output": "128"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "93 173\n8 41 -48 20 -51 -2 11 -67 65 48 -31 98 36 92 61 15 -70 37 -4 -22 5 26 -18 41 2 -58 -86 -43 43 20 -20 -90 24 14 89 -54 -92 54 64 25 -61 -56 -67 -93 44 -71 -79 -98 -35 -25 3 -39 -98 -92 -86 72 73 -47 -15 -56 89 99 -21 8 77 -45 12 41 -99 13 43 -55 -53 78 84 74 -95 86 -46 -53 -72 -20 1 50 100 -50 -78 41 68 2 13 -19 -91",
+      "output": "173"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "107 -59\n9 -40 33 -22 -43 -16 22 -98 53 -91 -52 34 88 14 -100 83 -91 90 13 -14 -97 -49 15 -76 36 -66 37 1 19 49 95 -7 57 -76 -97 19 61 -87 -37 28 69 -1 51 74 60 -35 -42 -39 14 -26 -74 -71 97 -84 -93 69 -88 -28 -4 28 23 55 75 16 -40 68 -86 -55 35 -51 62 29 81 -57 67 -30 -89 -42 79 -30 -47 -41 65 -19 -81 -43 -28 -70 92 36 7 50 -24 79 20 -68 -7 -55 -95 -52 78 56 84 -54 -59 21 71",
+      "output": "-59"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "68 173\n-6 -74 19 84 75 60 70 -22 -60 97 -87 -41 -71 -12 -97 76 72 -35 66 96 -37 5 -6 -99 100 -66 47 72 66 -74 0 32 79 6 -56 29 5 37 -98 -5 32 -95 50 66 15 51 -99 -66 -8 -17 68 75 -17 33 28 -62 51 62 28 54 63 90 59 27 19 60 -89 78",
+      "output": "173"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "81 -110\n-38 6 -96 -33 0 -71 3 95 37 -20 0 -11 -82 0 -83 -100 -27 -70 -17 53 12 39 -49 5 30 -46 28 75 16 -18 -91 91 -87 -36 -67 -12 51 34 -41 10 -23 59 58 -62 -75 8 -67 8 -67 -59 72 36 -48 -58 25 -90 72 17 -81 76 78 -36 -85 70 -4 -61 -5 18 -81 27 -97 80 73 28 -70 27 -77 -97 49 48 -13",
+      "output": "-110"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "73 -105\n79 29 46 -73 31 20 32 -90 -71 47 -93 2 34 29 -86 72 45 -51 -79 8 -26 -53 -35 -11 91 77 -48 -63 1 -8 35 -62 -9 50 -3 57 -15 -9 33 23 -57 1 -36 -82 -36 9 -11 46 -1 -86 100 -4 -42 -95 -39 5 9 78 89 -75 -58 -14 17 -14 -77 53 7 -34 -20 -23 69 80 64",
+      "output": "-105"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "52 99\n67 -74 -88 -21 -94 -50 14 -95 -54 85 -69 -78 -47 98 -54 -88 -9 34 -19 16 -75 -35 -100 56 -40 16 50 4 -93 80 20 -54 -98 80 93 15 -58 -90 78 51 92 -4 83 -29 13 -84 32 88 -33 -69 -29 70",
+      "output": "99"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "52 -2\n88 86 96 82 -41 -81 -62 19 80 -98 -67 75 80 -57 -53 29 -39 12 14 -71 -100 46 -35 64 8 -54 -62 -22 -73 -67 -47 45 -67 6 -16 -43 -68 -90 3 -48 -82 31 -78 51 -16 -73 18 0 -49 31 53 -93",
+      "output": "-2"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "120 191\n-4 -21 83 84 43 10 -4 76 -66 -33 -11 94 -11 12 75 88 -61 -10 55 11 85 40 94 45 -47 55 -40 -85 98 -51 75 -99 92 -56 -14 -38 73 -46 -94 84 -6 -33 30 -12 29 9 -30 -21 -14 82 -66 -12 87 -39 75 88 57 -32 -72 40 -7 59 100 37 45 79 -21 -92 71 26 -38 59 37 40 62 97 -27 100 82 -72 -13 19 -67 -29 50 29 -31 -33 -66 53 26 -57 -65 34 -75 -94 48 -55 53 -85 -63 -67 46 17 71 -81 -82 -10 45 26 -53 92 -14 34 -47 37 -51 -56 1 -95",
+      "output": "191"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "59 -31\n51 -70 75 64 81 -74 100 -54 -79 43 21 75 20 91 5 81 61 6 22 -79 -13 44 34 -1 26 -74 13 -99 -30 46 -49 97 27 71 -86 -76 -27 -72 0 -77 32 15 -74 -63 -78 -72 54 -62 -21 49 32 -91 97 -25 -19 28 -90 47 -81",
+      "output": "-31"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "100 -41\n42 17 -13 10 2 -89 -13 87 -41 -48 -40 -44 22 -89 -99 -28 95 -65 49 -9 -13 -40 -95 51 91 84 74 95 72 3 -33 12 66 -89 -89 81 -76 74 11 -13 83 -37 -17 -3 -83 86 38 -37 68 68 -91 42 55 42 13 -99 10 0 -69 -6 -62 52 -86 -26 6 -44 87 -50 6 -36 -55 -86 -24 43 -46 -16 25 12 -96 70 44 -26 -42 -94 52 65 -72 -21 -29 -10 36 -50 52 -97 -17 57 64 -24 71 -45",
+      "output": "-41"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "120 -92\n-69 -11 -65 4 80 73 -70 -94 -45 44 -68 83 -29 -13 -55 -28 -63 94 25 -81 64 38 81 53 19 -51 -41 98 -38 63 -57 -53 -98 9 70 63 6 -49 87 40 -71 15 -40 -80 70 -87 66 60 -82 -69 40 56 -71 55 -39 45 -41 -80 -76 -47 0 67 -38 -71 -22 49 -96 38 20 33 11 -66 61 92 70 -80 -90 -56 -91 -25 -63 57 99 70 -8 -71 94 80 32 18 -90 77 -36 -11 66 22 74 65 -19 -49 49 59 88 -34 73 -40 -82 20 96 -34 -61 -80 53 -86 -100 34 47 -83 -55 9",
+      "output": "-92"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int threeSumClosest(vector<int>& nums, int target) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, target;\n    if (!(cin >> n >> target)) return 0;\n    vector<int> nums(n);\n    for (int i = 0; i < n; i++) cin >> nums[i];\n    Solution sol;\n    cout << sol.threeSumClosest(nums, target) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int threeSumClosest(int* nums, int numsSize, int target) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n",
+      "footer": "\nint main() {\n    int n, k;\n    if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int) * (n > 0 ? n : 1));\n    for (int i = 0; i < n; i++) scanf(\"%d\", &a[i]);\n    printf(\"%d\\n\", threeSumClosest(a, n, k));\n    free(a);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int threeSumClosest(int[] nums, int target) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        int k = sc.nextInt();\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.threeSumClosest(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def threeSumClosest(self, nums: list[int], target: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = map(int, tokens)\n    n = next(it)\n    k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.threeSumClosest if sol and hasattr(sol, 'threeSumClosest') else globals().get('threeSumClosest')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    threeSumClosest(nums, target) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++];\n    const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.threeSumClosest === 'function') ? sol.threeSumClosest.bind(sol) : (typeof threeSumClosest === 'function' ? threeSumClosest : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

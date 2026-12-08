@@ -1,0 +1,242 @@
+{
+  "slug": "unique-paths-grid",
+  "title": "Unique Paths in M x N Grid",
+  "difficulty": "Medium",
+  "topic": "Dynamic Programming",
+  "tags": [
+    "Dynamic Programming",
+    "Math"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "A grid has m rows and n columns. Starting in the top-left cell, you may only move one cell right or one cell down at a time. Return the number of different routes to the bottom-right cell. The answer fits in a 32-bit integer.\n\nInput Format:\nSingle line: m n\n\nOutput Format:\nSingle integer unique paths",
+  "examples": [
+    {
+      "order": 0,
+      "input": "m = 2, n = 3",
+      "output": "3",
+      "explanation": "Down, right, right; right, down, right; right, right, down."
+    },
+    {
+      "order": 1,
+      "input": "m = 4, n = 4",
+      "output": "20",
+      "explanation": "Choose which 3 of the 6 moves go down."
+    },
+    {
+      "order": 2,
+      "input": "m = 1, n = 1",
+      "output": "1",
+      "explanation": "You are already at the target."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2 3",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "4 4",
+      "output": "20"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1 1",
+      "output": "1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "7 7",
+      "output": "924"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "3 12",
+      "output": "78"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "11 8",
+      "output": "19448"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "14 12",
+      "output": "2496144"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "6 5",
+      "output": "126"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "5 9",
+      "output": "495"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "14 13",
+      "output": "5200300"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "7 6",
+      "output": "462"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "12 2",
+      "output": "12"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "6 13",
+      "output": "6188"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "9 6",
+      "output": "1287"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "8 14",
+      "output": "77520"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "5 12",
+      "output": "1365"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "9 3",
+      "output": "45"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "3 10",
+      "output": "55"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "2 2",
+      "output": "2"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "5 3",
+      "output": "15"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "9 12",
+      "output": "75582"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "8 10",
+      "output": "11440"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "7 8",
+      "output": "1716"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "12 7",
+      "output": "12376"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "6 4",
+      "output": "56"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "12 13",
+      "output": "1352078"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "13 7",
+      "output": "18564"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "8 11",
+      "output": "19448"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "7 12",
+      "output": "12376"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "8 15",
+      "output": "116280"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int uniquePaths(int m, int n) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int a, b; if (!(cin >> a >> b)) return 0;\n    Solution sol;\n    cout << sol.uniquePaths(a, b) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int uniquePaths(int m, int n) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int a, b; if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    printf(\"%d\\n\", uniquePaths(a, b));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int uniquePaths(int m, int n) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int a = sc.nextInt(), b = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.uniquePaths(a, b));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    a = next(it); b = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.uniquePaths if sol and hasattr(sol, 'uniquePaths') else globals().get('uniquePaths')\n    print(fn(a, b))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    uniquePaths(m, n) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const a = tokens[idx++], b = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.uniquePaths === 'function') ? sol.uniquePaths.bind(sol) : (typeof uniquePaths === 'function' ? uniquePaths : null);\n    if (fn) console.log(fn(a, b));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "valid-perfect-square",
+  "title": "Valid Perfect Square",
+  "difficulty": "Easy",
+  "topic": "Binary Search",
+  "tags": [
+    "Binary Search",
+    "Math"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Return true if the positive integer num is the square of an integer. Do not use a built-in square-root function.\n\nInput Format:\nSingle positive integer num\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "num = 49",
+      "output": "true",
+      "explanation": "7 * 7 = 49."
+    },
+    {
+      "order": 1,
+      "input": "num = 50",
+      "output": "false",
+      "explanation": "50 lies between 49 and 64."
+    },
+    {
+      "order": 2,
+      "input": "num = 144",
+      "output": "true",
+      "explanation": "12 * 12 = 144."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "49",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "50",
+      "output": "false"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "144",
+      "output": "true"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "25",
+      "output": "true"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "2147395600",
+      "output": "true"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "166581352",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "7306209",
+      "output": "true"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "804095648",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "635897089",
+      "output": "true"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "569562272",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "1646411776",
+      "output": "true"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "263640432",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "224490289",
+      "output": "true"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "932813434",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "570971025",
+      "output": "true"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "192007172",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "2027160576",
+      "output": "true"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "57660874",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "85266756",
+      "output": "true"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "219106577",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "797497600",
+      "output": "true"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "430996575",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "1400705476",
+      "output": "true"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "284713399",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "1392334596",
+      "output": "true"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "824704741",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "1715367889",
+      "output": "true"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "629005985",
+      "output": "false"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "381538089",
+      "output": "true"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "884345876",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool isPerfectSquare(int num) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    Solution sol;\n    cout << (sol.isPerfectSquare(n) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool isPerfectSquare(int num) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%s\\n\", isPerfectSquare(n) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean isPerfectSquare(int num) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.isPerfectSquare(n) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.isPerfectSquare if sol and hasattr(sol, 'isPerfectSquare') else globals().get('isPerfectSquare')\n    print(\"true\" if fn(n) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    isPerfectSquare(num) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.isPerfectSquare === 'function') ? sol.isPerfectSquare.bind(sol) : (typeof isPerfectSquare === 'function' ? isPerfectSquare : null);\n    if (fn) console.log(fn(n) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

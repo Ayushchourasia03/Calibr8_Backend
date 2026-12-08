@@ -1,0 +1,242 @@
+{
+  "slug": "find-the-smallest-divisor-given-a-threshold",
+  "title": "Smallest Divisor Given a Threshold",
+  "difficulty": "Medium",
+  "topic": "Binary Search",
+  "tags": [
+    "Binary Search",
+    "Array"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "For a positive integer d, divide every element of nums by d, round each result up, and add the results. Return the smallest d for which this sum is at most threshold. threshold is at least the length of nums, so an answer always exists.\n\nInput Format:\nFirst line: n threshold\nSecond line: n space-separated positive integers\n\nOutput Format:\nSingle integer smallest divisor",
+  "examples": [
+    {
+      "order": 0,
+      "input": "nums = [4, 7, 10], threshold = 5",
+      "output": "5",
+      "explanation": "d = 5 gives 1 + 2 + 2 = 5; d = 4 gives 1 + 2 + 3 = 6."
+    },
+    {
+      "order": 1,
+      "input": "nums = [6, 9], threshold = 30",
+      "output": "1",
+      "explanation": "d = 1 gives 15, already within the limit."
+    },
+    {
+      "order": 2,
+      "input": "nums = [13, 20], threshold = 2",
+      "output": "20",
+      "explanation": "Each element must round up to 1."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3 5\n4 7 10",
+      "output": "5"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "2 30\n6 9",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 2\n13 20",
+      "output": "20"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "4 26\n438 484 439 284",
+      "output": "70"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "4 8\n285 256 17 138",
+      "output": "128"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "13 55\n383 138 403 405 473 486 394 23 480 331 34 471 16",
+      "output": "81"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "5 41\n100 428 235 434 477",
+      "output": "44"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "11 94\n226 477 98 117 336 277 45 98 74 280 9",
+      "output": "24"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "9 10\n77 435 316 171 230 98 274 238 241",
+      "output": "316"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "6 41\n150 218 151 47 414 381",
+      "output": "37"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "10 41\n235 152 383 421 97 222 366 220 95 95",
+      "output": "61"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "2 18\n180 252",
+      "output": "26"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "10 73\n105 178 476 479 487 154 309 278 21 298",
+      "output": "40"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "9 62\n19 16 439 425 50 93 176 209 106",
+      "output": "27"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "13 56\n475 332 203 37 372 469 247 450 464 330 310 215 238",
+      "output": "83"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "87 93\n240 146 122 456 377 41 51 47 210 427 102 152 411 91 381 24 114 341 88 255 413 130 173 325 221 48 329 137 331 226 207 440 157 365 431 130 267 197 41 83 413 332 178 254 438 60 415 441 6 303 266 224 287 25 60 193 295 77 438 245 255 4 414 318 456 51 28 77 207 160 245 181 111 412 414 391 17 491 176 401 117 353 374 402 304 434 124",
+      "output": "438"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "30 223\n327 344 287 330 12 138 349 71 326 94 374 51 1 146 339 155 200 298 127 325 141 111 422 26 494 16 403 276 366 87",
+      "output": "32"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "188 986\n333 87 486 315 74 187 273 476 320 413 420 316 420 455 6 183 481 169 98 451 151 143 218 352 234 404 158 177 465 398 294 88 386 56 139 381 397 349 26 184 170 368 432 185 251 108 71 126 304 219 8 401 45 171 196 252 90 346 422 147 5 230 305 75 37 494 109 116 72 384 240 247 21 447 450 3 461 267 370 200 470 490 131 92 229 71 462 424 85 256 268 488 394 485 324 411 94 494 331 18 72 33 241 257 28 237 333 281 150 322 187 415 42 377 313 357 492 195 314 102 253 145 91 168 175 291 229 374 121 2 311 4 251 10 52 344 352 427 259 193 50 389 248 64 339 126 470 442 6 371 247 61 134 130 105 318 20 1 347 29 442 313 125 400 348 9 390 177 161 308 229 77 26 310 225 235 439 335 87 7 326 406 452 116 275 427 345 233",
+      "output": "52"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "97 99\n447 231 138 77 419 450 484 198 167 464 132 273 62 435 77 156 236 301 176 451 221 128 389 82 313 119 232 355 165 373 264 188 244 124 49 294 409 310 163 222 492 452 450 315 398 433 334 220 344 426 144 277 497 292 16 157 411 461 69 332 242 360 175 5 400 140 270 313 381 51 272 203 167 428 308 29 198 403 60 27 58 61 192 463 114 403 409 366 23 75 356 380 70 482 174 410 20",
+      "output": "484"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "83 778\n339 194 158 81 240 192 218 405 114 243 338 151 324 330 449 430 15 339 277 156 421 119 429 174 123 467 191 100 390 155 221 321 427 273 28 242 408 260 186 450 367 134 396 138 87 61 121 223 286 7 144 224 10 365 34 110 283 67 102 423 159 302 96 134 481 117 476 290 257 260 236 158 189 292 401 182 19 95 395 196 484 28 150",
+      "output": "27"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "132 892\n125 436 257 189 327 494 247 157 404 218 222 260 294 227 143 317 278 310 254 82 459 339 79 46 221 380 231 168 380 354 115 428 454 224 218 266 26 312 307 50 347 464 473 373 442 423 102 92 92 391 469 148 198 361 256 326 173 475 467 247 111 228 289 16 107 24 105 45 259 164 474 232 464 1 28 280 270 119 351 63 178 498 41 94 389 282 273 238 133 366 301 483 339 160 488 157 29 1 35 156 444 320 250 324 32 286 290 294 55 284 456 188 207 192 219 224 237 80 324 392 226 29 390 488 254 450 95 422 365 359 134 330",
+      "output": "41"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "103 109\n268 171 276 65 419 79 148 300 366 402 44 72 257 448 265 398 236 122 22 229 147 229 114 314 376 359 453 342 36 403 444 454 298 346 363 371 330 151 468 466 414 115 250 276 418 275 315 43 467 490 38 19 241 20 251 381 479 492 326 232 383 308 195 297 238 150 408 29 200 376 5 492 314 215 82 480 473 315 51 486 110 283 236 244 103 30 63 195 436 322 214 352 324 84 272 172 123 108 469 151 460 472 319",
+      "output": "473"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "86 448\n66 492 402 199 283 457 363 389 16 21 35 418 277 21 212 160 326 41 61 17 369 193 172 119 474 52 138 301 11 41 41 446 9 126 295 384 491 337 472 160 430 247 313 132 134 165 304 448 459 427 260 126 402 298 52 24 225 105 182 171 413 370 56 21 361 327 455 321 357 317 276 416 493 211 289 445 322 106 256 481 150 187 386 325 25 247",
+      "output": "53"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "122 819\n69 24 262 277 452 79 417 137 415 132 215 311 396 340 404 279 398 155 462 319 415 27 268 321 307 331 419 294 182 21 302 422 438 149 146 83 252 8 406 421 442 275 447 165 229 173 145 4 67 267 120 471 339 177 454 412 313 64 375 222 418 418 3 177 491 266 394 309 291 69 218 386 189 184 62 200 75 400 456 481 147 181 341 377 372 379 341 84 29 288 309 305 377 60 251 366 113 106 352 437 396 245 463 427 380 482 12 242 257 427 456 230 11 476 492 270 141 25 371 48 291 100",
+      "output": "44"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "114 1094\n310 389 121 450 416 345 156 203 247 87 164 321 213 488 285 122 199 481 429 408 260 175 227 141 127 78 400 396 412 289 34 261 64 164 355 26 239 106 231 101 374 218 260 228 367 217 410 183 425 108 322 299 221 247 492 240 163 70 197 107 183 344 132 66 91 469 356 323 148 454 291 387 160 331 101 191 493 378 455 273 63 174 246 326 447 109 20 74 430 105 447 38 369 447 323 389 443 204 194 201 434 403 339 69 340 190 455 136 223 376 27 248 340 368",
+      "output": "29"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "43 74\n219 118 334 406 465 355 247 433 215 474 359 466 275 92 102 156 115 409 169 417 499 127 2 372 161 311 271 473 87 195 457 126 43 81 246 261 154 65 110 417 438 499 30",
+      "output": "219"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "146 1317\n175 475 313 437 376 360 457 74 47 334 90 391 478 373 319 235 485 287 404 153 248 357 417 235 49 461 497 236 291 165 364 1 317 375 434 371 151 284 474 355 425 461 364 472 369 56 168 317 384 235 324 7 315 56 414 298 190 141 64 281 312 133 194 211 200 28 410 115 29 101 9 482 303 304 152 440 169 83 406 468 362 235 471 294 423 23 46 284 444 403 392 223 221 342 298 33 329 320 267 94 249 257 362 446 298 200 293 308 260 256 429 423 206 381 62 424 159 226 369 485 335 417 137 186 372 238 450 129 26 307 163 458 493 492 91 92 94 399 10 65 218 418 140 22 27 435",
+      "output": "33"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "43 272\n54 421 193 46 460 264 337 274 315 306 433 261 436 205 389 86 392 332 12 115 447 65 409 176 316 446 452 202 252 319 105 3 86 156 88 463 482 441 416 66 294 72 37",
+      "output": "44"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "37 356\n395 370 82 21 93 197 60 182 277 478 83 21 262 282 4 132 122 156 410 176 266 381 84 139 359 177 116 249 99 59 199 73 422 162 277 400 379",
+      "output": "23"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "141 1146\n197 28 88 206 495 323 57 72 236 97 345 79 194 374 157 107 236 341 309 457 316 490 306 39 189 496 454 227 494 84 445 166 456 223 493 440 97 126 213 148 456 160 55 55 451 394 260 83 150 127 381 98 326 386 91 486 298 489 69 218 213 392 443 177 496 184 331 156 380 208 191 80 500 391 298 110 206 28 288 414 329 368 348 23 303 470 234 310 145 441 461 260 414 273 76 314 425 145 119 203 92 146 442 312 401 35 222 244 163 269 102 355 288 133 44 195 470 461 67 385 297 51 220 90 398 490 209 381 421 255 262 406 177 52 424 395 8 499 105 182 470",
+      "output": "35"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int smallestDivisor(vector<int>& nums, int threshold) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k; if (!(cin >> n >> k)) return 0;\n    vector<int> a(n); for (int i = 0; i < n; i++) cin >> a[i];\n    Solution sol;\n    cout << sol.smallestDivisor(a, k) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int smallestDivisor(int* nums, int numsSize, int threshold) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n, k; if (scanf(\"%d %d\", &n, &k) != 2) return 0;\n    int* a = (int*)malloc(sizeof(int)*(n>0?n:1)); for (int i=0;i<n;i++) scanf(\"%d\",&a[i]);\n    printf(\"%d\\n\", smallestDivisor(a, n, k));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int smallestDivisor(int[] nums, int threshold) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt(), k = sc.nextInt(); int[] a = new int[n]; for (int i=0;i<n;i++) a[i]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.smallestDivisor(a, k));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def smallestDivisor(self, nums: list[int], threshold: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it); k = next(it)\n    a = [next(it) for _ in range(n)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.smallestDivisor if sol and hasattr(sol, 'smallestDivisor') else globals().get('smallestDivisor')\n    print(fn(a, k))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    smallestDivisor(nums, threshold) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++], k = tokens[idx++]; const a = tokens.slice(idx, idx + n);\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.smallestDivisor === 'function') ? sol.smallestDivisor.bind(sol) : (typeof smallestDivisor === 'function' ? smallestDivisor : null);\n    if (fn) console.log(fn(a, k));\n}\nmain();\n"
+    }
+  }
+}

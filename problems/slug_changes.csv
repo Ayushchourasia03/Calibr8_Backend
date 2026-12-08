@@ -1,0 +1,112 @@
+old_slug,new_slug,change,reason
+3sum-triplets-count,3sum,renamed,"new title ""3Sum: Count Unique Triplets"""
+4sum-quadruplets-count,4sum,renamed,"new title ""4Sum: Count Unique Quadruplets"""
+aggressive-cows-magnetic-force,maximize-minimum-gap-between-k-points,renamed,"new title ""Maximize Minimum Gap Between K Points"""
+alternating-groups-of-three,count-alternating-triples-in-a-circular-array,renamed,"new title ""Count Alternating Triples in a Circular Array"""
+ant-on-the-boundary,count-returns-to-zero-in-a-running-sum,renamed,"new title ""Count Returns to Zero in a Running Sum"""
+arranging-coins-staircase,complete-rows-of-a-staircase,renamed,"new title ""Complete Rows of a Staircase"""
+assign-cookies,maximum-matches-with-size-requirements,renamed,"new title ""Maximum Matches With Size Requirements"""
+asteroid-collision,colliding-values-simulation,renamed,"new title ""Colliding Values Simulation"""
+average-salary-excluding-min-and-max,average-excluding-the-minimum-and-maximum,renamed,"new title ""Average Excluding the Minimum and Maximum"""
+bag-of-tokens,maximum-score-by-trading-power-for-points,renamed,"new title ""Maximum Score by Trading Power for Points"""
+boats-to-save-people,minimum-pairs-under-a-weight-limit,renamed,"new title ""Minimum Pairs Under a Weight Limit"""
+can-place-flowers,place-items-with-no-two-adjacent,renamed,"new title ""Place Items With No Two Adjacent"""
+capacity-to-ship-packages-within-d-days,minimum-capacity-to-finish-loads-in-d-days,renamed,"new title ""Minimum Capacity to Finish Loads in D Days"""
+car-pooling,peak-load-across-overlapping-ranges,renamed,"new title ""Peak Load Across Overlapping Ranges"""
+corporate-flight-bookings,range-addition-totals,renamed,"new title ""Range Addition Totals"""
+count-largest-group-digit-sum,count-elements-whose-successor-exists,renamed,"new title ""Count Elements Whose Successor Exists"""
+count-number-of-nice-subarrays,count-subarrays-with-exactly-k-odd-numbers,renamed,"new title ""Count Subarrays With Exactly K Odd Numbers"""
+count-prefixes-divisible-by-k,binary-prefixes-divisible-by-k,renamed,"new title ""Binary Prefixes Divisible by K"""
+count-tested-devices-after-test-operations,count-items-processed-with-decreasing-charges,renamed,"new title ""Count Items Processed With Decreasing Charges"""
+defuse-the-bomb-circular,circular-neighbour-sums,renamed,"new title ""Circular Neighbour Sums"""
+fair-candy-swap-binary-search,swap-one-pair-to-equalise-two-sums,renamed,"new title ""Swap One Pair to Equalise Two Sums"""
+final-prices-with-a-special-discount-in-a-shop,subtract-the-next-smaller-or-equal-element,renamed,"new title ""Subtract the Next Smaller-or-Equal Element"""
+find-champion-in-tournament-dag,find-the-strongest-node-in-a-comparison-matrix,renamed,"new title ""Find the Strongest Node in a Comparison Matrix"""
+find-k-th-smallest-sum-of-sorted-matrix-pairs,longest-window-within-a-cost-budget,renamed,"new title ""Longest Window Within a Cost Budget"""
+find-k-th-smallest-triplet-or-subarray,count-index-triplets-with-a-given-sum,renamed,"new title ""Count Index Triplets With a Given Sum"""
+find-lucky-diagonal-max-matrix,maximum-element-on-either-diagonal,renamed,"new title ""Maximum Element on Either Diagonal"""
+find-lucky-integer-in-an-array,largest-number-equal-to-its-frequency,renamed,"new title ""Largest Number Equal to Its Frequency"""
+find-nearest-point-with-same-coordinate,find-closest-number-to-zero,renamed,"new title ""Find Closest Number to Zero"""
+find-numbers-disappeared-first-missing,count-missing-integers-between-min-and-max,renamed,"new title ""Count Missing Integers Between Min and Max"""
+find-the-highest-altitude,highest-point-of-a-running-sum,renamed,"new title ""Highest Point of a Running Sum"""
+find-the-losers-of-the-circular-game,never-visited-positions-in-a-circular-pass,renamed,"new title ""Never-Visited Positions in a Circular Pass"""
+find-the-town-judge,find-the-node-trusted-by-all,renamed,"new title ""Find the Node Trusted by All"""
+fruit-into-baskets,longest-subarray-with-at-most-two-distinct-values,renamed,"new title ""Longest Subarray With at Most Two Distinct Values"""
+grumpy-bookstore-owner,maximise-satisfied-count-with-one-fixed-window,renamed,"new title ""Maximise Satisfied Count With One Fixed Window"""
+height-checker,count-positions-out-of-sorted-order,renamed,"new title ""Count Positions Out of Sorted Order"""
+jump-game-min-taps-to-water-garden,minimum-intervals-to-cover-a-line,renamed,"new title ""Minimum Intervals to Cover a Line"""
+k-weakest-rows-in-a-matrix,order-rows-from-weakest-to-strongest,renamed,"new title ""Order Rows From Weakest to Strongest"""
+kids-with-the-greatest-number-of-candies,count-values-that-can-become-the-maximum,renamed,"new title ""Count Values That Can Become the Maximum"""
+koko-eating-bananas,minimum-rate-to-finish-within-h-hours,renamed,"new title ""Minimum Rate to Finish Within H Hours"""
+kth-smallest-element-in-a-sorted-matrix,median-of-a-row-and-column-sorted-matrix,renamed,"new title ""Median of a Row and Column Sorted Matrix"""
+lucky-numbers-in-a-matrix,row-minimum-column-maximum-elements,renamed,"new title ""Row-Minimum Column-Maximum Elements"""
+make-the-string-great,remove-adjacent-opposite-case-pairs,renamed,"new title ""Remove Adjacent Opposite-Case Pairs"""
+maximum-enemy-forts-that-can-be-captured,longest-zero-run-between-1-and-minus-1,renamed,"new title ""Longest Zero Run Between 1 and -1"""
+maximum-erasure-value,maximum-sum-subarray-with-unique-elements,renamed,"new title ""Maximum Sum Subarray With Unique Elements"""
+maximum-ice-cream-bars,maximum-items-within-a-budget,renamed,"new title ""Maximum Items Within a Budget"""
+maximum-number-of-coins-you-can-get,maximum-sum-of-second-largest-picks-from-triples,renamed,"new title ""Maximum Sum of Second-Largest Picks From Triples"""
+maximum-number-of-tasks-you-can-assign,maximum-tasks-matched-to-workers,renamed,"new title ""Maximum Tasks Matched to Workers"""
+maximum-points-you-can-obtain-from-cards,maximum-sum-of-k-elements-taken-from-the-ends,renamed,"new title ""Maximum Sum of K Elements Taken From the Ends"""
+maximum-population-year,year-with-most-overlapping-ranges,renamed,"new title ""Year With Most Overlapping Ranges"""
+maximum-running-time-of-n-computers,maximum-time-to-run-k-machines-together,renamed,"new title ""Maximum Time to Run K Machines Together"""
+maximum-subarray-with-equal-products-zero-sum,count-splits-with-an-even-sum-difference,renamed,"new title ""Count Splits With an Even Sum Difference"""
+maximum-sum-of-distinct-subarrays-and-partitions,maximum-sum-with-no-three-consecutive-picks,renamed,"new title ""Maximum Sum With No Three Consecutive Picks"""
+maximum-sum-queries-on-sorted-arrays,maximum-pair-value-with-x-gap-at-most-4,renamed,"new title ""Maximum Pair Value With an X Gap of at Most 4"""
+maximum-tastiness-of-candy-basket,maximise-minimum-difference-of-k-chosen-values,renamed,"new title ""Maximise Minimum Difference of K Chosen Values"""
+maximum-units-on-a-truck,alternating-sign-sum,renamed,"new title ""Alternating Sign Sum"""
+merge-sorted-array-k-elements,total-length-covered-by-intervals,renamed,"new title ""Total Length Covered by Intervals"""
+minimize-max-distance-to-gas-station-integer,minimise-the-maximum-load-across-n-groups,renamed,"new title ""Minimise the Maximum Load Across N Groups"""
+minimum-cost-of-buying-candies-with-discount,minimum-cost-with-every-third-item-free,renamed,"new title ""Minimum Cost With Every Third Item Free"""
+minimum-number-game,rearrange-by-swapping-sorted-pairs,renamed,"new title ""Rearrange by Swapping Sorted Pairs"""
+minimum-number-of-arrows-to-burst-balloons,minimum-points-to-stab-all-intervals,renamed,"new title ""Minimum Points to Stab All Intervals"""
+minimum-number-of-moves-to-seat-everyone,minimum-total-distance-to-match-two-lists,renamed,"new title ""Minimum Total Distance to Match Two Lists"""
+minimum-pair-removal-to-sort-array-i,count-elements-with-maximum-frequency,renamed,"new title ""Count Elements With Maximum Frequency"""
+minimum-speed-to-arrive-on-time,minimum-time-to-reach-a-target-count,renamed,"new title ""Minimum Time to Reach a Target Count"""
+nth-magical-number,nth-number-divisible-by-a-or-a-plus-1,renamed,"new title ""Nth Number Divisible by A or A + 1"""
+number-of-employees-who-met-the-target,count-values-at-or-above-a-target,renamed,"new title ""Count Values at or Above a Target"""
+number-of-senior-citizens-thresholds,count-elements-greater-than-k,renamed,"new title ""Count Elements Greater Than K"""
+ransom-note,can-one-string-be-built-from-another,renamed,"new title ""Can One String Be Built From Another"""
+richest-customer-wealth,maximum-row-sum-in-a-matrix,renamed,"new title ""Maximum Row Sum in a Matrix"""
+rotting-oranges-grid,minimum-time-to-spread-across-a-grid,renamed,"new title ""Minimum Time to Spread Across a Grid"""
+russian-doll-envelopes-max-chain,longest-chain-of-nested-pairs,renamed,"new title ""Longest Chain of Nested Pairs"""
+search-a-2d-matrix,toeplitz-matrix-with-increasing-first-row,renamed,"new title ""Toeplitz Matrix With an Increasing First Row"""
+search-in-2d-matrix-sorted,count-positive-numbers-in-a-sorted-matrix,renamed,"new title ""Count Positive Numbers in a Sorted Matrix"""
+take-gifts-from-the-richest-pile,repeatedly-reduce-the-largest-value,renamed,"new title ""Repeatedly Reduce the Largest Value"""
+two-furthest-houses-with-different-colors,maximum-distance-between-different-values,renamed,"new title ""Maximum Distance Between Different Values"""
+3sum,3sum,retired,duplicate; company tags merged into 3sum
+4sum,4sum,retired,duplicate; company tags merged into 4sum
+add-two-numbers,add-two-numbers,retired,duplicate; company tags merged into add-two-numbers
+backspace-string-compare,backspace-string-compare,retired,duplicate; company tags merged into backspace-string-compare
+max-consecutive-ones-iii-flips,max-consecutive-ones-iii,retired,duplicate; company tags merged into max-consecutive-ones-iii
+add-two-numbers-linked-list,add-two-numbers,slug fixed,old slug described a different problem
+backspace-string-compare-stack,backspace-string-compare,slug fixed,old slug described a different problem
+car-fleet-meeting-rooms-ii,minimum-meeting-rooms-required,slug fixed,old slug described a different problem
+cells-with-odd-values-in-a-matrix,sum-of-odd-value-elements-at-odd-indices,slug fixed,old slug described a different problem
+count-items-matching-a-rule-numeric,count-pairs-with-absolute-difference-k,slug fixed,old slug described a different problem
+crawler-log-folder,minimum-add-to-make-parentheses-valid,slug fixed,old slug described a different problem
+find-all-numbers-disappeared-count,count-elements-smaller-than-current,slug fixed,old slug described a different problem
+find-indices-with-index-and-value-difference,sum-of-values-at-indices-with-k-set-bits,slug fixed,old slug described a different problem
+find-missing-elements-in-range,minimum-operations-to-make-array-elements-distinct,slug fixed,old slug described a different problem
+find-the-k-beauty-array-subarrays,minimum-difference-between-highest-and-lowest-of-k-scores,slug fixed,old slug described a different problem
+find-valid-pair-of-adjacent-digits-in-array,longest-strictly-increasing-or-decreasing-subarray,slug fixed,old slug described a different problem
+find-winner-on-a-tic-tac-toe-game-check,toeplitz-matrix-verification,slug fixed,old slug described a different problem
+first-bad-version-threshold,first-element-greater-than-or-equal-to-target,slug fixed,old slug described a different problem
+guess-number-higher-or-lower-floor,ceiling-element-in-sorted-array,slug fixed,old slug described a different problem
+interval-list-intersections-length,3sum-smaller-triplets-count,slug fixed,old slug described a different problem
+length-of-longest-alphabetical-prefix,rotate-string-check,slug fixed,old slug described a different problem
+maximum-repeating-substring-dp,max-alternating-subsequence-sum,slug fixed,old slug described a different problem
+maximum-strictly-increasing-cells-in-matrix,longest-increasing-path-in-a-matrix,slug fixed,old slug described a different problem
+maximum-sum-of-distinct-prefix-elements,maximum-unique-subarray-sum-after-deletion,slug fixed,old slug described a different problem
+maximum-sum-with-at-most-k-elements,sum-of-largest-k-elements,slug fixed,old slug described a different problem
+median-sliding-window-sum-of-floor,sum-of-floored-pairs,slug fixed,old slug described a different problem
+minimum-moves-to-make-array-complementary,minimum-replacements-to-sort-array,slug fixed,old slug described a different problem
+minimum-swaps-to-group-all-1s-together,minimum-swaps-to-group-all-1s-together-ii,slug fixed,old slug described a different problem
+pascals-triangle-row-sum,pascal-triangle-row-elements,slug fixed,old slug described a different problem
+reshape-the-matrix-flatten-row-sums,row-sums-of-a-2d-matrix,slug fixed,old slug described a different problem
+shortest-distance-to-a-character,minimum-common-value-in-two-sorted-arrays,slug fixed,old slug described a different problem
+transpose-flip-and-invert-image,flipping-and-inverting-a-binary-matrix,slug fixed,old slug described a different problem
+two-sum-ii-sorted-check,count-pairs-whose-sum-is-less-than-target,slug fixed,old slug described a different problem
+two-sum-pairs-sorted-count,max-number-of-k-sum-pairs,slug fixed,old slug described a different problem
+type-of-triangle-from-array,sum-of-squares-of-even-elements,slug fixed,old slug described a different problem
+watering-plants-ii-two-pointers,sum-of-square-numbers,slug fixed,old slug described a different problem
+ways-to-split-array-into-good-subarrays,number-of-ways-to-split-array,slug fixed,old slug described a different problem

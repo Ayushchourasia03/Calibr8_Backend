@@ -1,0 +1,242 @@
+{
+  "slug": "pow-x-n-mod",
+  "title": "Modular Exponentiation",
+  "difficulty": "Medium",
+  "topic": "Math",
+  "tags": [
+    "Math",
+    "Binary Search"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Return base raised to the power exp, modulo 1,000,000,007. Both numbers are non-negative, and 0 to the power 0 counts as 1. exp can be very large, so use fast exponentiation by repeated squaring.\n\nInput Format:\nSingle line: base exp\n\nOutput Format:\nSingle integer result mod 1000000007",
+  "examples": [
+    {
+      "order": 0,
+      "input": "base = 3, exp = 4",
+      "output": "81",
+      "explanation": "3 * 3 * 3 * 3 = 81."
+    },
+    {
+      "order": 1,
+      "input": "base = 10, exp = 0",
+      "output": "1",
+      "explanation": "Anything to the power 0 is 1."
+    },
+    {
+      "order": 2,
+      "input": "base = 2, exp = 31",
+      "output": "147483634",
+      "explanation": "2^31 = 2147483648, and 2147483648 - 2 * 1000000007 = 147483634."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "3 4",
+      "output": "81"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "10 0",
+      "output": "1"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2 31",
+      "output": "147483634"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "100000 100000",
+      "output": "513479976"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "53804 663511403",
+      "output": "242451461"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "553989 772398968",
+      "output": "432874981"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "627882 291737039",
+      "output": "792006452"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "831865 722784975",
+      "output": "565247911"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "896710 798118936",
+      "output": "350077403"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "157844 691243781",
+      "output": "881591739"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "791041 220299809",
+      "output": "397855314"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "776043 975673918",
+      "output": "465925052"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "863121 384332564",
+      "output": "690742145"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "396708 752014228",
+      "output": "638319360"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "718393 110551872",
+      "output": "466246675"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "591293 554041234",
+      "output": "255709253"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "721610 486828571",
+      "output": "122055442"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "563521 140861811",
+      "output": "282674958"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "242992 662331867",
+      "output": "165844009"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "187040 330226175",
+      "output": "625590550"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "960046 864924357",
+      "output": "648745950"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "450308 625786182",
+      "output": "718772402"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "980670 595314858",
+      "output": "447502121"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "699332 716423945",
+      "output": "332538786"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "803179 201094055",
+      "output": "500781778"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "318880 175775757",
+      "output": "89612271"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "378863 283777958",
+      "output": "986480642"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "742796 940076333",
+      "output": "540585339"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "792713 641984169",
+      "output": "9609124"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "934041 392448351",
+      "output": "952436966"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int modPow(int base, int exp) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int a, b; if (!(cin >> a >> b)) return 0;\n    Solution sol;\n    cout << sol.modPow(a, b) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int modPow(int base, int exp) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int a, b; if (scanf(\"%d %d\", &a, &b) != 2) return 0;\n    printf(\"%d\\n\", modPow(a, b));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int modPow(int base, int exp) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int a = sc.nextInt(), b = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.modPow(a, b));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def modPow(self, base: int, exp: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    a = next(it); b = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.modPow if sol and hasattr(sol, 'modPow') else globals().get('modPow')\n    print(fn(a, b))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    modPow(base, exp) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const a = tokens[idx++], b = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.modPow === 'function') ? sol.modPow.bind(sol) : (typeof modPow === 'function' ? modPow : null);\n    if (fn) console.log(fn(a, b));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "sqrt-integer-floor",
+  "title": "Integer Square Root",
+  "difficulty": "Easy",
+  "topic": "Math",
+  "tags": [
+    "Math",
+    "Binary Search"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Return the square root of the non-negative integer x, rounded down to a whole number. Do not use a built-in power or square-root function.\n\nInput Format:\nSingle non-negative integer x\n\nOutput Format:\nSingle integer floor(sqrt(x))",
+  "examples": [
+    {
+      "order": 0,
+      "input": "x = 15",
+      "output": "3",
+      "explanation": "3 * 3 = 9 <= 15 < 16 = 4 * 4."
+    },
+    {
+      "order": 1,
+      "input": "x = 81",
+      "output": "9",
+      "explanation": "81 is a perfect square."
+    },
+    {
+      "order": 2,
+      "input": "x = 2",
+      "output": "1",
+      "explanation": "The square root of 2 is about 1.41."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "15",
+      "output": "3"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "81",
+      "output": "9"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "2",
+      "output": "1"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "1",
+      "output": "1"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "2147395599",
+      "output": "46339"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "5225340",
+      "output": "2285"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "30069635",
+      "output": "5483"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "81515531",
+      "output": "9028"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "62433351",
+      "output": "7901"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "96201624",
+      "output": "9808"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "30089358",
+      "output": "5485"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "10771592",
+      "output": "3282"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "5817314",
+      "output": "2411"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "86184908",
+      "output": "9283"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "56832497",
+      "output": "7538"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "34294092",
+      "output": "5856"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "95199511",
+      "output": "9757"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "88359573",
+      "output": "9399"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "41302933",
+      "output": "6426"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "86273615",
+      "output": "9288"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "11129303",
+      "output": "3336"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "25050396",
+      "output": "5005"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "32353133",
+      "output": "5687"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "20237064",
+      "output": "4498"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "20489133",
+      "output": "4526"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "95404433",
+      "output": "9767"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "85923653",
+      "output": "9269"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "91036184",
+      "output": "9541"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "26720358",
+      "output": "5169"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "25201815",
+      "output": "5020"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int mySqrt(int x) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n; if (!(cin >> n)) return 0;\n    Solution sol;\n    cout << sol.mySqrt(n) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int mySqrt(int x) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int n; if (scanf(\"%d\", &n) != 1) return 0;\n    printf(\"%d\\n\", mySqrt(n));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int mySqrt(int x) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int n = sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.mySqrt(n));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def mySqrt(self, x: int) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    n = next(it)\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.mySqrt if sol and hasattr(sol, 'mySqrt') else globals().get('mySqrt')\n    print(fn(n))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    mySqrt(x) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const n = tokens[idx++];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.mySqrt === 'function') ? sol.mySqrt.bind(sol) : (typeof mySqrt === 'function' ? mySqrt : null);\n    if (fn) console.log(fn(n));\n}\nmain();\n"
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "slug": "minimum-length-of-string-after-deleting-similar-ends",
+  "title": "Minimum Length After Deleting Similar Ends",
+  "difficulty": "Medium",
+  "topic": "Two Pointers",
+  "tags": [
+    "Two Pointers",
+    "String"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "While possible, remove a non-empty prefix and a non-empty suffix of s that do not overlap and consist of one and the same repeated character (for example, all a). Return the shortest length s can reach.\n\nInput Format:\nSingle string s\n\nOutput Format:\nSingle integer minimum remaining length",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"aba\"",
+      "output": "1",
+      "explanation": "Remove \"a\" from both ends, leaving \"b\"."
+    },
+    {
+      "order": 1,
+      "input": "s = \"xyz\"",
+      "output": "3",
+      "explanation": "The two ends differ, so nothing can be removed."
+    },
+    {
+      "order": 2,
+      "input": "s = \"cbbc\"",
+      "output": "0",
+      "explanation": "Remove the c at each end, then the two b characters."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "aba",
+      "output": "1"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "xyz",
+      "output": "3"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "cbbc",
+      "output": "0"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "aabcac",
+      "output": "6"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "ccaa",
+      "output": "4"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "cbcababccbac",
+      "output": "10"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "cccacbaacbbacb",
+      "output": "14"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "ccbbccbabaab",
+      "output": "12"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "bacaa",
+      "output": "5"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "ccabbaabbbc",
+      "output": "8"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "acabac",
+      "output": "6"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "cbcaccacbbcbbcabb",
+      "output": "17"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "abbab",
+      "output": "5"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "cacbbcbacaccbcacccb",
+      "output": "19"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "cabbacab",
+      "output": "8"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "bcacaaaaacbcccbacbbccbcbabccacbaabcbabbcccbaaabaabaabbaabaaaacbabccbcbbcccaabbcbbbaabcacabccacaabccacaabacabcbcacbaccbbbcabbcaacbccbcbcaa",
+      "output": "137"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "babcbccbaabaacbccbabbbcbbcbaacbcacaabcbaaaabbcacacbcbccabbcaabcbabcaaaabccaaccbbcbbaacccaabca",
+      "output": "93"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "bacbacacaaabccacbbabaccbcccababaacbcaacabcacbcbbcaccbbabcbbabacabaccccabbaaacaccbacababaabcaacbacbaababcbbaaaaaaaacbbbaaccaccaaaaaccaccbaacaacbaaaabbcacaabbaccabcb",
+      "output": "161"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "baacaaaacbbbabcbbacbcbcbabcacccccabccbabbbabcbbcbbaaaabcbccbbbcbcbcabccbbbccaabacccabacabcbbaccccaaccbabccbbaacbbacbcbbababccbbbcaaaabbcbacbbaacabbcacbabaccabbabcbbaacabbaaccc",
+      "output": "175"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "bcbbcabcabcabbabccabcbbcbcaabbabcacbbcacabccbbcacbaaacacaabbcbaaabbacabcbcbaacbbcbaaaacccaccabbcbbaccacbbbaacccbabcaabccbbaabbabbbbabcabbcccbbcbbaaccacbcbcaaacabacbbbbabcaacbacbaaacbc",
+      "output": "183"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "acbaccbcabccabacbbbbcabcaabcbbacabccbcbabcabcaccaacccbcabcbbcabbcacaaccacabbabccbacacaacbcaabccabacbccbbabbbacabbcccbcbacaacbaa",
+      "output": "124"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "baaabcababbacabaaaacbabcbcabacabaaacacaabacbabbaabacaabacababcabbcaabbabbcccbbcacbcabaaaccbccacabcca",
+      "output": "100"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "baacbbcbcbaacbababbcabbabbaabbcbbcaacacbababcbcaacabcabacbccacbbabbbccaabacabcbabaaaccbbbbcaccbaacbbaacbaacababaacccbaaacabaaaaabcbbabccabacaccbcbccbaabacccaabab",
+      "output": "156"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "bccaaabcacabbcabcbaabbcaacbbcccabbccbcbaaabaccabbbcabcabbcbcacbabaaacabcaabc",
+      "output": "76"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "caabbcacabaaccbcacbbbacbcbaaacccbccababccbabacbacacccbcbcbcaaacc",
+      "output": "56"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "baaabbabbcbcbacccaacccccacbbaaaaacabaaccbbcbcbacbaaaacbcaaababcbcacccaaabccaacbcacabbcbccccaaacbcbbbcabbbccbb",
+      "output": "106"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "aabcacbacaacccaabaaccacbcbcacaaccacbbbccabbcccccbccbcbcbcbcabbaaccccaabacaaabcabaabcabacaccaccccaaccaacbcacbabbcbcbccbbacbbacbcbcbaa",
+      "output": "124"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "cabbcbaabaabcaabaaabbcabbbaaccbacbaaabbbbabcbaccbccabcacacaaacaccbbcbacccabababcbbcbaabbaccbcaaccbaabaacaacbabbaccabbabccaabbbbcbcca",
+      "output": "132"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "babbaababcaccbcabbcbbbcccbbbaacaabaacaaabccbbcbcbcabcbbabbcbcacaccabcccaaabacbccbaabababccabbcabaabcabcbbbbbcacabccbaabbccacaacbaaaabccbacbbcaaabacbaaaabcbbbbcbabbabbccccbbca",
+      "output": "174"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "bbabcbbbcaabaacababacbbbabbcbacabcacabbbbccacababacccbbbcaaccaccabcbabcbaacbbbabaaaabbccccaacacbbabcbabcbbaabccbbaccbbaabccacbaaabcab",
+      "output": "128"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int minimumLengthEnds(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.minimumLengthEnds(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int minimumLengthEnds(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%d\\n\", minimumLengthEnds(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int minimumLengthEnds(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.minimumLengthEnds(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def minimumLengthEnds(self, s: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.minimumLengthEnds if sol and hasattr(sol, 'minimumLengthEnds') else globals().get('minimumLengthEnds')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    minimumLengthEnds(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.minimumLengthEnds === 'function') ? sol.minimumLengthEnds.bind(sol) : (typeof minimumLengthEnds === 'function' ? minimumLengthEnds : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

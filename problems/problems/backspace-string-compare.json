@@ -1,0 +1,243 @@
+{
+  "slug": "backspace-string-compare",
+  "title": "Backspace String Compare",
+  "difficulty": "Easy",
+  "topic": "Stack",
+  "tags": [
+    "Stack",
+    "String",
+    "Two Pointers"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Two strings s and t are typed, one character at a time, into two separate empty text editors. The character # works as a backspace: it deletes the last character typed so far, if there is one. Return true if both editors show the same text at the end.\n\nInput Format:\nFirst line: s\nSecond line: t\n\nOutput Format:\ntrue or false",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"xy#z\", t = \"xz\"",
+      "output": "true",
+      "explanation": "The # deletes \"y\", so both editors show \"xz\"."
+    },
+    {
+      "order": 1,
+      "input": "s = \"a##b\", t = \"#b\"",
+      "output": "true",
+      "explanation": "Both editors end with \"b\"; extra backspaces on an empty editor do nothing."
+    },
+    {
+      "order": 2,
+      "input": "s = \"abc#\", t = \"abd\"",
+      "output": "false",
+      "explanation": "The first editor shows \"ab\" and the second shows \"abd\"."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "xy#z\nxz",
+      "output": "true"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "a##b\n#b",
+      "output": "true"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "abc#\nabd",
+      "output": "false"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "caacb\naca#ba",
+      "output": "false"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "#babcbccb###\nac#cac",
+      "output": "false"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "abcbcc#bab#ab##\nacbbccababbba",
+      "output": "false"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "cccabbacc#bbcaa\n###ac#b#bcacac",
+      "output": "false"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "b#ab##ccbaaacc#\nb#aaa#ccc#a",
+      "output": "false"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "c#ccb#b#c\n#aaa#babcab",
+      "output": "false"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "b#bbacc\ncacca#",
+      "output": "false"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "acabaabb\n##b#",
+      "output": "false"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "ca#c##ccb\nbbbcab",
+      "output": "false"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "b#accabb\n#caaabbbb#",
+      "output": "false"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "bcb##c##cacccab\nb#c#bbbcacb#ab",
+      "output": "false"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "accacab#\nac#ca",
+      "output": "false"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "#bcca#b#c#c#ccaa#aacc#c#ccbca#cacb#ca#aaabca#ba#ac#cc#babca#bc#bcbacac#a#c#a#cb###cb#abaa\nbb##aaccbb##ac##cc#a##b##bca#caa#acab#cba#c#abcbaba#aca#b#aacacbbac#b",
+      "output": "false"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "baabcccbc#aa#cc#bc#cbbaa#ccc#ac#aabcc##c#acab#bbabbc#caaacb#aacacbcccbbbaa#abac#b#bbbabc\n#bbc#bbbacb###c#cc##a#aabaabbbc#a#b##ac##bbc#ab###b##b##ba#ccbab####bbacbbbb#acbaa#aca#",
+      "output": "false"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "bca#aaaac#c##c#aaaab#aac###a#caccab\nbabab#cb#aa#aa##c#aa#abb#abca##a##abcaca",
+      "output": "false"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "ccca#a#c#cc#ab#a#b#aacba#bac#bbccbccc#caa##a#baaba##b#b#cb#c#caaba#\nccba##abc#cc#bbccc#babccc#bb#baccaaa#bbbcaaac#accabc#c#cacaa#cbb##",
+      "output": "false"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "abacc##ab#aa#c#bc#a##ccbbc#ba#b#b#bbabc#abbca#bac#c#a###c#bba##abbbb#\naa#a###bbb#bccabab##bbbb##cac#cac##accc#c#ccacbbbcc#aac#caaabb###c##b",
+      "output": "false"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "bbbca###cb#abbc#cbababc#ca#caabccbaa#bcbbacabab#bc##bc#\nbbaba#cababaa#bcaaa##bbccc#ca#cba#cbb##c#cac##caaa####aaaa##ac#bbbcca#bccc#ca#",
+      "output": "false"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "ccc##c#cbbb#c#cacca#cab##bacbc#ba#abbcccbcc###a#\nbb#aac#cabacab#bcbabaaac#ac#c#b##cb#aab#ccabcbcab#accacccc#ac##ccc#cbbaabba#b#bccbac#cba##a#aaaa",
+      "output": "false"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "a###ccacc#bca#a##ca#bcbbcbcacbacbb#cacbac\nbaccacc##c#aacbccbbbbb#bbb#cbc#c##ba##cb#cc#ac#cab##ccbcc#acaab#b##c",
+      "output": "false"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "#caa#cc#b##bcba#cbbabb#a#aaaba#babbacbc##cbbcaaa#bab#ab#b#ba#aab#b#baabcbb\nbbc#abababbcbccbbcba##cbbacaaaa#b#cbcacbaacc#ab###ca##ba#ca##c##b#cbcb#",
+      "output": "false"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "bbccac##cb#a#bca##bba#bac\nac#cbb#bb#accb#cabcaacabc#ab#bbcbbcbcc#cacbaba",
+      "output": "false"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "#cbccbacbbb###bbccbabcbbabbb#a#b\nba#b##ac##aacbcbbbaa#bcc#acba#cba#cb#b###b#cb#ccbcc##ca#bb",
+      "output": "false"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "caabc#aacbbbba#baccb#cb#bb#aaccacacbaaabcb#c#a#b#acaacc\nbbab#c#aac#bcc##ac#bb##b#b#b#abcc###a#b#baa###ccbc#bbacbbcac##b##bcab#a##c#ccbc#c#a#caccababaaabacb",
+      "output": "false"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "cc#aabc##bcacbbbcccaab#abbbac#bccbbbcbbbbbcccbca#babcbccca#acb#cba#caaabbabc#c##\ncacaaaaaaba#a##ccaa#bcbcab#b##cbcaaca#c",
+      "output": "false"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "a#c#a#a##abcbccccb#acc#abcbccb#b##ba#b##c#acc#b#cb\ncbccba##cc#acabbcbabbcbcac#ac#aacbaaabab#b#bb##aaabbcab####cacb#aacbacbbbbb",
+      "output": "false"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "babc#ac###bbac#bbb#bba#bcbb#abbc#ac#a##a#acc#bcabbcbacbcca#bc#c#aa#cbc##aca####b\nccbaa#caccbbac#cac#ccb###bcca###bbb#abc#cca#ab##bccbcbbbccbb#c##aa#a##abacbc#acc#a###bc",
+      "output": "false"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    bool backspaceCompare(string s, string t) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s, t; if (!(cin >> s >> t)) return 0;\n    Solution sol;\n    cout << (sol.backspaceCompare(s, t) ? \"true\" : \"false\") << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "bool backspaceCompare(char* s, char* t) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); char* t = (char*)malloc(200005); if (scanf(\"%200000s %200000s\", s, t) != 2) return 0;\n    printf(\"%s\\n\", backspaceCompare(s, t) ? \"true\" : \"false\");\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public boolean backspaceCompare(String s, String t) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next(); String t = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.backspaceCompare(s, t) ? \"true\" : \"false\");\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def backspaceCompare(self, s: str, t: str) -> bool:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]; t = tokens[1]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.backspaceCompare if sol and hasattr(sol, 'backspaceCompare') else globals().get('backspaceCompare')\n    print(\"true\" if fn(s, t) else \"false\")\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    backspaceCompare(s, t) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0], t = rawTokens[1];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.backspaceCompare === 'function') ? sol.backspaceCompare.bind(sol) : (typeof backspaceCompare === 'function' ? backspaceCompare : null);\n    if (fn) console.log(fn(s, t) ? 'true' : 'false');\n}\nmain();\n"
+    }
+  }
+}

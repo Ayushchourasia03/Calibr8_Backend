@@ -1,0 +1,242 @@
+{
+  "slug": "palindromic-substrings-count",
+  "title": "Count Palindromic Substrings",
+  "difficulty": "Medium",
+  "topic": "String",
+  "tags": [
+    "String",
+    "Dynamic Programming"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Count the substrings of s that read the same forwards and backwards. Substrings at different positions count separately, even if they are equal.\n\nInput Format:\nSingle string s\n\nOutput Format:\nSingle integer count",
+  "examples": [
+    {
+      "order": 0,
+      "input": "s = \"aab\"",
+      "output": "4",
+      "explanation": "\"a\", \"a\", \"b\" and \"aa\"."
+    },
+    {
+      "order": 1,
+      "input": "s = \"xyz\"",
+      "output": "3",
+      "explanation": "Only the single characters."
+    },
+    {
+      "order": 2,
+      "input": "s = \"abba\"",
+      "output": "6",
+      "explanation": "The four single characters, \"bb\" and \"abba\"."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "aab",
+      "output": "4"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "xyz",
+      "output": "3"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "abba",
+      "output": "6"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "cba",
+      "output": "3"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "abcaacba",
+      "output": "12"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "baccaccccbaacccabab",
+      "output": "36"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "baaabbaabb",
+      "output": "21"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "bcabca",
+      "output": "6"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "baacb",
+      "output": "6"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "cbccaabc",
+      "output": "11"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "abcaaaccca",
+      "output": "18"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "ccabbcabaccbabbacbbb",
+      "output": "31"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "cabcbccbabaccbcc",
+      "output": "26"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "cacbbcabbbab",
+      "output": "21"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "aaccabcbcabcacbcbcab",
+      "output": "32"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "cbacaccaaacbcbcbcccaaabbcaabaabcacccbbcababbcabccbbcaaabacaaababababcabbaabcacacaaacbbacccbacabaabcababcacaccaacbcacacabcbbabbccabbbcbcaccbbcacbbcbbabbbcbaabbcccaacacabbacabbaaaacab",
+      "output": "344"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "acbbaccbbbbcaabbccacbccaaaaabccbcabcbabbaaacbcabbacbbbbbaabbbcabcabbcbabccbcaccbcaababaccbabbabcbbbccaaacccbababacbbc",
+      "output": "220"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "cbcaabaabbbccbcabcbabbccabcbbbcbacaabacaacbccbcbccccaaabccbabcbacbcbbabbaabcacbcbbccbcbbccbaccbabcaaacbaabbaacabacccababccabbaaccacccbbabcabccbbacabbbcca",
+      "output": "282"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "cccbccbcbbcccbaaccbbccacbbccacbbaaaaccccaccacbaccabcbcbbbcabccccbacccbcbcabacaaacabaccbcacbbccccbabccabcbaaaaccbaaabbbbbaacaccabbcbabbcbbbababbaaabcbccbbabcaacbcaacbcacacbcaca",
+      "output": "366"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "cacacbcabbbccbaacbcaccacaaccccbbacaaaaaacbbbabbcaabaccbcaaaaaaabbbbbababcbbbccaccaabaabbcabbabbacbbaaaacbacaaaacaccbccaccbbcbacccccaaabccaabcbabcbabcccbabbbbcbbbbcbcccaaaacbaababcabcccaccccbccbbb",
+      "output": "434"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "bcabbbbcacaaaabaccbcabccbcbaccbccbcbbccaabbaababcbacabccaccbabaabbababcaccac",
+      "output": "142"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "bcbabaacabbcacbcaaccbbabcacbcbbbcbbbabaacaaaabaaabbcacaabccacabababbababcabacacabcababccaaabbbcccbccbaabacbcaabcbacaabbabbabcacacabaaaaaaaaabacbcaccabcbccbcbbbbabaaaccccaabbacbcaabcca",
+      "output": "382"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "ccacaccbbacaccccabcbccaababaaaaaccabcaa",
+      "output": "78"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "bccbabbaabbcbbbbbcaccabbaccbccacacaaaacccacbbbaabbbccbcbbabaaaccbcbbcaaaabbbacccacacbabacacacabcccacabbbcaacbaacacbacabbaacbabcaaccacaacbbbbbacacbccacbbbcaaabcbbabcaacaacacccac",
+      "output": "357"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "bbbbabaacaaaccabbcabbcabccccbcababbbbcabbaabbcacccacbbabbbcaaaccbccaacbccababcabcabbbcacbacaccabbaccbbbcbaaccacbabbbbaaaabb",
+      "output": "236"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "cbbacabbcbabcbacbabaabcbcaabbaacbbacacaaaab",
+      "output": "79"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "ccbabacbcbcccbcabcccbaaacaccaacbbcaccaabacacccaccaccccbacccaaaaaaaaabccaccacbacabacabacacabaabbacaaaaaaaacbbcbb",
+      "output": "275"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "cccaccbbcbabaccbbcbacbbbbccacccbabbabbacbbbaccacabaacbbababaacabcaccbcccccbaaccbcbaaacacbbbbacacbbbcbcabcbbcccbccacbcaaacbabbccccbcccaabaccbacbbababaccaaabcbbcbaccc",
+      "output": "314"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "cccbcaccbaacbbcaaacabbbcbbcaccabbbbacccccbcbabbabaacbcccbacaaacbaabbcbacccbaaabbbbbacbbabcbacccbacbbacccaabbbabcaaccbacabacacccccaaaaccbbbbccbacbbcccab",
+      "output": "300"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "acbbccaacabaaacaaaacabcbcabacbbbbbccbbccabbcaacabacbccbccbcbabcbaccccbbbccabbacccbabbcbcaabaacaacbabbbbcaabcbbaabccbccccacaacaabbabccbbcbbabbbbbcbabab",
+      "output": "308"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int countSubstrings(string s) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s; if (!(cin >> s)) return 0;\n    Solution sol;\n    cout << sol.countSubstrings(s) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int countSubstrings(char* s) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char* s = (char*)malloc(200005); if (scanf(\"%200000s\", s) != 1) return 0;\n    printf(\"%d\\n\", countSubstrings(s));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int countSubstrings(String s) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String s = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.countSubstrings(s));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def countSubstrings(self, s: str) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    s = tokens[0]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.countSubstrings if sol and hasattr(sol, 'countSubstrings') else globals().get('countSubstrings')\n    print(fn(s))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    countSubstrings(s) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const rawTokens = raw.split(/\\s+/);\n    const s = rawTokens[0];\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.countSubstrings === 'function') ? sol.countSubstrings.bind(sol) : (typeof countSubstrings === 'function' ? countSubstrings : null);\n    if (fn) console.log(fn(s));\n}\nmain();\n"
+    }
+  }
+}

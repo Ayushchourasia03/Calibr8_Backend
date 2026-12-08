@@ -1,0 +1,243 @@
+{
+  "slug": "peak-load-across-overlapping-ranges",
+  "title": "Peak Load Across Overlapping Ranges",
+  "difficulty": "Medium",
+  "topic": "Array",
+  "tags": [
+    "Array",
+    "Prefix Sum",
+    "Intervals"
+  ],
+  "timeLimit": 2000,
+  "memoryLimit": 256,
+  "description": "Each range is given as [count, start, end]: count units are added at point start and removed again at point end, so they are present at every point x with start <= x < end. Return the highest total that is present at any single point.\n\nInput Format:\nFirst line: r 3\nNext r lines: count start end\n\nOutput Format:\nSingle integer: the highest total at any point",
+  "examples": [
+    {
+      "order": 0,
+      "input": "ranges = [[3, 0, 4], [2, 2, 6]]",
+      "output": "5",
+      "explanation": "Points 2 and 3 hold both ranges: 3 + 2 = 5."
+    },
+    {
+      "order": 1,
+      "input": "ranges = [[4, 1, 3], [6, 3, 5]]",
+      "output": "6",
+      "explanation": "The first range is removed at 3, exactly when the second one starts."
+    },
+    {
+      "order": 2,
+      "input": "ranges = [[1, 0, 9], [1, 1, 8], [1, 2, 7]]",
+      "output": "3",
+      "explanation": "All three ranges are present from point 2 to 6."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "2 3\n3 0 4\n2 2 6",
+      "output": "5"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "2 3\n4 1 3\n6 3 5",
+      "output": "6"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "3 3\n1 0 9\n1 1 8\n1 2 7",
+      "output": "3"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "9 3\n15 14 22\n7 83 95\n16 48 51\n16 33 52\n9 78 107\n8 70 91\n13 50 68\n16 7 33\n1 42 44",
+      "output": "45"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "12 3\n5 37 44\n8 17 25\n11 88 97\n3 94 119\n1 13 39\n4 30 58\n16 64 69\n15 11 28\n6 23 33\n10 30 34\n15 100 108\n19 66 96",
+      "output": "35"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "7 3\n7 36 62\n10 44 53\n10 99 106\n9 64 85\n15 80 101\n14 21 44\n13 74 81",
+      "output": "37"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "11 3\n14 49 62\n10 36 65\n19 21 26\n16 92 94\n13 44 69\n4 4 24\n5 49 76\n12 50 63\n10 75 91\n18 30 39\n19 65 91",
+      "output": "54"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "7 3\n17 11 19\n14 48 57\n14 83 97\n11 69 88\n17 30 57\n5 50 63\n3 58 81",
+      "output": "36"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "11 3\n12 49 78\n3 50 71\n9 100 118\n6 54 80\n8 13 38\n9 84 97\n5 67 89\n18 1 21\n17 41 59\n6 80 94\n5 99 120",
+      "output": "38"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "10 3\n14 74 79\n5 17 44\n9 53 75\n4 65 80\n12 67 84\n3 42 70\n7 10 40\n15 1 24\n15 66 89\n1 85 109",
+      "output": "54"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "5 3\n19 85 98\n19 91 117\n6 40 43\n5 20 31\n4 2 16",
+      "output": "38"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "2 3\n15 68 74\n1 23 46",
+      "output": "15"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "2 3\n7 53 61\n14 31 60",
+      "output": "21"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "8 3\n10 74 86\n13 89 119\n1 8 22\n9 5 12\n12 28 49\n10 41 66\n17 75 100\n8 7 34",
+      "output": "30"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "3 3\n19 16 20\n16 46 74\n7 63 81",
+      "output": "23"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "71 3\n9 34 44\n10 64 69\n13 88 92\n16 37 53\n14 56 63\n20 86 112\n12 8 25\n15 50 51\n16 70 90\n1 17 42\n1 17 27\n7 21 36\n2 43 56\n2 96 120\n18 81 107\n12 100 127\n11 20 25\n12 73 93\n4 95 107\n18 74 93\n10 87 89\n4 39 59\n8 88 112\n2 23 48\n11 10 23\n12 68 84\n7 53 76\n13 44 68\n15 41 52\n7 7 22\n10 94 101\n3 58 78\n15 63 73\n19 5 15\n15 91 93\n9 44 46\n6 15 43\n4 31 43\n14 33 63\n4 33 53\n19 54 65\n5 48 63\n12 66 86\n9 54 55\n9 92 114\n12 42 46\n13 47 49\n16 34 54\n9 50 65\n18 5 23\n18 19 45\n11 85 104\n10 24 54\n14 44 64\n15 42 52\n20 19 41\n18 18 26\n17 37 62\n16 28 56\n17 98 118\n3 21 24\n19 94 115\n7 91 107\n14 88 98\n15 26 56\n7 57 81\n12 93 99\n8 81 102\n15 8 36\n2 78 96\n20 52 73",
+      "output": "212"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "33 3\n2 13 20\n16 68 81\n2 54 70\n11 80 104\n15 28 50\n9 85 88\n17 70 81\n12 36 45\n7 31 57\n4 14 29\n6 61 71\n2 79 105\n3 39 62\n11 43 49\n3 71 98\n15 38 56\n12 6 29\n16 56 72\n11 100 109\n10 77 102\n10 81 106\n8 76 95\n20 60 62\n15 7 17\n9 83 99\n17 19 35\n14 34 40\n3 37 50\n15 9 18\n19 63 67\n20 57 58\n16 19 28\n5 65 89",
+      "output": "72"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "77 3\n5 96 102\n18 17 18\n18 96 115\n1 1 13\n1 77 91\n15 56 84\n16 37 50\n1 1 12\n14 73 89\n7 6 23\n20 45 52\n16 2 13\n5 28 38\n4 13 35\n9 80 97\n4 23 51\n9 1 9\n5 9 31\n18 4 16\n13 100 126\n12 13 19\n20 21 27\n7 31 56\n6 87 99\n7 100 111\n19 1 25\n5 63 74\n1 1 26\n3 5 12\n18 70 100\n19 25 45\n10 38 43\n19 28 50\n10 57 70\n3 73 99\n18 35 64\n14 99 126\n20 95 118\n3 92 114\n9 81 92\n9 52 59\n2 0 9\n9 57 61\n19 76 91\n1 46 48\n2 31 41\n10 16 34\n19 92 101\n4 10 14\n5 23 52\n11 87 91\n16 98 111\n14 35 53\n10 32 53\n12 2 9\n18 41 42\n12 43 62\n6 44 70\n6 53 83\n20 12 24\n9 94 98\n18 28 35\n20 93 96\n10 17 18\n20 26 29\n7 34 35\n12 9 14\n4 37 41\n16 21 29\n15 65 94\n18 87 95\n1 66 92\n12 53 57\n12 94 107\n9 1 11\n7 45 54\n18 60 62",
+      "output": "140"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "95 3\n17 87 97\n8 33 41\n20 58 71\n7 29 56\n16 86 110\n5 79 91\n4 39 67\n16 26 33\n4 52 53\n2 94 115\n8 34 57\n5 3 16\n19 38 60\n3 51 59\n16 94 113\n19 58 85\n18 51 65\n16 7 28\n16 18 36\n11 67 93\n16 99 127\n7 66 92\n6 57 74\n16 60 71\n5 86 95\n13 80 93\n4 31 46\n10 21 35\n17 62 77\n6 30 56\n11 24 47\n1 8 10\n3 66 84\n20 25 32\n7 71 88\n3 12 21\n7 12 17\n13 4 15\n14 28 47\n16 91 115\n20 29 51\n20 63 71\n6 28 35\n3 57 64\n17 33 39\n3 99 104\n12 24 43\n19 2 5\n4 95 103\n12 72 83\n20 95 102\n11 79 100\n11 49 68\n20 27 50\n13 63 66\n17 73 95\n20 40 56\n16 0 25\n3 45 69\n8 54 82\n15 1 24\n14 29 39\n6 37 48\n6 77 88\n4 23 26\n9 32 39\n14 1 9\n19 57 86\n13 52 81\n2 30 33\n5 14 22\n15 68 70\n2 20 49\n17 9 25\n20 83 111\n2 18 43\n17 14 44\n9 72 84\n15 47 74\n18 9 10\n8 6 27\n5 9 11\n6 28 37\n2 85 107\n20 28 35\n6 94 97\n1 70 95\n16 15 31\n4 61 70\n5 82 96\n20 11 29\n15 89 104\n16 52 71\n8 70 99\n17 72 85",
+      "output": "237"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "114 3\n6 64 67\n16 1 14\n1 73 82\n11 46 52\n12 55 84\n16 58 59\n20 81 97\n12 84 85\n19 83 109\n16 98 100\n17 5 27\n11 32 33\n20 56 80\n5 38 62\n20 76 93\n18 44 74\n9 31 45\n18 87 93\n20 43 66\n2 27 57\n3 36 44\n6 79 98\n2 24 53\n15 18 26\n8 13 41\n12 50 76\n18 78 96\n13 56 78\n1 27 53\n2 1 26\n8 39 57\n6 71 87\n1 61 72\n9 96 99\n18 84 96\n11 3 8\n5 13 39\n14 1 8\n11 94 115\n6 33 55\n9 36 37\n14 95 111\n8 58 65\n9 66 79\n4 6 14\n3 54 60\n14 6 27\n8 12 38\n8 12 25\n15 25 47\n15 94 123\n4 67 95\n6 91 115\n1 43 69\n2 51 64\n14 56 80\n3 47 77\n16 24 53\n10 86 107\n11 25 45\n4 57 77\n2 85 115\n18 3 23\n17 77 86\n6 20 21\n15 37 60\n5 66 73\n14 83 94\n5 12 13\n10 63 76\n10 21 49\n1 30 32\n10 69 91\n8 84 106\n6 70 79\n18 83 106\n17 79 90\n1 65 68\n19 45 59\n16 50 70\n12 92 120\n2 23 29\n8 33 54\n6 11 15\n18 59 81\n4 32 52\n11 43 71\n13 37 66\n10 43 63\n11 32 40\n12 24 50\n9 90 105\n9 1 18\n14 8 24\n11 78 105\n7 10 40\n5 1 19\n2 79 95\n3 5 29\n11 25 32\n2 33 56\n7 2 20\n11 9 14\n8 9 26\n4 25 30\n20 15 20\n11 20 31\n11 18 38\n18 79 108\n5 47 64\n15 25 48\n17 54 63\n7 84 104\n11 67 94",
+      "output": "257"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "40 3\n14 28 37\n13 38 57\n5 87 110\n12 4 7\n3 7 25\n5 31 54\n1 16 26\n4 89 96\n2 32 58\n1 31 56\n3 91 119\n17 11 20\n13 79 82\n4 52 60\n8 53 80\n7 77 102\n4 92 115\n18 90 116\n17 64 85\n8 20 43\n5 69 94\n6 91 108\n16 50 52\n13 93 103\n10 97 116\n17 6 35\n18 20 24\n14 20 50\n17 72 88\n12 78 96\n1 20 36\n17 51 54\n17 26 53\n2 57 73\n3 42 69\n12 55 62\n11 51 80\n13 58 66\n6 2 16\n8 14 28",
+      "output": "90"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "103 3\n1 100 124\n2 41 60\n20 87 104\n10 20 50\n7 47 67\n13 34 49\n10 42 69\n15 79 89\n16 62 86\n3 13 43\n20 37 53\n1 75 76\n8 81 85\n5 59 75\n6 13 42\n16 20 33\n11 24 43\n1 9 21\n4 86 101\n8 57 64\n18 23 32\n10 11 27\n20 18 27\n10 86 101\n13 10 17\n4 84 85\n17 56 61\n7 37 59\n1 45 50\n16 45 71\n11 97 127\n3 81 83\n17 73 80\n12 75 84\n4 27 38\n8 8 37\n14 41 52\n12 84 108\n10 39 51\n11 39 52\n17 28 40\n19 33 47\n4 9 17\n11 33 56\n9 39 54\n18 26 34\n6 7 11\n13 17 33\n18 89 95\n10 49 73\n12 58 78\n8 43 49\n10 83 98\n9 53 54\n5 88 117\n17 50 67\n5 53 80\n15 89 102\n10 14 43\n11 96 118\n1 5 26\n7 43 57\n3 72 84\n19 63 89\n4 0 19\n3 39 51\n19 77 103\n6 87 94\n8 75 98\n18 94 116\n1 71 101\n17 31 56\n7 52 55\n9 54 74\n9 8 9\n10 21 29\n6 28 40\n7 47 72\n3 62 88\n12 11 37\n20 16 28\n15 14 31\n11 72 85\n3 39 46\n6 84 114\n17 25 55\n16 63 77\n11 11 23\n10 21 31\n15 83 101\n15 96 113\n16 95 118\n20 30 55\n18 68 88\n7 40 60\n17 31 60\n10 16 39\n4 78 83\n20 73 91\n14 96 125\n17 9 21\n4 78 79\n7 48 58",
+      "output": "252"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "74 3\n7 26 48\n10 86 100\n11 93 120\n1 78 79\n1 89 108\n5 24 48\n6 37 67\n18 52 79\n17 62 76\n12 88 99\n11 98 125\n11 88 107\n11 92 116\n17 66 85\n3 77 97\n11 10 34\n8 92 103\n10 5 33\n17 97 114\n4 33 47\n2 59 60\n4 80 101\n6 64 67\n10 91 109\n1 38 41\n1 71 87\n13 15 30\n1 52 76\n20 29 42\n7 68 81\n1 44 60\n17 77 101\n8 45 57\n9 90 101\n3 26 43\n1 18 43\n15 44 57\n6 19 23\n15 92 111\n6 81 99\n17 24 45\n16 99 114\n8 24 43\n16 64 75\n20 33 50\n10 14 41\n17 84 110\n15 93 105\n5 30 36\n10 82 84\n13 69 96\n13 91 96\n5 26 51\n6 97 108\n5 75 78\n16 29 43\n13 59 67\n13 35 47\n13 20 31\n18 4 30\n13 100 129\n20 91 114\n10 38 48\n14 85 102\n11 89 90\n19 99 106\n20 51 66\n6 47 57\n3 52 65\n17 84 110\n7 95 99\n8 97 115\n1 43 54\n15 30 35",
+      "output": "270"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "57 3\n9 51 61\n15 13 17\n7 8 26\n4 91 98\n18 84 87\n11 53 82\n2 14 30\n15 77 88\n9 81 111\n3 26 50\n5 76 102\n20 66 81\n17 39 56\n4 93 120\n15 12 24\n4 36 48\n11 63 79\n11 80 107\n8 12 35\n13 29 36\n3 78 86\n2 98 100\n6 97 117\n14 16 19\n13 70 81\n13 80 86\n6 13 33\n15 13 29\n7 15 34\n12 96 114\n12 54 64\n1 95 97\n16 14 39\n1 59 66\n13 0 3\n10 50 72\n20 50 68\n13 12 14\n9 61 91\n4 85 109\n2 45 74\n2 4 30\n9 45 63\n5 72 79\n1 63 74\n6 51 56\n3 86 95\n1 83 98\n5 2 10\n8 58 66\n12 9 29\n16 66 88\n18 70 92\n9 64 77\n19 10 26\n20 56 78\n7 25 38",
+      "output": "143"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "20 3\n6 41 68\n19 41 52\n17 79 92\n2 25 27\n12 37 50\n1 97 114\n17 98 105\n8 14 20\n16 42 58\n1 31 35\n13 73 94\n10 26 44\n16 83 100\n1 80 96\n4 18 45\n4 10 25\n17 19 25\n1 63 90\n8 19 45\n2 56 71",
+      "output": "75"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "73 3\n1 69 89\n6 7 37\n18 22 41\n2 96 121\n19 63 88\n18 40 62\n13 32 37\n8 26 38\n17 33 54\n16 10 39\n17 46 60\n20 19 47\n11 20 26\n12 58 77\n6 100 106\n1 18 25\n12 66 92\n8 95 125\n9 96 122\n2 67 74\n2 16 33\n2 99 121\n15 95 108\n17 4 7\n6 25 47\n15 47 54\n14 94 106\n15 77 82\n20 82 105\n11 77 86\n1 46 62\n4 63 64\n15 32 36\n14 30 43\n20 10 33\n5 75 89\n13 70 91\n6 100 102\n8 99 108\n16 90 106\n8 15 29\n12 4 10\n20 75 83\n9 6 30\n9 23 42\n20 44 48\n18 39 56\n12 54 71\n15 68 98\n20 13 17\n6 67 74\n11 74 95\n16 93 119\n3 93 97\n10 12 38\n11 70 72\n10 53 79\n14 20 30\n14 94 100\n9 88 93\n1 64 81\n19 27 39\n1 5 12\n3 71 72\n20 30 56\n13 100 124\n1 44 66\n2 12 34\n17 37 42\n12 73 76\n8 23 34\n5 86 90\n8 17 22",
+      "output": "206"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "114 3\n17 1 10\n10 33 43\n5 47 55\n15 9 10\n11 50 62\n20 42 52\n2 76 101\n17 64 69\n15 70 99\n11 2 4\n2 82 107\n2 24 54\n11 45 53\n15 35 65\n5 23 42\n19 23 26\n7 71 81\n3 6 20\n19 81 104\n14 63 84\n15 37 63\n3 85 102\n4 38 48\n16 57 79\n13 59 72\n10 37 67\n5 67 91\n9 85 90\n3 92 99\n1 54 70\n7 88 108\n17 95 108\n13 33 37\n6 98 102\n2 98 123\n5 14 34\n12 19 32\n7 16 26\n15 91 114\n7 82 83\n3 44 63\n2 66 79\n15 31 56\n7 90 109\n8 77 78\n18 27 43\n17 38 55\n16 6 36\n11 44 59\n9 20 32\n15 79 92\n11 23 52\n19 6 22\n19 47 48\n6 13 28\n10 34 52\n14 58 88\n2 14 31\n10 21 28\n3 57 59\n7 100 118\n16 23 34\n20 83 106\n13 43 47\n3 96 116\n6 16 32\n10 30 39\n16 34 46\n7 97 98\n13 31 34\n15 71 90\n1 74 86\n20 90 100\n20 96 98\n19 50 54\n4 73 88\n2 17 37\n17 64 71\n17 13 19\n6 82 107\n20 65 75\n15 74 87\n7 74 89\n8 42 65\n20 18 48\n12 87 109\n11 1 15\n1 92 96\n17 37 66\n7 27 44\n3 95 101\n2 57 74\n15 90 111\n16 41 42\n14 94 115\n13 67 89\n8 52 70\n12 44 59\n5 41 61\n15 62 64\n6 74 98\n3 11 31\n14 18 48\n3 77 87\n17 44 61\n8 48 66\n1 91 92\n8 35 53\n18 23 51\n17 39 68\n20 54 68\n9 76 91\n7 31 58\n1 62 68",
+      "output": "316"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "87 3\n12 96 125\n12 30 56\n2 38 40\n16 14 43\n6 21 47\n10 11 25\n1 4 17\n1 16 23\n10 66 68\n20 58 63\n7 32 48\n6 82 109\n11 80 107\n18 16 43\n20 5 24\n18 76 102\n13 58 59\n5 39 50\n10 21 46\n17 35 56\n18 22 27\n9 26 31\n12 61 77\n1 35 40\n4 33 35\n3 10 40\n6 88 118\n18 82 96\n3 81 98\n19 21 40\n14 85 86\n6 83 88\n1 43 64\n13 22 27\n16 87 88\n1 94 100\n9 4 23\n6 97 98\n13 51 53\n9 37 49\n20 75 102\n18 17 41\n19 91 106\n2 47 54\n7 55 75\n6 55 57\n3 60 83\n8 77 99\n12 39 61\n7 81 100\n15 43 65\n19 90 116\n17 47 77\n18 79 103\n12 24 30\n15 0 29\n7 25 49\n12 82 109\n14 12 24\n4 46 64\n2 61 68\n3 82 83\n9 54 66\n1 17 28\n18 5 24\n19 90 93\n3 63 88\n20 47 58\n19 94 109\n14 42 70\n2 49 59\n12 74 75\n16 100 116\n5 75 83\n11 21 47\n9 97 106\n2 82 112\n13 20 29\n16 99 105\n14 7 29\n15 94 97\n9 91 99\n11 55 59\n2 64 86\n15 71 82\n6 56 83\n11 85 93",
+      "output": "247"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "49 3\n1 55 60\n1 41 52\n19 76 93\n2 70 73\n9 31 44\n4 99 112\n1 1 30\n9 28 42\n20 87 107\n19 76 103\n14 25 34\n11 32 47\n6 67 69\n14 10 37\n15 30 43\n6 45 75\n12 75 77\n2 24 40\n9 13 40\n11 75 84\n6 58 67\n5 83 102\n1 70 97\n11 96 114\n2 22 24\n12 78 91\n1 49 68\n6 71 91\n12 94 109\n3 99 100\n12 80 100\n9 16 22\n6 61 74\n1 68 92\n8 64 94\n2 43 67\n7 75 78\n7 56 66\n10 58 68\n4 66 82\n8 94 110\n18 15 33\n16 10 33\n4 53 79\n6 88 114\n8 91 103\n16 32 59\n13 78 102\n16 51 68",
+      "output": "133"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "113 3\n2 39 69\n8 73 95\n2 9 35\n9 19 32\n8 18 24\n12 99 100\n13 65 80\n2 73 83\n19 80 84\n1 55 64\n4 57 81\n13 12 26\n5 9 14\n2 77 82\n12 97 112\n10 65 80\n13 63 80\n2 21 40\n6 86 91\n4 49 63\n18 80 105\n10 37 47\n16 87 98\n12 41 47\n6 97 121\n10 39 41\n15 84 114\n1 90 109\n9 49 63\n12 7 32\n16 85 113\n4 33 50\n4 81 96\n3 92 98\n14 54 77\n9 87 111\n2 100 125\n20 95 114\n20 68 91\n18 3 20\n16 52 75\n13 46 58\n15 31 49\n6 32 45\n15 100 115\n14 6 34\n7 9 14\n15 10 24\n14 29 30\n10 63 78\n1 49 60\n1 89 97\n10 24 46\n19 94 106\n19 100 105\n3 53 73\n19 72 83\n3 29 37\n9 64 65\n12 2 4\n5 97 123\n7 25 30\n11 24 35\n12 0 2\n4 40 56\n9 28 43\n4 40 67\n7 98 119\n11 23 35\n14 100 123\n20 0 5\n17 2 16\n5 63 81\n11 32 35\n20 86 114\n15 47 66\n15 39 56\n1 77 100\n5 68 97\n13 76 86\n20 13 39\n13 40 69\n5 50 59\n15 35 51\n15 64 74\n17 57 65\n5 35 40\n2 80 84\n10 86 105\n18 28 46\n9 68 88\n15 90 102\n10 57 66\n4 75 84\n12 85 103\n10 70 88\n10 86 97\n10 54 70\n6 73 74\n16 0 30\n10 81 103\n19 38 62\n7 31 57\n16 26 44\n8 18 37\n9 67 88\n16 59 62\n13 23 32\n1 78 95\n1 87 109\n2 40 59\n13 76 80\n1 94 100",
+      "output": "246"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    int peakLoad(vector<vector<int>>& ranges) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int r, c; if (!(cin >> r >> c)) return 0;\n    vector<vector<int>> g(r, vector<int>(c)); for (int i = 0; i < r; i++) for (int j = 0; j < c; j++) cin >> g[i][j];\n    Solution sol;\n    cout << sol.peakLoad(g) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "int peakLoad(int** ranges, int rangesSize, int* tripsColSize) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    int r, c; if (scanf(\"%d %d\", &r, &c) != 2) return 0;\n    int** g = (int**)malloc(sizeof(int*)*(r>0?r:1)); int* cs = (int*)malloc(sizeof(int)*(r>0?r:1));\n    for (int i=0;i<r;i++){cs[i]=c;g[i]=(int*)malloc(sizeof(int)*(c>0?c:1));for(int j=0;j<c;j++)scanf(\"%d\",&g[i][j]);}\n    printf(\"%d\\n\", peakLoad(g, r, cs));\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public int peakLoad(int[][] ranges) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNextInt()) return;\n        int r = sc.nextInt(), c = sc.nextInt(); int[][] g = new int[r][c];\n        for (int i=0;i<r;i++) for (int j=0;j<c;j++) g[i][j]=sc.nextInt();\n        Solution sol = new Solution();\n        System.out.println(sol.peakLoad(g));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def peakLoad(self, ranges: list[list[int]]) -> int:\n        # write code here\n        pass",
+      "header": "import sys\nfrom collections import deque, defaultdict\n",
+      "footer": "\ndef main():\n    tokens = sys.stdin.read().split()\n    if not tokens:\n        return\n    it = iter(map(int, tokens))\n    r = next(it); c = next(it)\n    g = [[next(it) for _ in range(c)] for _ in range(r)]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.peakLoad if sol and hasattr(sol, 'peakLoad') else globals().get('peakLoad')\n    print(fn(g))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    peakLoad(ranges) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const tokens = raw.split(/\\s+/).map(Number);\n    let idx = 0;\n    const r = tokens[idx++], c = tokens[idx++]; const g = []; for (let i=0;i<r;i++){g.push(tokens.slice(idx,idx+c));idx+=c;}\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.peakLoad === 'function') ? sol.peakLoad.bind(sol) : (typeof peakLoad === 'function' ? peakLoad : null);\n    if (fn) console.log(fn(g));\n}\nmain();\n"
+    }
+  }
+}

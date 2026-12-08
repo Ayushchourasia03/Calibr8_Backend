@@ -1,0 +1,243 @@
+{
+  "slug": "add-binary",
+  "title": "Add Binary",
+  "difficulty": "Easy",
+  "topic": "String",
+  "timeLimit": 1000,
+  "memoryLimit": 256,
+  "description": "You are given two strings a and b made only of the characters 0 and 1. Each one is the binary form of a non-negative number, without leading zeros unless the number is 0. Return the sum of the two numbers, also written in binary without leading zeros.\n\nInput Format:\nFirst line: a\nSecond line: b\n\nOutput Format:\nBinary sum string",
+  "examples": [
+    {
+      "order": 0,
+      "input": "a = \"101\", b = \"11\"",
+      "output": "1000",
+      "explanation": "5 + 3 = 8, which is 1000 in binary."
+    },
+    {
+      "order": 1,
+      "input": "a = \"0\", b = \"1101\"",
+      "output": "1101",
+      "explanation": "Adding 0 leaves 13 unchanged."
+    },
+    {
+      "order": 2,
+      "input": "a = \"1111\", b = \"1\"",
+      "output": "10000",
+      "explanation": "15 + 1 = 16, which needs one more binary digit."
+    }
+  ],
+  "testcases": [
+    {
+      "testIndex": 0,
+      "isVisible": true,
+      "input": "101\n11",
+      "output": "1000"
+    },
+    {
+      "testIndex": 1,
+      "isVisible": true,
+      "input": "0\n1101",
+      "output": "1101"
+    },
+    {
+      "testIndex": 2,
+      "isVisible": true,
+      "input": "1111\n1",
+      "output": "10000"
+    },
+    {
+      "testIndex": 3,
+      "isVisible": false,
+      "input": "0\n0",
+      "output": "0"
+    },
+    {
+      "testIndex": 4,
+      "isVisible": false,
+      "input": "1\n0",
+      "output": "1"
+    },
+    {
+      "testIndex": 5,
+      "isVisible": false,
+      "input": "111\n111",
+      "output": "1110"
+    },
+    {
+      "testIndex": 6,
+      "isVisible": false,
+      "input": "100010000010111111010111011011111010\n10010111111000111110001101000000100000100110",
+      "output": "10011000011011000001001100010111111100100000"
+    },
+    {
+      "testIndex": 7,
+      "isVisible": false,
+      "input": "11101001001011011011100100010001010000010011\n10000011000110010110101111100",
+      "output": "11101001001011101011111101000100000110001111"
+    },
+    {
+      "testIndex": 8,
+      "isVisible": false,
+      "input": "110001110111101101000101101\n100100100101111010010100000010001101",
+      "output": "100100101100001001010001101010111010"
+    },
+    {
+      "testIndex": 9,
+      "isVisible": false,
+      "input": "1000010011100111100010110000001010001111011110110100101\n10111",
+      "output": "1000010011100111100010110000001010001111011110110111100"
+    },
+    {
+      "testIndex": 10,
+      "isVisible": false,
+      "input": "110101000111100010111\n110001101101111111001111010010011111000110111110111",
+      "output": "110001101101111111001111010011010100001110100001110"
+    },
+    {
+      "testIndex": 11,
+      "isVisible": false,
+      "input": "100100000010111010111001111000111000010011001000010\n11001001011110101101011001101",
+      "output": "100100000010111010111101000010010111000000100001111"
+    },
+    {
+      "testIndex": 12,
+      "isVisible": false,
+      "input": "101010011101101111000110110\n11100001011001100111100001011101",
+      "output": "11100110101101010101011010010011"
+    },
+    {
+      "testIndex": 13,
+      "isVisible": false,
+      "input": "1101000001110\n101010010111010000001100010001010110010101000101010",
+      "output": "101010010111010000001100010001010110100010000111000"
+    },
+    {
+      "testIndex": 14,
+      "isVisible": false,
+      "input": "10\n10101000100110111101011111100100110",
+      "output": "10101000100110111101011111100101000"
+    },
+    {
+      "testIndex": 15,
+      "isVisible": false,
+      "input": "11011\n11011111011101",
+      "output": "11011111111000"
+    },
+    {
+      "testIndex": 16,
+      "isVisible": false,
+      "input": "110101011011011001011\n1000111001100100101011110111111100101001001010000001",
+      "output": "1000111001100100101011111000000011010100100101001100"
+    },
+    {
+      "testIndex": 17,
+      "isVisible": false,
+      "input": "110101101001110101011110110011011011100110110\n10111000010110110001110001100111110",
+      "output": "110101101100101101110101100101001101001110100"
+    },
+    {
+      "testIndex": 18,
+      "isVisible": false,
+      "input": "10001001\n101011100010001001101000011010000110010001110001101001111101",
+      "output": "101011100010001001101000011010000110010001110001101100000110"
+    },
+    {
+      "testIndex": 19,
+      "isVisible": false,
+      "input": "10010010000011110001111110101000100\n10",
+      "output": "10010010000011110001111110101000110"
+    },
+    {
+      "testIndex": 20,
+      "isVisible": false,
+      "input": "11100011100011110100\n100010101111",
+      "output": "11100100000110100011"
+    },
+    {
+      "testIndex": 21,
+      "isVisible": false,
+      "input": "100111100000010001101110010001001010100011011\n111110110101000110",
+      "output": "100111100000010001101110011001000001001100001"
+    },
+    {
+      "testIndex": 22,
+      "isVisible": false,
+      "input": "101010111000010010110010101001011101\n10010100000001011111100101001101111100110000101011100",
+      "output": "10010100000001100100111100010000010011000101110111001"
+    },
+    {
+      "testIndex": 23,
+      "isVisible": false,
+      "input": "1011110011010001000000001101\n11010010110010101010111011000001001100",
+      "output": "11010010111110011110001100000001011001"
+    },
+    {
+      "testIndex": 24,
+      "isVisible": false,
+      "input": "111001110010111011101101111011111100000000010111001010\n10101011110001100111010000111",
+      "output": "111001110010111011101110010001011010001101010001010001"
+    },
+    {
+      "testIndex": 25,
+      "isVisible": false,
+      "input": "101100001011101110010001001001101100\n1",
+      "output": "101100001011101110010001001001101101"
+    },
+    {
+      "testIndex": 26,
+      "isVisible": false,
+      "input": "111010001100000101010010111010000\n1111010001111110100",
+      "output": "111010001100010100100100111000100"
+    },
+    {
+      "testIndex": 27,
+      "isVisible": false,
+      "input": "1000110001\n100001011010011111010010001001111101110",
+      "output": "100001011010011111010010001011000011111"
+    },
+    {
+      "testIndex": 28,
+      "isVisible": false,
+      "input": "1100011011001000000111\n1001100111101111110101100101001101001101111001110000",
+      "output": "1001100111101111110101100101011001101001000001110111"
+    },
+    {
+      "testIndex": 29,
+      "isVisible": false,
+      "input": "1101101100\n1111",
+      "output": "1101111011"
+    }
+  ],
+  "templates": {
+    "cpp": {
+      "userTemplate": "class Solution {\npublic:\n    string addBinary(string a, string b) {\n        // write code here\n        \n    }\n};",
+      "header": "#include <bits/stdc++.h>\nusing namespace std;\n",
+      "footer": "\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string a, b;\n    if (!(cin >> a >> b)) return 0;\n    Solution sol;\n    cout << sol.addBinary(a, b) << \"\\n\";\n    return 0;\n}\n"
+    },
+    "c": {
+      "userTemplate": "char* addBinary(char* a, char* b) {\n    // write code here\n    \n}",
+      "header": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n",
+      "footer": "\nint main() {\n    char a[10005], b[10005];\n    if (scanf(\"%s %s\", a, b) != 2) return 0;\n    char* res = addBinary(a, b);\n    printf(\"%s\\n\", res);\n    return 0;\n}\n"
+    },
+    "java": {
+      "userTemplate": "class Solution {\n    public String addBinary(String a, String b) {\n        // write code here\n        \n    }\n}",
+      "header": "import java.util.*;\nimport java.io.*;\n",
+      "footer": "\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        if (!sc.hasNext()) return;\n        String a = sc.next();\n        String b = sc.next();\n        Solution sol = new Solution();\n        System.out.println(sol.addBinary(a, b));\n    }\n}\n"
+    },
+    "python": {
+      "userTemplate": "class Solution:\n    def addBinary(self, a: str, b: str) -> str:\n        # write code here\n        pass",
+      "header": "import sys\n",
+      "footer": "\ndef main():\n    raw = sys.stdin.read().strip()\n    if not raw:\n        return\n    lines = [l.strip() for l in raw.split('\\n') if l.strip()]\n    if len(lines) == 1:\n        parts = lines[0].split()\n        a, b = parts[0], parts[1]\n    else:\n        a, b = lines[0], lines[1]\n    sol = Solution() if 'Solution' in globals() else None\n    fn = sol.addBinary if sol and hasattr(sol, 'addBinary') else globals().get('addBinary')\n    print(fn(a, b))\n\nif __name__ == '__main__':\n    main()\n"
+    },
+    "javascript": {
+      "userTemplate": "class Solution {\n    addBinary(a, b) {\n        // write code here\n        \n    }\n}",
+      "header": "const fs = require('fs');\n",
+      "footer": "\nfunction main() {\n    const raw = fs.readFileSync(0, 'utf8').trim();\n    if (!raw) return;\n    const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);\n    let a = '', b = '';\n    if (lines.length >= 2) {\n        a = lines[0]; b = lines[1];\n    } else {\n        const parts = lines[0].split(/\\s+/);\n        a = parts[0]; b = parts[1];\n    }\n    const sol = (typeof Solution !== 'undefined') ? new Solution() : null;\n    const fn = (sol && typeof sol.addBinary === 'function') ? sol.addBinary.bind(sol) : (typeof addBinary === 'function' ? addBinary : null);\n    if (fn) console.log(fn(a, b));\n}\nmain();\n"
+    }
+  },
+  "tags": [
+    "Math",
+    "String",
+    "Bit Manipulation"
+  ]
+}
