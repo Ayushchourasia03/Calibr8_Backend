@@ -38,8 +38,10 @@ model User {
   // Incrementing it (password change, "log out everywhere") revokes all of
   // the user's tokens at once.
   tokenVersion     Int       @default(0) @map("tokenVersion")
-
   socialAccounts   SocialAccount[]
+  githubAccount    GithubAccount?
+  githubProjects   GithubProject[]
+  githubProjectUpvotes GithubProjectUpvote[]
   problemProgress  UserProblemProgress[]
   ownedThemes      UserTheme[]
   topics           UserTopic[]
@@ -98,6 +100,66 @@ model SocialAccount {
   @@unique([userId, provider])
   @@unique([provider, providerUserId])
   @@map("social_accounts")
+}
+
+model GithubAccount {
+  userId               String    @id @map("user_id")
+  githubId             BigInt    @unique @map("github_id")
+  nodeId               String    @map("node_id")
+  login                String
+  tokenEnc             String?   @map("token_enc")
+  scopes               String?
+  tokenValid           Boolean   @default(true) @map("token_valid")
+  linkedAt             DateTime  @default(now()) @map("linked_at")
+  lastFetchedAt        DateTime? @map("last_fetched_at")
+  lastManualRefreshAt  DateTime? @map("last_manual_refresh_at")
+  nextRefreshAt        DateTime  @default(now()) @map("next_refresh_at")
+  lastError            Json?     @map("last_error")
+  profile              Json?
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([nextRefreshAt])
+  @@map("github_accounts")
+}
+
+model GithubOAuthState {
+  state      String   @id
+  payload    Json
+  expiresAt  DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("github_oauth_states")
+}
+
+model GithubProject {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  repoFullName String   @map("repo_full_name")
+  title        String
+  description  String?
+  techStack    String[] @default([]) @map("tech_stack")
+  screenshots  String[] @default([])
+  demoUrl      String?  @map("demo_url")
+  position     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  upvotes      GithubProjectUpvote[]
+
+  @@unique([userId, repoFullName])
+  @@index([userId, position])
+  @@map("github_projects")
+}
+
+model GithubProjectUpvote {
+  projectId String        @map("project_id")
+  userId    String        @map("user_id")
+  createdAt DateTime      @default(now()) @map("created_at")
+  project   GithubProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@map("github_project_upvotes")
 }
 
 model Theme {

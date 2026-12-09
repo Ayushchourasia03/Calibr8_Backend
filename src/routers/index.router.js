@@ -17,7 +17,9 @@ import companyRouter from "./company.router.js";
 import prisma from "../config/db.js";
 import { getCodeboxUrl, fetchCodeboxJson } from "../utils/codeboxClient.js";
 import { createReadinessProbe } from "../utils/readiness.js";
-import { healthLimiter } from "../middlewares/rateLimit.middleware.js";
+import { authLimiter, healthLimiter, oauthCallbackLimiter, sessionLimiter } from "../middlewares/rateLimit.middleware.js";
+import { optionalAuth, protect } from "../middlewares/auth.middleware.js";
+import { dispatchGithubCallback, githubProfileHandlers } from "../github/integration.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -72,6 +74,9 @@ router.use("/api/users", userRouter);
 router.use("/api/topics", topicRouter);
 router.use("/api/onboarding", onboardingRouter);
 router.use("/api/problems", problemRouter);
+router.get("/api/social/github/callback", (req, res, next) =>
+  dispatchGithubCallback(req, res, next, oauthCallbackLimiter),
+);
 router.use("/api/social", socialRouter);
 router.use("/api/study", studyRouter);
 
@@ -82,6 +87,17 @@ router.use('/api/execute', executionRouter);
 router.use('/api/coins', coinRouter);
 router.use('/api/daily-problem', dailyProblemRouter);
 router.use('/api/companies', companyRouter);
+
+router.get("/api/auth/github/start", protect, authLimiter, sessionLimiter, githubProfileHandlers.startLink);
+router.get("/api/profiles/github", protect, githubProfileHandlers.me);
+router.post("/api/profiles/github/refresh", protect, sessionLimiter, githubProfileHandlers.refresh);
+router.delete("/api/profiles/github", protect, sessionLimiter, githubProfileHandlers.unlink);
+router.get("/api/profiles/:userId/github/projects", optionalAuth, githubProfileHandlers.listProjects);
+router.post("/api/profiles/github/projects", protect, sessionLimiter, githubProfileHandlers.createProject);
+router.patch("/api/profiles/github/projects/:projectId", protect, sessionLimiter, githubProfileHandlers.updateProject);
+router.delete("/api/profiles/github/projects/:projectId", protect, sessionLimiter, githubProfileHandlers.deleteProject);
+router.post("/api/profiles/github/projects/:projectId/upvote", protect, sessionLimiter, githubProfileHandlers.upvoteProject);
+router.get("/api/profiles/:userId/github", githubProfileHandlers.publicProfile);
 
 const isDevOrTest = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
 const serveConsole =
@@ -108,6 +124,7 @@ router.get("/", (req, res) => {
         "Problem Catalogue (161 coding problems with testcases & multi-language starter templates)",
         "Code Execution Sandbox Runner & Submissions with Tier Evaluation",
         "GitHub OAuth Account Linking",
+        "GitHub Developer Profile Import",
         "Continue with Google / GitHub (OAuth sign-in and sign-up)",
       ],
       apiGroups: {
@@ -170,6 +187,16 @@ router.get("/", (req, res) => {
         { method: "GET", path: "/api/social/:provider/callback", description: "OAuth callback: redirects to the frontend with a one-time link_code" },
         { method: "POST", path: "/api/social/:provider/complete", description: "Complete linking with the link_code (Protected)" },
         { method: "DELETE", path: "/api/social/:provider", description: "Unlink social provider (Protected)" },
+        { method: "GET", path: "/api/auth/github/start?mode=link", description: "Start GitHub developer profile linking; returns an authorization URL (Protected)" },
+        { method: "GET", path: "/api/profiles/github", description: "Get the signed-in user's imported GitHub developer profile (Protected)" },
+        { method: "POST", path: "/api/profiles/github/refresh", description: "Refresh imported GitHub developer profile (Protected)" },
+        { method: "DELETE", path: "/api/profiles/github", description: "Unlink GitHub and delete imported profile data (Protected)" },
+        { method: "GET", path: "/api/profiles/:userId/github", description: "Get public imported GitHub profile data" },
+        { method: "GET", path: "/api/profiles/:userId/github/projects", description: "List public GitHub showcase projects; optional auth includes viewer upvote state" },
+        { method: "POST", path: "/api/profiles/github/projects", description: "Add a project from a linked user's own public repository (Protected)" },
+        { method: "PATCH", path: "/api/profiles/github/projects/:projectId", description: "Update a showcase project (Owner only)" },
+        { method: "DELETE", path: "/api/profiles/github/projects/:projectId", description: "Remove a showcase project (Owner only)" },
+        { method: "POST", path: "/api/profiles/github/projects/:projectId/upvote", description: "Toggle an upvote on a project (Protected)" },
         { method: "GET", path: "/api/study/subjects", description: "List curriculum subjects with chapter counts (Public)" },
         { method: "GET", path: "/api/study/subjects/:subjectSlug", description: "Get subject chapters and curriculum structure (Public)" },
         { method: "GET", path: "/api/study/subjects/:subjectSlug/chapters", description: "Subject chapters alias (Public)" },
