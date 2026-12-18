@@ -17,6 +17,7 @@ import {
   drainEvaluations,
   recoverStaleSubmissions,
 } from "./controllers/execution.controller.js";
+import { githubIntegration } from "./github/integration.js";
 
 // PORT is what hosting platforms inject (and what .env / README use);
 // APP_PORT is accepted as an alternative.
@@ -25,6 +26,7 @@ const PORT = Number(process.env.PORT || process.env.APP_PORT) || 3000;
 let server;
 let purgeTimer;
 let staleTimer;
+let githubRefreshTimer;
 let shuttingDown = false;
 
 process.on("unhandledRejection", (reason) => {
@@ -120,6 +122,14 @@ async function startServer() {
       recoverStaleSubmissions().catch(() => {});
     }, 5 * 60 * 1000);
     staleTimer.unref?.();
+    if (githubIntegration) {
+      githubRefreshTimer = setInterval(() => {
+        githubIntegration.service.refreshDue().catch((err) =>
+          console.error("[github] Scheduled profile refresh failed:", err.message),
+        );
+      }, 10 * 60 * 1000);
+      githubRefreshTimer.unref?.();
+    }
     // Background complexity profiling (no-op unless COMPLEXITY_PROFILING_ENABLED).
     startProfilingWorker().catch((err) => console.error("Profiling worker failed to start:", err.message));
     await checkCodeboxEngine();
@@ -152,6 +162,7 @@ async function shutdown(signal, exitCode = 0) {
   stopProfilingWorker();
   if (purgeTimer) clearInterval(purgeTimer);
   if (staleTimer) clearInterval(staleTimer);
+  if (githubRefreshTimer) clearInterval(githubRefreshTimer);
 
   // Stop accepting connections and let in-flight requests finish (bounded)
   // before tearing down the DB pool underneath them.

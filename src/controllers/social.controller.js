@@ -4,6 +4,8 @@ import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { OAUTH_STATE_SECRET } from "../config/jwt.js";
 import { hasUsablePassword } from "../utils/bcrypt.js";
+import { githubIntegration } from "../github/integration.js";
+import { GithubError, statusFor } from "../github/errors.js";
 import {
   LINK_PROVIDERS,
   LOGIN_PROVIDERS,
@@ -262,6 +264,31 @@ export const unlinkProvider = async (req, res, next) => {
           "This is the only way you sign in to Calibr8, so it can't be disconnected.",
           "LAST_SIGN_IN_METHOD",
         );
+      }
+    }
+
+    if (providerName === "github" && githubIntegration) {
+      let importedAccount = null;
+      try {
+        importedAccount = await prisma.githubAccount.findUnique({
+          where: { userId: req.user.id },
+          select: { userId: true },
+        });
+      } catch (err) {
+        if (err?.code !== "P2021") throw err;
+        console.warn("[github] Profile migration is not applied; using legacy unlink.");
+      }
+
+      if (importedAccount) {
+        try {
+          await githubIntegration.service.unlink(req.user.id);
+        } catch (err) {
+          if (err instanceof GithubError) {
+            throw new ApiError(statusFor(err), err.message, err.code);
+          }
+          throw err;
+        }
+        return res.status(200).json({ success: true, count: { count: 1 } });
       }
     }
 
