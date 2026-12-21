@@ -37,6 +37,34 @@ function stripSecrets(user) {
   return safe;
 }
 
+// Keep sign-in working while the database is on either side of the additive topic migration.
+export async function loadAuthUserTopics(userId, database = prisma) {
+  const associations = await database.userTopic.findMany({
+    where: { userId },
+    select: { id: true, userId: true, topicId: true, level: true },
+  });
+  if (associations.length === 0) return [];
+
+  const topicIds = [...new Set(associations.map(({ topicId }) => topicId))];
+  const [learnerTopics, dsaTopics] = await Promise.all([
+    database.topic.findMany({
+      where: { id: { in: topicIds } },
+      select: { id: true, slug: true, name: true, category: true },
+    }),
+    database.dsaTopic.findMany({
+      where: { id: { in: topicIds } },
+      select: { id: true, slug: true, name: true },
+    }),
+  ]);
+  const topicsById = new Map(
+    [...learnerTopics, ...dsaTopics].map((topic) => [topic.id, topic]),
+  );
+  return associations.map((association) => ({
+    ...association,
+    topic: topicsById.get(association.topicId) ?? null,
+  }));
+}
+
 const COMMON_WEAK_PASSWORDS = new Set([
   "12345678",
   "123456789",
@@ -128,14 +156,7 @@ export const register = async (req, res, next) => {
         passwordHash,
         name: cleanName,
       },
-      include: {
-        socialAccounts: true,
-        topics: {
-          include: {
-            topic: true,
-          },
-        },
-      },
+      include: { socialAccounts: true },
     });
 
     // 7. Generate authentication JWT token with jti
@@ -149,7 +170,10 @@ export const register = async (req, res, next) => {
     }
 
     // 8. Strip secrets before sending
-    const safeUser = stripSecrets(user);
+    const safeUser = stripSecrets({
+      ...user,
+      topics: await loadAuthUserTopics(user.id),
+    });
 
     res.status(201).json({
       success: true,
@@ -202,11 +226,6 @@ export const login = async (req, res, next) => {
       where: { email: normalizedEmail },
       include: {
         socialAccounts: true,
-        topics: {
-          include: {
-            topic: true,
-          },
-        },
       },
     });
 
@@ -239,8 +258,8 @@ export const login = async (req, res, next) => {
 
 /**
  * Body of a successful sign-in (password or OAuth): a new session token, the
- * daily login reward and the user without secrets. `user` must include
- * socialAccounts and topics like the login query does.
+ * daily login reward and the user without secrets. Topic associations are
+ * loaded separately using only columns shared by the old and new schemas.
  */
 export async function sessionResponse(user, { isNewUser }) {
   const token = signSessionToken(user);
@@ -274,7 +293,10 @@ export async function sessionResponse(user, { isNewUser }) {
     console.warn("[Auth Login Reward Warning]:", rewardErr.message);
   }
 
-  const safeUser = stripSecrets(user);
+  const safeUser = stripSecrets({
+    ...user,
+    topics: await loadAuthUserTopics(user.id),
+  });
 
   return {
     success: true,
@@ -358,7 +380,6 @@ export const refreshToken = async (req, res, next) => {
         updatedAt: true,
         tokenVersion: true,
         socialAccounts: true,
-        topics: { include: { topic: true } },
       },
     });
     if (!user) {
@@ -377,7 +398,10 @@ export const refreshToken = async (req, res, next) => {
       await blacklistToken(oldToken, req.auth?.decoded || decodeToken(oldToken));
     }
 
-    const safeUser = stripSecrets(user);
+    const safeUser = stripSecrets({
+      ...user,
+      topics: await loadAuthUserTopics(user.id),
+    });
     res.status(200).json({
       success: true,
       token: newToken,
@@ -427,11 +451,6 @@ export const verifyAuth = async (req, res, next) => {
         createdAt: true,
         updatedAt: true,
         socialAccounts: true,
-        topics: {
-          include: {
-            topic: true,
-          },
-        },
       },
       }),
       getCoinsEarnedToday(req.user.id, todayISTDate),
@@ -443,6 +462,7 @@ export const verifyAuth = async (req, res, next) => {
 
     const enrichedUser = {
       ...user,
+      topics: await loadAuthUserTopics(user.id),
       todayISTDate,
       coinsEarnedToday,
       loginCoins: loginReward?.loginCoins ?? 0,

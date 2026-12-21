@@ -1,6 +1,7 @@
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { tierForRating } from "../utils/userHeaderStats.js";
+import { canonicalTopic } from "../config/topicAliases.js";
 
 /**
  * POST /api/onboarding or PUT /api/onboarding/levels
@@ -79,15 +80,17 @@ export const onboard = async (req, res, next) => {
       resolvedTopicIdentifiers = [...topicIds];
     }
 
-    // If user requested "all" topics or provided difficulty without topicIds, select all DSA topics
+    // The learner catalog remains the onboarding UI source; persisted UserTopic
+    // rows use only canonical DsaTopic ids.
     if (
       topicIds === "all" ||
       (difficulty && resolvedTopicIdentifiers.length === 0)
     ) {
-      const dsaTopics = await prisma.topic.findMany({
+      const learnerTopics = await prisma.topic.findMany({
         where: { category: { equals: "DSA", mode: "insensitive" } },
+        orderBy: { name: "asc" },
       });
-      resolvedTopicIdentifiers = dsaTopics.map((topic) => topic.id);
+      resolvedTopicIdentifiers = learnerTopics.map((topic) => topic.slug);
     }
 
     // Validate that at least 1 topic is selected
@@ -99,7 +102,7 @@ export const onboard = async (req, res, next) => {
     }
 
     const uniqueTopicIdentifiers = [...new Set(resolvedTopicIdentifiers)];
-    const existingTopics = await prisma.topic.findMany({
+    const learnerTopics = await prisma.topic.findMany({
       where: {
         category: { equals: "DSA", mode: "insensitive" },
         OR: [
@@ -108,26 +111,40 @@ export const onboard = async (req, res, next) => {
         ],
       },
     });
-    const topicByIdentifier = new Map();
-    existingTopics.forEach((topic) => {
-      topicByIdentifier.set(topic.id, topic);
-      topicByIdentifier.set(topic.slug, topic);
+    const learnerTopicByIdentifier = new Map();
+    learnerTopics.forEach((topic) => {
+      learnerTopicByIdentifier.set(topic.id, topic);
+      learnerTopicByIdentifier.set(topic.slug, topic);
     });
 
-    const topics = uniqueTopicIdentifiers.map((identifier) =>
-      topicByIdentifier.get(identifier),
-    );
-    if (topics.some((topic) => !topic)) {
-      throw new ApiError(400, "One or more topic IDs are invalid.");
-    }
-
-    const resolvedTopicIds = topics.map((topic) => topic.id);
-    const levelByTopicId = new Map(
-      topics.map((topic, index) => [
-        topic.id,
-        levelByTopicIdentifier.get(uniqueTopicIdentifiers[index]),
+    const canonicalSlugByIdentifier = new Map(
+      uniqueTopicIdentifiers.map((identifier) => [
+        identifier,
+        canonicalTopic(learnerTopicByIdentifier.get(identifier)?.slug ?? identifier),
       ]),
     );
+    const canonicalSlugs = [...new Set(canonicalSlugByIdentifier.values())];
+    const canonicalTopics = await prisma.dsaTopic.findMany({
+      where: {
+        slug: { in: canonicalSlugs },
+        problems: { some: { isPublished: true } },
+      },
+      select: { id: true, slug: true },
+    });
+    const canonicalTopicBySlug = new Map(canonicalTopics.map((topic) => [topic.slug, topic]));
+    if (canonicalSlugs.some((slug) => !canonicalTopicBySlug.has(slug))) {
+      throw new ApiError(400, "One or more selected topics have no published problems.", "TOPIC_MAPPING_MISSING");
+    }
+
+    const resolvedTopicIds = canonicalSlugs.map((slug) => canonicalTopicBySlug.get(slug).id);
+    const levelByTopicId = new Map();
+    for (const identifier of uniqueTopicIdentifiers) {
+      const level = levelByTopicIdentifier.get(identifier);
+      if (level) {
+        const topicId = canonicalTopicBySlug.get(canonicalSlugByIdentifier.get(identifier)).id;
+        levelByTopicId.set(topicId, level);
+      }
+    }
 
     // Topics without an explicit level inherit the request-level difficulty.
     // (Previously they were counted as "easy", so { difficulty: "hard",
@@ -176,15 +193,26 @@ export const onboard = async (req, res, next) => {
       });
 
       // 2. Remove existing topic associations
+      const priorTopics = await tx.userTopic.findMany({
+        where: { userId },
+        select: { topicId: true, rating: true, solves: true },
+      });
+      const priorByTopicId = new Map(priorTopics.map((topic) => [topic.topicId, topic]));
       await tx.userTopic.deleteMany({ where: { userId } });
 
       // 3. Insert newly calibrated topic selections
       await tx.userTopic.createMany({
-        data: resolvedTopicIds.map((topicId) => ({
-          userId,
-          topicId,
-          level: levelByTopicId.get(topicId) || normalizedDifficulty || "easy",
-        })),
+        data: resolvedTopicIds.map((topicId) => {
+          const level = levelByTopicId.get(topicId) || normalizedDifficulty || "easy";
+          const prior = priorByTopicId.get(topicId);
+          return {
+            userId,
+            topicId,
+            level: { easy: "Easy", medium: "Medium", hard: "Hard" }[level],
+            rating: prior?.rating ?? ratingMap[level],
+            solves: prior?.solves ?? 0,
+          };
+        }),
       });
 
       // 4. Return updated user profile

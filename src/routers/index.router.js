@@ -14,6 +14,7 @@ import rankingRouter from "./ranking.router.js";
 import coinRouter from "./coin.router.js";
 import dailyProblemRouter from "./dailyProblem.router.js";
 import companyRouter from "./company.router.js";
+import ananyaRouter from "./ananya.router.js";
 import prisma from "../config/db.js";
 import { getCodeboxUrl, fetchCodeboxJson } from "../utils/codeboxClient.js";
 import { createReadinessProbe } from "../utils/readiness.js";
@@ -87,6 +88,7 @@ router.use('/api/execute', executionRouter);
 router.use('/api/coins', coinRouter);
 router.use('/api/daily-problem', dailyProblemRouter);
 router.use('/api/companies', companyRouter);
+router.use("/api/ananya", ananyaRouter);
 
 router.get("/api/auth/github/start", protect, authLimiter, sessionLimiter, githubProfileHandlers.startLink);
 router.get("/api/profiles/github", protect, githubProfileHandlers.me);
@@ -123,6 +125,7 @@ router.get("/", (req, res) => {
         "Profile Management & Language Preferences",
         "Problem Catalogue (161 coding problems with testcases & multi-language starter templates)",
         "Code Execution Sandbox Runner & Submissions with Tier Evaluation",
+        "Ananya AI daily problem recommendations",
         "GitHub OAuth Account Linking",
         "GitHub Developer Profile Import",
         "Continue with Google / GitHub (OAuth sign-in and sign-up)",
@@ -141,6 +144,7 @@ router.get("/", (req, res) => {
         coins: "/api/coins",
         dailyProblem: "/api/daily-problem",
         companies: "/api/companies",
+        ananya: "/api/ananya",
       },
       endpoints: [
         { method: "GET", path: "/health", description: "Health check" },
@@ -177,6 +181,7 @@ router.get("/", (req, res) => {
         { method: "PUT", path: "/api/onboarding/levels", description: "Update calibration levels alias (Protected)" },
         { method: "GET", path: "/api/onboarding/status", description: "Get onboarding calibration status (Protected)" },
         { method: "PATCH", path: "/api/onboarding/language", description: "Update language preference (Protected)" },
+        { method: "POST", path: "/api/ananya/daily-recommendation", description: "Find the signed-in user's daily problem recommendation (Protected; 5/min)" },
         { method: "GET", path: "/api/problems", description: "List problems with difficulty, topic, search & solve-status filters (Optional auth)" },
         { method: "GET", path: "/api/problems/:slug", description: "Get problem details with visible testcases & starter templates (Public)" },
         { method: "GET", path: "/api/execution/languages", description: "Get supported languages (Protected)" },
@@ -213,6 +218,7 @@ router.get("/", (req, res) => {
         { method: "GET", path: "/api/companies/:slug/problems", description: "A company's interview-reported problems with topic, difficulty and recency filters (Public)" },
         { method: "GET", path: "/api/problems/:slug/companies", description: "Companies whose interviews reported this problem (Public)" },
         { method: "GET", path: "/api/daily-problem/history", description: "Past daily problems up to today, newest first (Optional auth)" },
+        { method: "POST", path: "/api/ananya/daily-recommendation", description: "Get today's personalized problem recommendation (Protected)" },
       ],
     });
   }

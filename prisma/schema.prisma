@@ -49,6 +49,8 @@ model User {
   coinTransactions CoinTransaction[]
   dailyCompletions DailyProblemCompletion[]
   activeTheme      Theme?                   @relation("ActiveTheme", fields: [activeThemeId], references: [id])
+  aiRecommendations AiRecommendation[]
+  aiCalls            AiCallLog[]
 
   @@index([college, score])
   @@index([branch, score])
@@ -64,7 +66,6 @@ model Topic {
   slug     String      @unique
   name     String
   category String      @default("CORE")
-  users    UserTopic[]
 
   @@map("topics")
 }
@@ -73,8 +74,10 @@ model UserTopic {
   id      String @id @default(uuid())
   userId  String
   topicId String
-  level   String @default("easy")
-  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  level   String @default("Easy")
+  rating  Int    @default(800)      // NEW: per-topic rating
+  solves  Int    @default(0)        // NEW: rated solves, for calibration
+  topic   DsaTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, topicId])
@@ -214,6 +217,12 @@ model Problem {
   dailyProblems DailyProblem[]
   examples      Example[] // ADD THIS
 
+  summary       String?
+  isPublished Boolean @default(true)  // NEW: only published problems are recommended
+
+  aiRecommendations AiRecommendation[]  // NEW back-relation
+
+  @@index([dsaTopicId, difficulty])     // NEW: filter performance
   @@map("problems")
 }
 
@@ -253,6 +262,7 @@ model DsaTopic {
   name     String
   order    Int       @default(0)
   problems Problem[]
+  users    UserTopic[]
 
   @@map("dsa_topics")
 }
@@ -299,6 +309,10 @@ model Submission {
   user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
   problem           Problem            @relation(fields: [problemId], references: [id], onDelete: Cascade)
   complexityProfile ComplexityProfile?
+
+  mode String @default("relaxed")
+
+  @@index([userId, problemId])  
 
   @@index([problemId, status])
   @@index([userId, status])
@@ -480,4 +494,47 @@ model CompanyQuestion {
   @@id([companySlug, questionSlug])
   @@index([questionSlug])
   @@map("company_questions")
+}
+
+
+
+
+// One AI pick per user per IST day. The unique key enforces "one per day".
+model AiRecommendation {
+  id        String   @id @default(cuid())
+  userId    String   @map("userId")
+  istDate   String   @map("istDate")        // "YYYY-MM-DD" in Asia/Kolkata
+  problemId String   @map("problemId")
+  reason    String?
+  source    String   @default("ai")         // "ai" | "fallback"
+  modelUsed String?  @map("modelUsed")
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, istDate])
+  @@map("ai_recommendations")
+}
+
+// One row per AI call attempt, for debugging and free-tier quota tracking.
+model AiCallLog {
+  id           String   @id @default(cuid())
+  userId       String?  @map("userId")
+  istDate      String   @map("istDate")
+  provider     String
+  model        String
+  ok           Boolean
+  attempt      Int      @default(1)
+  latencyMs    Int?     @map("latencyMs")
+  inputTokens  Int?     @map("inputTokens")
+  outputTokens Int?     @map("outputTokens")
+  error        String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([istDate])
+  @@index([userId, istDate])
+  @@map("ai_call_logs")
 }

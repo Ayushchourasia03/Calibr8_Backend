@@ -55,7 +55,6 @@ const VERIFIER_RE = /^[A-Za-z0-9_-]{43,128}$/;
 
 const USER_INCLUDE = {
   socialAccounts: true,
-  topics: { include: { topic: true } },
 };
 
 const codeInvalid = () =>

@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 
 const { default: app } = await import("../src/app.js");
 const { default: prisma } = await import("../src/config/db.js");
+const { canonicalTopic } = await import("../src/config/topicAliases.js");
 const server = app.listen(0);
 const baseUrl = `http://127.0.0.1:${server.address().port}/api`;
 
@@ -56,8 +57,8 @@ try {
       level,
     ]),
     [
-      [topicsResult.topics[0].slug, "medium"],
-      [topicsResult.topics[1].slug, "hard"],
+      [canonicalTopic(topicsResult.topics[0].slug), "Medium"],
+      [canonicalTopic(topicsResult.topics[1].slug), "Hard"],
     ],
   );
 

@@ -34,6 +34,7 @@
 24. [Caching and multi-instance behaviour](#24-caching-and-multi-instance-behaviour)
 25. [Known quirks and gotchas](#25-known-quirks-and-gotchas)
 26. [Company interview tags — `/api/companies`](#26-company-interview-tags--apicompanies)
+27. [Ananya AI — `/api/ananya`](#27-ananya-ai--apiananya)
 
 ---
 
@@ -98,6 +99,7 @@
 | POST | `/api/execution/analyze-complexity` | Protected | analyze | Static complexity analysis of code (≤ 64 KB, worker thread, 2 s budget) |
 | GET | `/api/daily-problem` | Optional | – | Today's daily problem + user status |
 | GET | `/api/daily-problem/history` | Optional | – | Past daily problems (up to today) |
+| POST | `/api/ananya/daily-recommendation` | Protected | 5/min per user | One personalized problem per IST day; AI response is cached |
 | GET | `/api/coins/balance` | Protected | – | Coins and streak |
 | GET | `/api/coins/history` | Protected | – | Coin transaction log |
 | GET | `/api/themes` | Protected | – | Theme catalogue with ownership |
@@ -151,6 +153,7 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 | `/api/execution` **and** `/api/execute` | [execution.router.js](src/routers/execution.router.js) |
 | `/api/coins` | [coin.router.js](src/routers/coin.router.js) |
 | `/api/daily-problem` | [dailyProblem.router.js](src/routers/dailyProblem.router.js) |
+| `/api/ananya` | [ananya.router.js](src/routers/ananya.router.js) |
 
 ### 2.3 Global pipeline (order matters, from [src/app.js](src/app.js))
 
@@ -432,8 +435,9 @@ interface UserHeaderStats {
 /** Calibration topic (table `topics`) */
 interface Topic { id: string; slug: string; name: string; category: "DSA" | "CORE" | string; }
 
-/** User's calibrated topic (table `user_topics`) */
-interface UserTopic { id: string; userId: string; topicId: string; level: string; topic: Topic; }
+/** User's calibrated canonical DSA topic (table `user_topics`) */
+interface UserTopic { id: string; userId: string; topicId: string; level: "Easy" | "Medium" | "Hard"; rating: number; solves: number; topic: DsaTopic; }
+interface DsaTopic { id: string; slug: string; name: string; }
 
 /** Linked social account (table `social_accounts`). Google accounts (from sign-in) have
  *  username, profileUrl, bio and stats null. */
@@ -609,7 +613,7 @@ Controller: [src/controllers/auth.controller.js](src/controllers/auth.controller
 1. If either field is missing or not a string: 400 `MISSING_CREDENTIALS` ("email and password are required." / "email and password must be strings.").
 2. An email over 254 characters or a password over 1024 bytes: 400 `INVALID_CREDENTIALS_FORMAT` "Invalid email or password.", before any database or bcrypt work.
 3. Checks the per-account-and-IP lockout ([§8.9](#89-login-hardening)), otherwise 429 `ACCOUNT_LOGIN_LOCKED`.
-4. Loads the user with `socialAccounts` and `topics.topic`. Unknown email or wrong password both give **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
+4. Loads the user with `socialAccounts` and resolves topic associations separately using only shared scalar columns. This keeps sign-in compatible while the additive topic migration is rolling out. Unknown email or wrong password both give **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
 5. Signs a new JWT. Old tokens stay valid; login does not revoke them.
 6. Grants the daily login reward (+1 coin the first time per IST day). Reward failures are swallowed and reported as zeros.
 
@@ -897,7 +901,8 @@ Controller: [src/controllers/topic.controller.js](src/controllers/topic.controll
 There are **two different topic systems**:
 
 - **Calibration topics** (table `topics`) are used by onboarding. They are seeded at startup from [src/data/topicCatalog.js](src/data/topicCatalog.js): 10 DSA topics (`dsa-arrays`, `dsa-strings`, `dsa-recursion`, `dsa-graphs`, `dsa-sliding-window`, `dsa-dp`, `dsa-graphs-dp`, `dsa-linked-list`, `dsa-stack-queue`, `dsa-trees`) and 4 CORE topics (`aptitude`, `dbms`, `oops`, `system-design`).
-- **DSA problem categories** (table `dsa_topics`) group problems via `problems.dsaTopicId`.
+- **DSA problem categories** (table `dsa_topics`) group problems via `problems.dsaTopicId`. `UserTopic` now references this canonical table; [src/config/topicAliases.js](src/config/topicAliases.js) maps learner-catalog slugs to `DsaTopic.slug`. Ananya AI only uses canonical slugs, and CORE topics are not recommendation topics.
+- When multiple learner aliases map to the same canonical topic, the migration consolidates duplicate user-topic rows, keeping the highest level/rating and combining their solve counts.
 
 ### 10.1 `GET /api/topics` — Public
 
@@ -907,8 +912,11 @@ There are **two different topic systems**:
 
 ```json
 { "message": "Topics fetched successfully", "success": true, "count": 14,
-  "topics": [ { "id": "uuid", "slug": "aptitude", "name": "Aptitude", "category": "CORE" } ] }
+  "topics": [ { "id": "uuid", "slug": "aptitude", "name": "Aptitude", "category": "CORE" },
+              { "id": "uuid", "slug": "dsa-arrays", "canonicalSlug": "array", "name": "Arrays", "category": "DSA" } ] }
 ```
+
+DSA learner-catalog rows include `canonicalSlug`, the mapped `dsa_topics.slug` used for stored user calibration and recommendations.
 
 ### 10.2 `GET /api/topics/dsa` — Public
 
@@ -976,10 +984,10 @@ Saves the user's calibration: which DSA topics, at which level. It also computes
 2. It builds the list of topic identifiers from `topicSelections` (or `topicLevels`), else from `topicIds`. More than 100 entries in any of these arrays gives 400 `TOO_MANY_TOPICS`. An identifier that is not a non-empty string of at most 100 characters gives 400 "One or more topic IDs are invalid."
 3. If `topicIds === "all"`, **or** a `difficulty` was given with no topics, it selects every DSA topic.
 4. An empty list gives 400 "Please select at least 1 topic."
-5. It resolves identifiers against **DSA topics only** (by id or slug). Any unknown or CORE topic gives 400 "One or more topic IDs are invalid."
+5. It resolves learner-catalog identifiers to canonical `DsaTopic` slugs through `src/config/topicAliases.js`, then requires a published problem for each selected topic. Any unknown, CORE, or unmapped topic gives 400.
 6. It normalises the base difficulty. An invalid value gives 400 "difficulty must be one of: easy (beginner), medium (mid), hard (advanced)."
 7. Topics without an explicit level inherit the base difficulty.
-8. **Rating** is the average of the per-topic level scores, where easy = 800, medium = 1200, hard = 1600. The result is rounded. Per-topic levels must be one of the accepted level names (400 "Topic level must be one of: easy, medium, hard." otherwise) and are stored normalized (`easy` / `medium` / `hard`).
+8. **Rating** is the average of the per-topic level scores, where easy = 800, medium = 1200, hard = 1600. The result is rounded. Per-topic levels must be one of the accepted level names (400 otherwise) and are stored as `Easy`, `Medium` or `Hard`. Canonical user-topic rows also have their own rating and solve count.
    **The rating (and the stored `tier`, computed from it) is only written while the user has not solved any problem yet.** After the first solve the rating is earned; recalibrating then only updates topic levels and `difficulty`.
 9. **Difficulty** is `hard` if the rating is at least 1400, `medium` if at least 1000, otherwise `easy`.
 10. In one transaction: update `users` (`difficulty`, `onboarded = true`, and before the first solve `rating` and `tier`), delete **all** existing `user_topics` of the user, insert the new ones, and re-read the user.
@@ -1984,6 +1992,9 @@ See [.env.example](.env.example).
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | – | Google OAuth (Continue with Google) |
 | `TRUST_PROXY` | 1 in production, else off | client IP for rate limits (`true` is refused in production) |
 | `ENABLE_CRON_JOBS` | on | `false` disables the daily-problem scheduler; set it on every replica but one |
+| `AI_PROVIDER_NAME`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | – | Server-side OpenAI-compatible Ananya adapter; provider name is a log label only |
+| `AI_TIMEOUT_MS` / `AI_MAX_CANDIDATES` / `AI_DAILY_CALL_LIMIT` | 10000 / 10 / 500 | Ananya request timeout, candidate bound, and global AI-call cap per `APP_TIMEZONE` day |
+| `APP_TIMEZONE` | `Asia/Kolkata` | Timezone used for Ananya recommendation dates and AI-call accounting |
 | `LEADERBOARD_REGIONAL_FIELDS` | `all` | regional fields shown in other users' leaderboard rows: `all`, `none`, or a comma-separated subset of `college,branch,batch,state,country` |
 | `PROBLEM_CACHE_TTL_MS` | 60000 | resolved-problem cache (0 disables) |
 | `CATALOG_CACHE_TTL_MS` | 30000 | problem catalogue cache (0 disables) |
@@ -2142,3 +2153,35 @@ node scripts/import-company-questions.js --confirm=<db host>  # replace the thre
 - **Last load (2026-12-06):** 662 companies, 3,468 questions, 19,096 links.
 - **Caching:** the API keeps company data in memory for up to 10 minutes (§24). After an import, restart the backend to see the new data at once.
 - **Table creation:** the tables were created with [prisma/sql/company_questions.sql](prisma/sql/company_questions.sql) (additive, `IF NOT EXISTS`).
+
+---
+
+## 27. Ananya AI — `/api/ananya`
+
+Router: [src/routers/ananya.router.js](src/routers/ananya.router.js); implementation: [src/services/ananyaRecommendationService.js](src/services/ananyaRecommendationService.js). The endpoint is **Protected** and limited to 5 requests per minute per user. The request body is ignored; the user id always comes from the authenticated session.
+
+### `POST /api/ananya/daily-recommendation`
+
+Returns the same saved recommendation for a user throughout an `APP_TIMEZONE` calendar day. It excludes previously submitted and unpublished problems, filters by the user's canonical DSA topics and per-topic rating, then asks the configured AI adapter to choose from a randomly ordered bounded candidate list. If the daily global AI-call limit is reached, or the AI times out or returns an invalid answer after one retry, the service saves the first candidate as a fallback. No candidates returns without saving.
+
+The AI receives recent result labels, topic ratings, and candidate metadata only; it is never sent testcases, expected outputs, account details, or data belonging to other users. Provider errors and credentials are not returned to the client.
+
+**200 recommendation**
+
+```json
+{
+  "status": "ok",
+  "date": "2026-12-22",
+  "problemId": "problem-id",
+  "slug": "two-sum",
+  "title": "Two Sum",
+  "topic": "Array",
+  "difficulty": "Medium",
+  "reason": "A good next step for your practice.",
+  "source": "ai"
+}
+```
+
+When no published problem matches, returns `{ "status": "no_candidates", "message": "..." }`. Errors use `{ "error": "CODE", "message": "..." }`; 401 when there is no valid session and 429 when the user has exceeded the endpoint limit.
+
+`AI_PROVIDER_NAME`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL` are read only by [src/config/ananyaAi.js](src/config/ananyaAi.js). Providers must expose an OpenAI-compatible `POST {AI_BASE_URL}/chat/completions` endpoint; the built-in adapter uses `fetch` and does not add a provider SDK.

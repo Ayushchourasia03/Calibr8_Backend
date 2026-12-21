@@ -1,6 +1,7 @@
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { listAllProblems } from "../utils/problemResolver.js";
+import { canonicalTopic } from "../config/topicAliases.js";
 
 const SAFE_IDENTIFIER_RE = /^[A-Za-z0-9_-]{1,100}$/;
 function assertSafeParam(value, label) {
@@ -9,6 +10,10 @@ function assertSafeParam(value, label) {
     throw new ApiError(400, `Invalid ${label}.`, "INVALID_PARAMETER");
   }
   return s;
+}
+
+function addCanonicalSlug(topic) {
+  return { ...topic, canonicalSlug: canonicalTopic(topic.slug) };
 }
 
 /**
@@ -49,7 +54,7 @@ export const getAllTopics = async (req, res, next) => {
       message: "Topics fetched successfully",
       success: true,
       count: returnTopics.length,
-      topics: returnTopics,
+      topics: returnTopics.map(addCanonicalSlug),
       // dsaTopics,
       // coreTopics,
     });
@@ -72,8 +77,8 @@ export const getDsaTopics = async (req, res, next) => {
     res.status(200).json({
       success: true,
       count: dsaTopics.length,
-      topics: dsaTopics,
-      dsaTopics,
+      topics: dsaTopics.map(addCanonicalSlug),
+      dsaTopics: dsaTopics.map(addCanonicalSlug),
     });
   } catch (err) {
     next(err);
@@ -104,7 +109,7 @@ export const getTopicDetail = async (req, res, next) => {
       throw new ApiError(404, `Topic '${identifier}' not found.`);
     }
 
-    res.status(200).json({ success: true, topic });
+    res.status(200).json({ success: true, topic: addCanonicalSlug(topic) });
   } catch (err) {
     next(err);
   }

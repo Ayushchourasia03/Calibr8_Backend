@@ -49,11 +49,14 @@ src/
   config/db.js         PrismaClient singleton (adapter choice by URL)
   config/jwt.js        secrets (fatal if short in production), JWT_EXPIRES_IN, SESSION_MAX_AGE_DAYS
   config/limits.js     ALL security/resource tunables: readLimit(name), defaults, bounds
+  config/ananyaAi.js   Environment-only Ananya AI configuration
+  config/topicAliases.js learner-catalog to canonical DsaTopic slug mapping
   config/validateEnv.js startup validation (fatal for unsafe production settings, never prints secrets)
   config/mockDb.js     UNUSED (not imported anywhere)
   routers/*.router.js  one router per feature; index.router.js mounts them under /api/*
   controllers/*.js     request handlers; most business logic lives here
   services/            coinService, dailyProblemService (+cron), streakService (IST dates),
+                       ananyaRecommendationService and ananyaAiAdapter (daily AI recommendations),
                        complexityAnalyzer.service (static analysis), complexityPool/Worker (worker threads),
                        passwordPool/passwordWorker (bcrypt in bounded worker threads),
                        oauthProviders (Google/GitHub URLs, profile fetch, sealed one-time codes)
@@ -147,7 +150,8 @@ Client (Authorization: Bearer <jwt>)
   - `coin_transactions`: audit log, `istDate`.
   - `daily_problems`: one row per IST day, never updated; problem FK `RESTRICT`.
   - `daily_problem_completions`: PK `(userId, dailyProblemId)`.
-  - `themes`, `user_themes` (unique `(userId, themeId)`), `revoked_tokens` (also stores used one-time OAuth codes: `oauth-nonce:<uuid>` for linking, `oauth-login:<uuid>` for sign-in), `social_accounts` (provider `github` or `google`), `topics`, `user_topics`, `dsa_topics`, `Study*`, `complexity_profiles` (row doubles as job record).
+  - `themes`, `user_themes` (unique `(userId, themeId)`), `revoked_tokens` (also stores used one-time OAuth codes: `oauth-nonce:<uuid>` for linking, `oauth-login:<uuid>` for sign-in), `social_accounts` (provider `github` or `google`), `topics` (learner catalog), `user_topics` (references canonical `dsa_topics`; level, rating and solves), `dsa_topics`, `ai_recommendations`, `ai_call_logs`, `Study*`, `complexity_profiles` (row doubles as job record).
+- **Ananya topic mapping:** `config/topicAliases.js` is the explicit mapping from learner-catalog DSA slugs to canonical `DsaTopic.slug`. Onboarding writes only canonical `dsa_topics` associations, and Ananya uses only canonical slugs. Keep its database coverage test current when either catalog changes.
   - `companies`, `interview_questions`, `company_questions`: company interview tags (community-reported). Keyed by LeetCode slug with **no foreign key to `problems`**: a question counts as hosted when a problem maps to its slug: its own slug, unless `src/data/companySlugAliases.js` maps it elsewhere or to `null` (no tags). Add an entry there for a new problem whose slug differs from LeetCode's. Loaded only by `scripts/import-company-questions.js`, which replaces all three tables in one transaction. No time-related data ("last asked") is stored, by owner decision.
 - **Transactions and idempotency conventions:**
   - Interactive `prisma.$transaction(async (tx) => …)`.
@@ -158,12 +162,13 @@ Client (Authorization: Bearer <jwt>)
 
 ## 5. API architecture
 
-- Everything is under `/api/<group>`. Groups: `auth`, `users`, `topics`, `onboarding`, `problems`, `execution` (alias `execute`), `social`, `study`, `themes`, `rankings`, `coins`, `daily-problem`, `companies` (plus `GET /api/problems/:slug/companies`).
+- Everything is under `/api/<group>`. Groups: `auth`, `users`, `topics`, `onboarding`, `problems`, `execution` (alias `execute`), `social`, `study`, `themes`, `rankings`, `coins`, `daily-problem`, `ananya`, `companies` (plus `GET /api/problems/:slug/companies`).
 - There is no versioning.
 - Health endpoints: `/health` and `/api/health` (liveness), `/health/ready` (database and CodeBox).
 - `GET /` returns the endpoint list.
 - The full contract is in `APIdetails.md` (checked against the code on 2026-12-06); it may lag behind later changes. Update it in the same change as an endpoint.
 - **Success shape:** `{ success: true, ... }`. A few study endpoints return bare arrays or objects.
+- `POST /api/ananya/daily-recommendation` is a documented exception: success is `{ status: "ok", ... }` or `{ status: "no_candidates", message }`; errors are `{ error, message }`. It uses `protect`, ignores the body, and has a 5/min per-user limiter.
 - **Error shape** (`middlewares/error.middleware.js`): `{ success: false, code, message, details? }`. Throw `new ApiError(status, message, CODE, details?)` from `utils/ApiError.js` and pass errors to `next(err)`. 5xx responses carry generic messages, and Prisma errors are logged as class and code only.
 - **Validation:** inline checks plus `utils/validation.js` (`requireText`, `optionalText`, `requireEmail`, `queryString`, `FIELD_LIMITS`). There is no schema library. Guard `req.body ?? {}`.
 - **Rate limiting:** in-memory and per instance. Available limiters:
@@ -226,6 +231,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | `COMPLEXITY_PROFILING_ENABLED` (+ `_CONCURRENCY`, `_MAX_INPUT_SIZE`, `_REPETITIONS`, `_TIMEOUT_MS`, `_MAX_PENDING`, `_MAX_ATTEMPTS`, `_CPU_LIMIT_SEC`, `_WALL_LIMIT_SEC`, `_PER_RUN_LIMIT_MS`, `_STOP_ABOVE_MS`, `_MEMORY_LIMIT_MB`) | – | Background empirical profiling; off by default |
 | `PROBLEM_CACHE_TTL_MS`, `PROBLEM_CACHE_MAX_BYTES`, `CATALOG_CACHE_TTL_MS`, `CATALOG_STATS_CACHE_TTL_MS`, `SUBMISSION_CACHE_MAX_BYTES` | – | In-memory cache tuning |
 | `ENABLE_CRON_JOBS` | – | Set to `false` on all replicas except one |
+| `AI_PROVIDER_NAME`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_TIMEOUT_MS`, `AI_MAX_CANDIDATES`, `AI_DAILY_CALL_LIMIT`, `APP_TIMEZONE` | – | Ananya AI config, parsed only in `config/ananyaAi.js`; keep credentials server-side |
 | `SERVE_API_CONSOLE` | – | `true` serves `public/` in production too; `false` never serves it |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub linking and sign-in | GitHub OAuth app (callback `${BACKEND_URL}/api/social/github/callback`) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | Google OAuth client (redirect URI `${BACKEND_URL}/api/social/google/callback`) |
@@ -245,6 +251,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | Output comparison | `src/utils/outputComparator.js` (exact BigInt integers; `[x]` equals `x`; case-insensitive `true`/`false`) |
 | First-solve reward (score = points × 10, Elo-style rating, tier) | `src/utils/acceptedSubmissionReward.js`; tiers in `src/utils/userHeaderStats.js` |
 | Daily problem (selection, cron, completion +2 coins, streak) | `src/services/dailyProblemService.js`, `src/services/streakService.js`, `scripts/dailyProblem.js` |
+| Ananya AI daily recommendation (candidate filtering, idempotency, fallback, AI-call accounting) | `src/config/ananyaAi.js`, `src/config/topicAliases.js`, `src/services/ananyaAiAdapter.js`, `src/services/ananyaRecommendationService.js`, `src/routers/ananya.router.js` |
 | Theme store (buy and apply with coins) | `src/controllers/theme.controller.js`, `coinService.debitThemePurchase`, `src/data/storeThemes.js` |
 | Onboarding calibration (seeds the rating only before the first solve) | `src/controllers/onboarding.controller.js` |
 | Leaderboard (guests get a minimal view; signed-in users get regional fields and scopes) | `src/controllers/ranking.controller.js` |
@@ -287,6 +294,8 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
   - Note: `npm run test:unit` also includes `cors` and `securityAndMiddleware`, which import the app; `cors` performs a real login lookup.
 - **OAuth:** `npm run test:oauth` runs `tests/oauthFeatures.test.js`, which covers every OAuth feature. Google and GitHub are faked in process; the database is the real one, with `oauth-full-<run>-` accounts deleted afterwards. It also drives the real frontend in headless Chrome or Edge on a spare port; `OAUTH_BROWSER_E2E=0` skips that part. `npm run test:oauth:live` also asks the real Google and GitHub whether the `.env` keys and redirect URI are accepted (fake code, no account). Under plain `npm test` only the API part runs.
 - **Single suite:** `node --test tests/<file>.test.js`, or one of the `npm run test:<name>` shortcuts in `package.json`.
+- **Ananya:** `node --test tests/ananyaDailyRecommendation.test.js` uses mocked Prisma and AI; `node --test tests/topicAliases.test.js` requires the reviewed migration to be present in the selected database and checks every learner DSA topic against a published problem. Neither suite makes real AI calls.
+- **Auth schema compatibility:** `node --test tests/authTopicCompatibility.test.js` verifies sign-in topic loading across the old and canonical topic relations without a database connection.
 
 ## 10. Development commands (from `package.json`)
 
@@ -352,6 +361,7 @@ Destructive scripts (`reset-and-upload`, `bulk-push`, `seedProblems --update`, `
 | Limits / configuration validation | `src/config/limits.js`, `src/config/validateEnv.js`, `.env.example` |
 | CodeBox security (auth, budgets, sandbox files) | `../codebox/src/api/server.js`, `../codebox/src/api/middleware/{auth,rateLimit,errorHandler}.js`, `../codebox/src/executor/IsolateExecutor.js`, `../codebox/docker/worker/{Dockerfile,entrypoint.sh}`, `../codebox/docker-compose.*.yml`, `../codebox/Caddyfile`, `../codebox/tests/security.test.js` |
 | Rewards / coins / daily problem | `src/utils/acceptedSubmissionReward.js`, `src/services/coinService.js`, `src/services/dailyProblemService.js`, `src/services/streakService.js`, `APIdetails.md` §20 |
+| Ananya AI / topic canonicalization | `src/config/ananyaAi.js`, `src/config/topicAliases.js`, `src/services/ananyaAiAdapter.js`, `src/services/ananyaRecommendationService.js`, `src/routers/ananya.router.js`, `tests/ananyaDailyRecommendation.test.js`, `tests/topicAliases.test.js`, `APIdetails.md` §27 |
 | Problems / catalog / uploads | `src/utils/problemResolver.js`, `src/controllers/problem.controller.js`, `scripts/upload-problem.js`, `problems/problems/*.json` |
 | Company interview tags | `src/controllers/company.controller.js`, `src/routers/company.router.js`, `src/data/interviewTopicMap.js`, `src/data/companySlugAliases.js`, `scripts/import-company-questions.js`, `prisma/sql/company_questions.sql`, `APIdetails.md` §26 |
 | Add tests | `tests/*.test.js` (follow `RUN_TAG` tagging), `tests/helpers/dbCleanup.js`, `package.json` scripts |
