@@ -37,6 +37,9 @@ export function createMemoryStore() {
       const user = users.get(acc.userId);
       if (user) user.authMethods = [...new Set([...(user.authMethods || []), 'github'])];
     },
+    async updateGithub(acc) {
+      if (github.get(acc.userId)?.githubId === acc.githubId) github.set(acc.userId, clone(acc));
+    },
     async deleteGithubByUserId(userId) {
       github.delete(userId);
       const user = users.get(userId);

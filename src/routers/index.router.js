@@ -218,7 +218,6 @@ router.get("/", (req, res) => {
         { method: "GET", path: "/api/companies/:slug/problems", description: "A company's interview-reported problems with topic, difficulty and recency filters (Public)" },
         { method: "GET", path: "/api/problems/:slug/companies", description: "Companies whose interviews reported this problem (Public)" },
         { method: "GET", path: "/api/daily-problem/history", description: "Past daily problems up to today, newest first (Optional auth)" },
-        { method: "POST", path: "/api/ananya/daily-recommendation", description: "Get today's personalized problem recommendation (Protected)" },
       ],
     });
   }

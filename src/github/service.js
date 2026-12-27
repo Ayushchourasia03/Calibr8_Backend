@@ -21,15 +21,24 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
   }
 
   // ---------- step 2: GitHub sends the browser back ----------
+  // One-time use: the state is taken (and deleted) whatever happens next.
+  async function takeAuthState(state) {
+    return state ? store.takeOAuthState(state, now()) : null;
+  }
+
   async function handleCallback({ code, state, error, browserState }) {
-    // One-time use: taken (and deleted) whatever happens next.
-    const saved = state ? await store.takeOAuthState(state, now()) : null;
+    const saved = await takeAuthState(state);
     if (!saved || !browserState || browserState !== state) {
       throw new GithubError('INVALID_STATE', 'Sign-in link expired or was opened in another browser');
     }
     if (error) throw new GithubError('ACCESS_DENIED', 'GitHub access was not granted');
     if (!code) throw new GithubError('INVALID_STATE', 'Missing code');
+    return finishAuth(saved, code);
+  }
 
+  // Step 3. The caller must already have proven that the browser finishing the
+  // flow belongs to whoever started it.
+  async function finishAuth(saved, code) {
     const { accessToken, scopes } = await exchangeCode(cfg, code, saved.verifier);
     const { user: gh, primaryEmail, verifiedEmails } = await identify(accessToken);
     const existing = await store.findGithubByGithubId(gh.id);
@@ -138,6 +147,9 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
   async function refresh(userId, { manual = false } = {}) {
     const acc = await store.findGithubByUserId(userId);
     if (!acc) throw new GithubError('NOT_LINKED', 'No GitHub account linked');
+    // A refresh only updates: it must not re-create a link that was removed
+    // while GitHub was being fetched.
+    const persist = (next) => (store.updateGithub || store.saveGithub).call(store, next);
     // Linked through the older sign-in flow: no GitHub node id or token yet.
     // Fail clearly instead of saving a broken row that the scheduler retries forever.
     if (!acc.nodeId) {
@@ -161,7 +173,7 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
       } catch (e) {
         if (e.code === 'BAD_TOKEN' && userToken) {
           // User revoked Calibr8 on GitHub. Keep the link, use the server token from now on.
-          await store.saveGithub({ ...acc, tokenValid: false, tokenEnc: null });
+          await persist({ ...acc, tokenValid: false, tokenEnc: null });
           acc.tokenValid = false; acc.tokenEnc = null;
           if (!cfg.serverToken) throw e;
           profile = await attempt(cfg.serverToken);
@@ -169,7 +181,7 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
       }
     } catch (e) {
       const wait = e.code === 'RATE_LIMITED' && e.resetAt ? Math.max(e.resetAt - now(), 60_000) : 3_600_000;
-      await store.saveGithub({
+      await persist({
         ...acc,
         lastError: { code: e.code || 'UNKNOWN', message: e.message, at: now() },
         nextRefreshAt: now() + wait,
@@ -187,7 +199,7 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
       nextRefreshAt: now() + cfg.refreshHours * 3_600_000,
       ...(manual ? { lastManualRefreshAt: now() } : {}),
     };
-    await store.saveGithub(saved);
+    await persist(saved);
     return publicView(saved);
   }
 
@@ -222,7 +234,7 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
     return acc ? publicView(acc) : null;
   }
 
-  return { startAuth, handleCallback, refresh, refreshDue, unlink, getForUser };
+  return { startAuth, takeAuthState, handleCallback, finishAuth, refresh, refreshDue, unlink, getForUser };
 }
 
 // What the frontend may see. Never includes the token.

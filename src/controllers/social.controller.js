@@ -4,7 +4,7 @@ import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { OAUTH_STATE_SECRET } from "../config/jwt.js";
 import { hasUsablePassword } from "../utils/bcrypt.js";
-import { githubIntegration } from "../github/integration.js";
+import { completeProfileLink, githubIntegration } from "../github/integration.js";
 import { GithubError, statusFor } from "../github/errors.js";
 import {
   LINK_PROVIDERS,
@@ -175,6 +175,13 @@ export const completeLink = async (req, res, next) => {
     }
     if (!consumeCodeNonce(payload)) {
       throw new ApiError(400, "This link request was already used.", "LINK_CODE_INVALID");
+    }
+
+    // Developer-profile linking (GET /api/auth/github/start): the GitHub code
+    // is exchanged only now that the owner of the flow has been confirmed.
+    if (payload.flow === "github-profile") {
+      await completeProfileLink(payload);
+      return res.status(200).json({ success: true, linked: providerName });
     }
 
     const { profile } = payload;

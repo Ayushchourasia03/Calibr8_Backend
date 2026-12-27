@@ -209,7 +209,9 @@ export const onboard = async (req, res, next) => {
             userId,
             topicId,
             level: { easy: "Easy", medium: "Medium", hard: "Hard" }[level],
-            rating: prior?.rating ?? ratingMap[level],
+            // A rating earned from rated solves is kept; a self-assessed one
+            // follows the newly chosen level.
+            rating: prior?.solves > 0 ? prior.rating : ratingMap[level],
             solves: prior?.solves ?? 0,
           };
         }),

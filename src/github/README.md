@@ -34,7 +34,9 @@ and private repository code are not accessed.
 
 - `GET /api/auth/github/start?mode=link` (Bearer token) returns `{ "url": "..." }`.
   Navigate the browser to that URL to authorize the GitHub account.
-- The callback redirects to the configured frontend with `?github=linked`.
+- The callback never links by itself. It redirects to the frontend with a one-time
+  `?link_code=`, which the signed-in user who started the flow completes with
+  `POST /api/social/github/complete`.
 - `GET /api/profiles/github` returns the signed-in user's imported data.
 - `POST /api/profiles/github/refresh` manually refreshes it (cooldown applies).
 - `DELETE /api/profiles/github` removes the GitHub link and stored profile data.

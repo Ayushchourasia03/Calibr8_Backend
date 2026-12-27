@@ -36,6 +36,35 @@ function userFromRow(row) {
 
 const USER_INCLUDE = { socialAccounts: { select: { provider: true } } };
 
+function githubColumns(account) {
+  return {
+    githubId: BigInt(account.githubId),
+    nodeId: account.nodeId,
+    login: account.login,
+    tokenEnc: account.tokenEnc ?? null,
+    scopes: account.scopes ?? null,
+    tokenValid: account.tokenValid ?? true,
+    linkedAt: asDate(account.linkedAt) || new Date(),
+    lastFetchedAt: asDate(account.lastFetchedAt),
+    lastManualRefreshAt: asDate(account.lastManualRefreshAt),
+    nextRefreshAt: asDate(account.nextRefreshAt) || new Date(),
+    lastError: account.lastError ?? Prisma.DbNull,
+    profile: account.profile ?? Prisma.DbNull,
+  };
+}
+
+function socialColumns(account) {
+  const extra = account.profile?.extra;
+  return {
+    username: account.login,
+    ...(extra?.name ? { name: extra.name } : {}),
+    ...(extra?.avatar ? { avatarUrl: extra.avatar } : {}),
+    ...(extra?.url ? { profileUrl: extra.url } : {}),
+    ...(extra?.bio ? { bio: extra.bio } : {}),
+    ...(account.profile?.stats ? { stats: account.profile.stats } : {}),
+  };
+}
+
 export function createPrismaGithubStore(prisma) {
   const legacyGithubAccount = async (socialAccount) => {
     if (!socialAccount) return null;
@@ -154,29 +183,8 @@ export function createPrismaGithubStore(prisma) {
     },
 
     async saveGithub(account) {
-      const extra = account.profile?.extra;
-      const githubData = {
-        githubId: BigInt(account.githubId),
-        nodeId: account.nodeId,
-        login: account.login,
-        tokenEnc: account.tokenEnc ?? null,
-        scopes: account.scopes ?? null,
-        tokenValid: account.tokenValid ?? true,
-        linkedAt: asDate(account.linkedAt) || new Date(),
-        lastFetchedAt: asDate(account.lastFetchedAt),
-        lastManualRefreshAt: asDate(account.lastManualRefreshAt),
-        nextRefreshAt: asDate(account.nextRefreshAt) || new Date(),
-        lastError: account.lastError ?? Prisma.DbNull,
-        profile: account.profile ?? Prisma.DbNull,
-      };
-      const socialData = {
-        username: account.login,
-        ...(extra?.name ? { name: extra.name } : {}),
-        ...(extra?.avatar ? { avatarUrl: extra.avatar } : {}),
-        ...(extra?.url ? { profileUrl: extra.url } : {}),
-        ...(extra?.bio ? { bio: extra.bio } : {}),
-        ...(account.profile?.stats ? { stats: account.profile.stats } : {}),
-      };
+      const githubData = githubColumns(account);
+      const socialData = socialColumns(account);
 
       try {
         await prisma.$transaction(async (tx) => {
@@ -205,6 +213,21 @@ export function createPrismaGithubStore(prisma) {
         }
         throw error;
       }
+    },
+
+    // Update-only: a row removed by an unlink in the meantime stays removed.
+    async updateGithub(account) {
+      await prisma.$transaction(async (tx) => {
+        const { count } = await tx.githubAccount.updateMany({
+          where: { userId: account.userId, githubId: BigInt(account.githubId) },
+          data: githubColumns(account),
+        });
+        if (!count) return;
+        await tx.socialAccount.updateMany({
+          where: { userId: account.userId, provider: 'github' },
+          data: socialColumns(account),
+        });
+      });
     },
 
     async deleteGithubByUserId(userId) {

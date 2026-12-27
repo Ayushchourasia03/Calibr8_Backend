@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { ApiError } from '../utils/ApiError.js';
 import { OAUTH_STATE_SECRET } from '../config/jwt.js';
 import prisma from '../config/db.js';
@@ -5,7 +6,13 @@ import { makeGithubHandlers } from './routes.js';
 import { createGithubService } from './service.js';
 import { createProjectService } from './projects.js';
 import { loadGithubConfig } from './config.js';
+import { statusFor, GithubError } from './errors.js';
 import { createPrismaGithubStore } from './stores/prismaStore.js';
+import {
+  OAUTH_CODE_TTL_MS,
+  getSafeFrontendRedirect,
+  sealCode,
+} from '../services/oauthProviders.js';
 
 const isProduction = process.env.NODE_ENV === 'production';
 const backendUrl = process.env.BACKEND_URL || (isProduction ? '' : 'http://localhost:3000');
@@ -71,7 +78,6 @@ async function startLink(req, res, next) {
 export const githubProfileHandlers = integration
   ? {
       startLink,
-      callback: integration.handlers.callback,
       me: integration.handlers.me,
       publicProfile: integration.handlers.publicProfile,
       refresh: integration.handlers.refresh,
@@ -84,7 +90,6 @@ export const githubProfileHandlers = integration
     }
   : {
       startLink: disabled,
-      callback: (_req, _res, next) => next(),
       me: disabled,
       publicProfile: disabled,
       refresh: disabled,
@@ -96,6 +101,51 @@ export const githubProfileHandlers = integration
       upvoteProject: disabled,
     };
 
+// The callback is a plain browser navigation with no Calibr8 credentials, so it
+// cannot tell whose browser approved the GitHub step and never links by itself.
+// It returns a sealed one-time code which the signed-in frontend completes
+// (POST /api/social/github/complete), and only the user who started may do so.
+export async function profileLinkCallback(req, res, service) {
+  const frontend = getSafeFrontendRedirect(process.env.FRONTEND_URL);
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cache-Control', 'no-store');
+  const fail = (reason) => res.redirect(`${frontend}/?link_error=${reason}`);
+
+  try {
+    const saved = await service.takeAuthState(req.query.state);
+    if (!saved || saved.mode !== 'link') return fail('EXPIRED');
+    if (req.query.error || typeof req.query.code !== 'string') return fail('CANCELLED');
+
+    const linkCode = sealCode({
+      purpose: 'link',
+      flow: 'github-profile',
+      provider: 'github',
+      uid: saved.userId,
+      code: req.query.code,
+      verifier: saved.verifier,
+      next: saved.next || null,
+      nonce: crypto.randomUUID(),
+      exp: Date.now() + OAUTH_CODE_TTL_MS,
+    });
+    const next = saved.next ? `&next=${encodeURIComponent(saved.next)}` : '';
+    res.redirect(`${frontend}/?link_code=${encodeURIComponent(linkCode)}&provider=github${next}`);
+  } catch (error) {
+    console.error('[github] Profile link callback failed:', error.message);
+    fail('SERVER_ERROR');
+  }
+}
+
+/** Finishes a profile link for the signed-in user. The caller checks the code's owner. */
+export async function completeProfileLink({ uid, code, verifier }) {
+  if (!integration) throw new ApiError(503, 'GitHub profile integration is not configured.', 'GITHUB_PROFILE_NOT_CONFIGURED');
+  try {
+    await integration.service.finishAuth({ mode: 'link', userId: uid, verifier }, code);
+  } catch (error) {
+    if (error instanceof GithubError) throw new ApiError(statusFor(error), error.message, error.code);
+    throw error;
+  }
+}
+
 export async function dispatchGithubCallback(req, res, next, rateLimit) {
   if (!integration || typeof req.query?.state !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(req.query.state)) {
     return next();
@@ -104,7 +154,7 @@ export async function dispatchGithubCallback(req, res, next, rateLimit) {
     if (!(await integration.store.hasOAuthState(req.query.state))) return next();
     const callback = (error) => {
       if (error) return next(error);
-      return integration.handlers.callback(req, res, next);
+      return profileLinkCallback(req, res, integration.service);
     };
     return rateLimit ? rateLimit(req, res, callback) : callback();
   } catch (error) {

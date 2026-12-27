@@ -182,7 +182,7 @@ function mockCodebox(respond) {
   return { calls, restore: () => (globalThis.fetch = original) };
 }
 
-const problemJson = JSON.parse(fs.readFileSync(new URL("../problems/add-two-numbers.json", import.meta.url)));
+const problemJson = JSON.parse(fs.readFileSync(new URL("../problems/problems/add-two-numbers.json", import.meta.url)));
 const problem = { slug: "add-two-numbers", templates: problemJson.templates };
 const userCode = "ListNode* addTwoNumbers(ListNode* a, ListNode* b) { return nullptr; }";
 const config = { ...profiler.getProfilingConfig({}), enabled: true };

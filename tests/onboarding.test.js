@@ -62,6 +62,17 @@ try {
     ],
   );
 
+  // Without rated solves, a new level replaces the old self-assessed rating.
+  const recalibrated = await fetch(`${baseUrl}/onboarding`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      topicSelections: topicSelections.map((selection) => ({ ...selection, difficulty: "easy" })),
+    }),
+  });
+  assert.equal(recalibrated.status, 200);
+  assert.deepEqual((await recalibrated.json()).user.topics.map(({ rating }) => rating), [800, 800]);
+
   const invalidSelectionResponse = await fetch(`${baseUrl}/onboarding`, {
     method: "POST",
     headers,

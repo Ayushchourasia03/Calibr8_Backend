@@ -29,7 +29,7 @@ const { buildFinalCode } = await import("../src/utils/codeBuilder.js");
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const problem = JSON.parse(
-  fs.readFileSync(path.join(__dirname, "../problems/add-binary.json"), "utf8"),
+  fs.readFileSync(path.join(__dirname, "../problems/problems/add-binary.json"), "utf8"),
 );
 
 const SOLUTIONS = {
