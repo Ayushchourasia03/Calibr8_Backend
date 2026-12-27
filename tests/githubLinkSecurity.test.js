@@ -7,7 +7,7 @@ import { installFakeGithub, makeRepos } from './githubFake.js';
 import { createGithubService } from '../src/github/service.js';
 import { createMemoryStore } from '../src/github/stores/memoryStore.js';
 import { loadGithubConfig } from '../src/github/config.js';
-import { profileLinkCallback } from '../src/github/integration.js';
+import { completeProfileLink, profileLinkCallback } from '../src/github/integration.js';
 import { completeLink } from '../src/controllers/social.controller.js';
 import { openCode } from '../src/services/oauthProviders.js';
 
@@ -50,6 +50,18 @@ test('profile link callback links nothing and only hands out a sealed code', asy
   );
   assert.equal(failure.code, 'LINK_ACCOUNT_MISMATCH');
   assert.equal(await store.findGithubByGithubId(7), null);
+});
+
+test('the user who started the flow can complete it', async () => {
+  const { state } = await svc.startAuth({ mode: 'link', userId: attacker.id });
+  const res = fakeRes();
+  await profileLinkCallback({ query: { state, code: gh.issueCode('victim') } }, res, svc);
+
+  const payload = openCode(new URL(res.url).searchParams.get('link_code'));
+  await completeProfileLink(payload, svc);
+  const profile = await svc.getForUser(attacker.id);
+  assert.equal(profile.githubId, 7);
+  assert.equal(profile.stats.repos, 1);
 });
 
 test('a profile link state cannot be replayed', async () => {

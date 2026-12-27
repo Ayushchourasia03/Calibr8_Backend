@@ -136,10 +136,10 @@ export async function profileLinkCallback(req, res, service) {
 }
 
 /** Finishes a profile link for the signed-in user. The caller checks the code's owner. */
-export async function completeProfileLink({ uid, code, verifier }) {
-  if (!integration) throw new ApiError(503, 'GitHub profile integration is not configured.', 'GITHUB_PROFILE_NOT_CONFIGURED');
+export async function completeProfileLink({ uid, code, verifier }, service = integration?.service) {
+  if (!service) throw new ApiError(503, 'GitHub profile integration is not configured.', 'GITHUB_PROFILE_NOT_CONFIGURED');
   try {
-    await integration.service.finishAuth({ mode: 'link', userId: uid, verifier }, code);
+    await service.finishAuth({ mode: 'link', userId: uid, verifier }, code);
   } catch (error) {
     if (error instanceof GithubError) throw new ApiError(statusFor(error), error.message, error.code);
     throw error;
