@@ -27,7 +27,6 @@ export async function requestAnanyaCompletion({ config, messages }) {
         body: JSON.stringify({
           model: config.model,
           messages,
-          temperature: 0,
         }),
         signal: controller.signal,
       });

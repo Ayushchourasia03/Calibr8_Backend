@@ -251,7 +251,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | Output comparison | `src/utils/outputComparator.js` (exact BigInt integers; `[x]` equals `x`; case-insensitive `true`/`false`) |
 | First-solve reward (score = points × 10, Elo-style rating, tier) | `src/utils/acceptedSubmissionReward.js`; tiers in `src/utils/userHeaderStats.js` |
 | Daily problem (selection, cron, completion +2 coins, streak) | `src/services/dailyProblemService.js`, `src/services/streakService.js`, `scripts/dailyProblem.js` |
-| Ananya AI daily recommendation (candidate filtering, idempotency, fallback, AI-call accounting) | `src/config/ananyaAi.js`, `src/config/topicAliases.js`, `src/services/ananyaAiAdapter.js`, `src/services/ananyaRecommendationService.js`, `src/routers/ananya.router.js` |
+| Ananya AI daily recommendation (candidate filtering, idempotency, AI-only picks with no fallback (503 on AI failure), AI-call accounting) | `src/config/ananyaAi.js`, `src/config/topicAliases.js`, `src/services/ananyaAiAdapter.js`, `src/services/ananyaRecommendationService.js`, `src/routers/ananya.router.js` |
 | Theme store (buy and apply with coins) | `src/controllers/theme.controller.js`, `coinService.debitThemePurchase`, `src/data/storeThemes.js` |
 | Onboarding calibration (seeds the rating only before the first solve) | `src/controllers/onboarding.controller.js` |
 | Leaderboard (guests get a minimal view; signed-in users get regional fields and scopes) | `src/controllers/ranking.controller.js` |

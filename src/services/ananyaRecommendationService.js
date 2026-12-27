@@ -18,6 +18,15 @@ const PROBLEM_RESPONSE_SELECT = {
   dsaTopic: { select: { name: true, slug: true } },
 };
 
+export class AnanyaUnavailableError extends Error {
+  constructor(code = "AI_UNAVAILABLE") {
+    super("The AI could not recommend a problem.");
+    this.name = "AnanyaUnavailableError";
+    this.code = code;
+    this.status = 503;
+  }
+}
+
 export function getIstDate(now = new Date(), timeZone = ananyaAiConfig.timeZone) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -127,6 +136,10 @@ export function validateAnanyaReply(content, candidates) {
   let text = String(content ?? "").trim();
   const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
   if (fenced) text = fenced[1].trim();
+  // Some models add a sentence around the JSON; keep only the object.
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start !== -1 && end > start) text = text.slice(start, end + 1);
 
   let parsed;
   try {
@@ -242,7 +255,8 @@ export function createAnanyaRecommendationService({
     async recommendDailyProblem({ userId, now = new Date() }) {
       const istDate = getIstDate(now, config.timeZone);
       const existing = await findExisting(db, userId, istDate);
-      if (existing) return responseFromRow(existing);
+      // Only AI picks are served. Rows saved by the old random fallback are replaced.
+      if (existing?.source === "ai") return responseFromRow(existing);
 
       const [recentSubmissions, userTopics, attemptedRows] = await Promise.all([
         db.submission.findMany({
@@ -306,14 +320,17 @@ export function createAnanyaRecommendationService({
         return { status: "no_candidates", message: NO_CANDIDATES_MESSAGE };
       }
 
-      const callCount = await db.aiCallLog.count({ where: { istDate } });
-      let recommendation = {
-        candidate: candidates[0],
-        reason: DEFAULT_REASON,
-        source: "fallback",
-      };
+      if (!config.baseUrl || !config.apiKey || !config.model) {
+        throw new AnanyaUnavailableError("AI_NOT_CONFIGURED");
+      }
 
-      if (callCount < config.dailyCallLimit) {
+      let recommendation = null;
+      let failureCode = "AI_UNAVAILABLE";
+      const callCount = await db.aiCallLog.count({ where: { istDate } });
+
+      if (callCount >= config.dailyCallLimit) {
+        failureCode = "AI_DAILY_LIMIT";
+      } else {
         const messages = [
           { role: "system", content: SYSTEM_MESSAGE },
           {
@@ -324,7 +341,10 @@ export function createAnanyaRecommendationService({
 
         for (let attempt = 1; attempt <= 2; attempt += 1) {
           const logId = await reserveCall(db, { userId, istDate, attempt, config });
-          if (!logId) break;
+          if (!logId) {
+            if (attempt === 1) failureCode = "AI_DAILY_LIMIT";
+            break;
+          }
           const startedAt = Date.now();
           let tokenUsage = { inputTokens: null, outputTokens: null };
           try {
@@ -366,6 +386,11 @@ export function createAnanyaRecommendationService({
         }
       }
 
+      if (!recommendation) throw new AnanyaUnavailableError(failureCode);
+
+      if (existing) {
+        await db.aiRecommendation.deleteMany({ where: { userId, istDate, source: "fallback" } });
+      }
       await db.aiRecommendation.createMany({
         data: [{
           userId,
@@ -373,7 +398,7 @@ export function createAnanyaRecommendationService({
           problemId: recommendation.candidate.problemId,
           reason: recommendation.reason,
           source: recommendation.source,
-          modelUsed: recommendation.source === "ai" ? config.model || null : null,
+          modelUsed: config.model,
         }],
         skipDuplicates: true,
       });

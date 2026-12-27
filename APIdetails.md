@@ -2162,7 +2162,7 @@ Router: [src/routers/ananya.router.js](src/routers/ananya.router.js); implementa
 
 ### `POST /api/ananya/daily-recommendation`
 
-Returns the same saved recommendation for a user throughout an `APP_TIMEZONE` calendar day. It excludes previously submitted and unpublished problems, filters by the user's canonical DSA topics and per-topic rating, then asks the configured AI adapter to choose from a randomly ordered bounded candidate list. If the daily global AI-call limit is reached, or the AI times out or returns an invalid answer after one retry, the service saves the first candidate as a fallback. No candidates returns without saving.
+Returns the same saved recommendation for a user throughout an `APP_TIMEZONE` calendar day. It excludes previously submitted and unpublished problems, filters by the user's canonical DSA topics and per-topic rating, then asks the configured AI adapter to choose from a randomly ordered bounded candidate list. Only an AI pick is returned or saved; there is no fallback. If the AI is not configured (`AI_NOT_CONFIGURED`), the daily global AI-call limit is reached (`AI_DAILY_LIMIT`), or the AI times out or returns an invalid answer after one retry (`AI_UNAVAILABLE`), the endpoint answers 503 and saves nothing. No candidates returns without saving.
 
 The AI receives recent result labels, topic ratings, and candidate metadata only; it is never sent testcases, expected outputs, account details, or data belonging to other users. Provider errors and credentials are not returned to the client.
 

@@ -63,6 +63,13 @@ function fakeDatabase({
         const selectedProblem = problems.find((item) => item.id === row.problemId);
         return { ...row, problem: selectedProblem };
       },
+      deleteMany: async ({ where }) => {
+        const before = rows.recommendations.length;
+        rows.recommendations = rows.recommendations.filter(
+          (row) => !(row.userId === where.userId && row.istDate === where.istDate && row.source === where.source),
+        );
+        return { count: before - rows.recommendations.length };
+      },
       createMany: async ({ data }) => {
         let count = 0;
         for (const item of data) {
@@ -177,7 +184,7 @@ test("existing recommendation skips AI; no candidates are neither called nor sav
   assert.equal(emptyCalls, 0);
 });
 
-test("fallback is saved after timeout and invalid output; daily cap skips the adapter", async () => {
+test("nothing is recommended or saved unless the AI picks; old fallback rows are replaced", async () => {
   const userTopics = [{ rating: 800, level: "Easy", topic: { id: "topic-array", slug: "array", name: "Array" } }];
   const problems = [problem("problem1", "array", "Easy")];
   const timeoutDb = fakeDatabase({ userTopics, problems });
@@ -186,22 +193,21 @@ test("fallback is saved after timeout and invalid output; daily cap skips the ad
     timeoutCalls += 1;
     throw new AnanyaAiError("AI_TIMEOUT", "The AI request timed out.", { retryable: true });
   });
-  const timedOut = await timeoutService.recommendDailyProblem({
-    userId: "user-1",
-    now: new Date("2026-12-22T06:00:00Z"),
-  });
-  assert.equal(timedOut.source, "fallback");
-  assert.equal(timedOut.reason, DEFAULT_REASON);
+  await assert.rejects(
+    timeoutService.recommendDailyProblem({ userId: "user-1", now: new Date("2026-12-22T06:00:00Z") }),
+    { code: "AI_UNAVAILABLE", status: 503 },
+  );
+  assert.equal(timeoutDb.rows.recommendations.length, 0);
   assert.equal(timeoutCalls, 2);
   assert.equal(timeoutDb.rows.callLogs.filter((row) => row.error === "AI_TIMEOUT").length, 2);
 
   const invalidDb = fakeDatabase({ userTopics, problems });
   const invalidService = serviceFor(invalidDb, async () => ({ content: "not JSON" }));
-  const invalid = await invalidService.recommendDailyProblem({
-    userId: "user-2",
-    now: new Date("2026-12-22T06:00:00Z"),
-  });
-  assert.equal(invalid.source, "fallback");
+  await assert.rejects(
+    invalidService.recommendDailyProblem({ userId: "user-2", now: new Date("2026-12-22T06:00:00Z") }),
+    { code: "AI_UNAVAILABLE" },
+  );
+  assert.equal(invalidDb.rows.recommendations.length, 0);
   assert.equal(invalidDb.rows.callLogs.length, 2);
 
   const limitedDb = fakeDatabase({ userTopics, problems, callLimitCount: config.dailyCallLimit });
@@ -210,12 +216,29 @@ test("fallback is saved after timeout and invalid output; daily cap skips the ad
     limitedCalls += 1;
     return { content: "" };
   });
-  const limited = await limitedService.recommendDailyProblem({
-    userId: "user-3",
-    now: new Date("2026-12-22T06:00:00Z"),
-  });
-  assert.equal(limited.source, "fallback");
+  await assert.rejects(
+    limitedService.recommendDailyProblem({ userId: "user-3", now: new Date("2026-12-22T06:00:00Z") }),
+    { code: "AI_DAILY_LIMIT" },
+  );
   assert.equal(limitedCalls, 0);
+
+  const unconfigured = fakeDatabase({ userTopics, problems });
+  await assert.rejects(
+    serviceFor(unconfigured, async () => assert.fail("must not call"), { apiKey: "" })
+      .recommendDailyProblem({ userId: "user-5", now: new Date("2026-12-22T06:00:00Z") }),
+    { code: "AI_NOT_CONFIGURED" },
+  );
+  assert.equal(unconfigured.rows.callLogs.length, 0);
+
+  const oldDb = fakeDatabase({ userTopics, problems });
+  oldDb.rows.recommendations.push({
+    userId: "user-6", istDate: "2026-12-22", problemId: "problem1", reason: "Random.", source: "fallback",
+  });
+  const replaced = await serviceFor(oldDb, async () => ({ content: '{"problem_id":1,"reason":"AI pick."}' }))
+    .recommendDailyProblem({ userId: "user-6", now: new Date("2026-12-22T06:00:00Z") });
+  assert.equal(replaced.source, "ai");
+  assert.equal(replaced.reason, "AI pick.");
+  assert.equal(oldDb.rows.recommendations.length, 1);
 });
 
 test("concurrent requests insert one daily recommendation and return its row", async () => {
