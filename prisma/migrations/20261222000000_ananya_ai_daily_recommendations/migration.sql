@@ -30,12 +30,12 @@ INSERT INTO "dsa_topics" ("id", "slug", "name", "order") VALUES
   ('ananya-topic-array', 'array', 'Array', 1),
   ('ananya-topic-string', 'string', 'String', 2),
   ('ananya-topic-recursion', 'recursion', 'Recursion', 3),
-  ('ananya-topic-graphs', 'graphs', 'Graphs', 4),
+  ('ananya-topic-graph', 'graph', 'Graph', 4),
   ('ananya-topic-sliding-window', 'sliding-window', 'Sliding Window', 5),
   ('ananya-topic-dynamic-programming', 'dynamic-programming', 'Dynamic Programming', 6),
   ('ananya-topic-linked-list', 'linked-list', 'Linked List', 7),
   ('ananya-topic-stack', 'stack', 'Stack', 8),
-  ('ananya-topic-trees', 'trees', 'Trees', 9)
+  ('ananya-topic-tree', 'tree', 'Tree', 9)
 ON CONFLICT ("slug") DO NOTHING;
 
 INSERT INTO "dsa_topics" ("id", "slug", "name", "order")
@@ -46,7 +46,10 @@ SELECT
   0
 FROM (
   SELECT DISTINCT
-    TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(BTRIM("tags"[1])), '[^a-z0-9]+', '-', 'g')) AS tag_slug
+    REGEXP_REPLACE(
+      TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(BTRIM("tags"[1])), '[^a-z0-9]+', '-', 'g')),
+      '^(graph|tree)s$', '\1'
+    ) AS tag_slug
   FROM "problems"
   WHERE COALESCE(CARDINALITY("tags"), 0) > 0
 ) AS primary_tags
@@ -58,7 +61,10 @@ SET "dsaTopicId" = d."id"
 FROM "dsa_topics" AS d
 WHERE p."dsaTopicId" IS NULL
   AND COALESCE(CARDINALITY(p."tags"), 0) > 0
-  AND d."slug" = TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(BTRIM(p."tags"[1])), '[^a-z0-9]+', '-', 'g'));
+  AND d."slug" = REGEXP_REPLACE(
+    TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(BTRIM(p."tags"[1])), '[^a-z0-9]+', '-', 'g')),
+    '^(graph|tree)s$', '\1'
+  );
 
 DO $$
 BEGIN
@@ -85,15 +91,16 @@ BEGIN
       ('array', 'array'),
       ('string', 'string'),
       ('recursion', 'recursion'),
-      ('graphs', 'graphs'),
+      ('graph', 'graph'),
       ('sliding-window', 'sliding-window'),
       ('dynamic-programming', 'dynamic-programming'),
       ('linked-list', 'linked-list'),
       ('stack', 'stack'),
-      ('trees', 'trees')
+      ('tree', 'tree')
     ) AS aliases(canonical_slug, tag_slug)
   LOOP
-    IF NOT EXISTS (
+    -- An empty database has no problems to assign yet (they are seeded afterwards).
+    IF EXISTS (SELECT 1 FROM "problems") AND NOT EXISTS (
       SELECT 1
       FROM "problems" p
       JOIN "dsa_topics" d ON d."id" = p."dsaTopicId"
@@ -112,8 +119,8 @@ BEGIN
           FROM "dsa_topics" assigned_topic
           WHERE assigned_topic."id" = p."dsaTopicId"
             AND assigned_topic."slug" IN (
-              'array', 'string', 'recursion', 'graphs', 'sliding-window',
-              'dynamic-programming', 'linked-list', 'stack', 'trees'
+              'array', 'string', 'recursion', 'graph', 'sliding-window',
+              'dynamic-programming', 'linked-list', 'stack', 'tree'
             )
         )
         AND (
@@ -124,7 +131,7 @@ BEGIN
           (topic_row.tag_slug <> 'recursion' AND EXISTS (
             SELECT 1
             FROM UNNEST(p."tags") AS tag_values(value)
-            WHERE TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(BTRIM(tag_values.value)), '[^a-z0-9]+', '-', 'g')) = topic_row.tag_slug
+            WHERE TRIM(BOTH '-' FROM REGEXP_REPLACE(LOWER(BTRIM(tag_values.value)), '[^a-z0-9]+', '-', 'g')) IN (topic_row.tag_slug, topic_row.tag_slug || 's')
           ))
         )
       ORDER BY p."problemNumber"
@@ -153,13 +160,13 @@ BEGIN
       WHEN 'dsa-arrays' THEN 'array'
       WHEN 'dsa-strings' THEN 'string'
       WHEN 'dsa-recursion' THEN 'recursion'
-      WHEN 'dsa-graphs' THEN 'graphs'
+      WHEN 'dsa-graphs' THEN 'graph'
       WHEN 'dsa-sliding-window' THEN 'sliding-window'
       WHEN 'dsa-dp' THEN 'dynamic-programming'
       WHEN 'dsa-graphs-dp' THEN 'dynamic-programming'
       WHEN 'dsa-linked-list' THEN 'linked-list'
       WHEN 'dsa-stack-queue' THEN 'stack'
-      WHEN 'dsa-trees' THEN 'trees'
+      WHEN 'dsa-trees' THEN 'tree'
       ELSE NULL
     END
     WHERE d."id" IS NULL
@@ -232,13 +239,13 @@ JOIN "dsa_topics" d ON d."slug" = CASE t."slug"
   WHEN 'dsa-arrays' THEN 'array'
   WHEN 'dsa-strings' THEN 'string'
   WHEN 'dsa-recursion' THEN 'recursion'
-  WHEN 'dsa-graphs' THEN 'graphs'
+  WHEN 'dsa-graphs' THEN 'graph'
   WHEN 'dsa-sliding-window' THEN 'sliding-window'
   WHEN 'dsa-dp' THEN 'dynamic-programming'
   WHEN 'dsa-graphs-dp' THEN 'dynamic-programming'
   WHEN 'dsa-linked-list' THEN 'linked-list'
   WHEN 'dsa-stack-queue' THEN 'stack'
-  WHEN 'dsa-trees' THEN 'trees'
+  WHEN 'dsa-trees' THEN 'tree'
   ELSE NULL
 END
 GROUP BY ut."userId", d."id";
@@ -253,13 +260,13 @@ WHERE ut."userId" = merged."userId"
     WHEN 'dsa-arrays' THEN 'array'
     WHEN 'dsa-strings' THEN 'string'
     WHEN 'dsa-recursion' THEN 'recursion'
-    WHEN 'dsa-graphs' THEN 'graphs'
+    WHEN 'dsa-graphs' THEN 'graph'
     WHEN 'dsa-sliding-window' THEN 'sliding-window'
     WHEN 'dsa-dp' THEN 'dynamic-programming'
     WHEN 'dsa-graphs-dp' THEN 'dynamic-programming'
     WHEN 'dsa-linked-list' THEN 'linked-list'
     WHEN 'dsa-stack-queue' THEN 'stack'
-    WHEN 'dsa-trees' THEN 'trees'
+    WHEN 'dsa-trees' THEN 'tree'
     ELSE NULL
   END;
 

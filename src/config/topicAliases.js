@@ -2,13 +2,13 @@ export const TOPIC_ALIASES = Object.freeze({
   "dsa-arrays": "array",
   "dsa-strings": "string",
   "dsa-recursion": "recursion",
-  "dsa-graphs": "graphs",
+  "dsa-graphs": "graph",
   "dsa-sliding-window": "sliding-window",
   "dsa-dp": "dynamic-programming",
   "dsa-graphs-dp": "dynamic-programming",
   "dsa-linked-list": "linked-list",
   "dsa-stack-queue": "stack",
-  "dsa-trees": "trees",
+  "dsa-trees": "tree",
 });
 
 export function canonicalTopic(slug) {

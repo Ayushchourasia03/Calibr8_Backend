@@ -13,13 +13,72 @@ if (process.argv.includes('--update') || process.argv.includes('--force')) {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const DSA_TOPIC_CATALOG = [
+  { slug: 'array', name: 'Array', order: 1 },
+  { slug: 'string', name: 'String', order: 2 },
+  { slug: 'recursion', name: 'Recursion', order: 3 },
+  { slug: 'graph', name: 'Graph', order: 4 },
+  { slug: 'sliding-window', name: 'Sliding Window', order: 5 },
+  { slug: 'dynamic-programming', name: 'Dynamic Programming', order: 6 },
+  { slug: 'linked-list', name: 'Linked List', order: 7 },
+  { slug: 'stack', name: 'Stack', order: 8 },
+  { slug: 'tree', name: 'Tree', order: 9 },
+];
+
+const TOPIC_BY_TAG = [
+  ['array', ['array', 'arrays']],
+  ['string', ['string', 'strings']],
+  ['recursion', ['recursion']],
+  ['graph', ['graph', 'graphs', 'bfs', 'dfs']],
+  ['sliding-window', ['sliding window', 'sliding-window', 'two pointers']],
+  ['dynamic-programming', ['dynamic programming', 'dynamic-programming', 'dp']],
+  ['linked-list', ['linked list', 'linked-list']],
+  ['stack', ['stack', 'stack and queue', 'stack-queue']],
+  ['tree', ['tree', 'trees', 'binary tree']],
+];
+
+function resolveDsaTopicSlug(topic, tags, slug) {
+  const normalizedSlug = String(slug || '').toLowerCase();
+  if (
+    normalizedSlug.includes('factorial') ||
+    normalizedSlug.includes('fibonacci') ||
+    normalizedSlug.includes('climbing-stairs') ||
+    normalizedSlug.includes('power-of-two') ||
+    normalizedSlug.includes('recursion') ||
+    normalizedSlug.includes('permutation')
+  ) {
+    return 'recursion';
+  }
+
+  const values = [topic, ...tags].filter(Boolean).map((value) => String(value).trim().toLowerCase());
+  for (const value of values) {
+    for (const [slug, aliases] of TOPIC_BY_TAG) {
+      if (aliases.some((alias) => value === alias)) return slug;
+    }
+  }
+  for (const value of values) {
+    for (const [slug, aliases] of TOPIC_BY_TAG) {
+      if (aliases.some((alias) => value.includes(alias))) return slug;
+    }
+  }
+  return null;
+}
+
 async function seedProblems() {
-  const problemsDir = path.resolve(__dirname, '../problems');
+  const problemsDir = path.resolve(__dirname, '../problems/problems');
   const forceUpdate = process.argv.includes('--update') || process.argv.includes('--force');
 
   if (!fs.existsSync(problemsDir)) {
     console.error(`❌ Problems directory not found at: ${problemsDir}`);
     process.exit(1);
+  }
+
+  for (const topic of DSA_TOPIC_CATALOG) {
+    await prisma.dsaTopic.upsert({
+      where: { slug: topic.slug },
+      update: { name: topic.name, order: topic.order },
+      create: topic,
+    });
   }
 
   const files = fs.readdirSync(problemsDir).filter((f) => f.endsWith('.json')).sort();
@@ -75,6 +134,11 @@ async function seedProblems() {
         code: typeof code === 'object' && code !== null ? JSON.stringify(code) : String(code),
       }));
 
+      const dsaTopicSlug = resolveDsaTopicSlug(data.topic, tags, slug);
+      const dsaTopic = dsaTopicSlug
+        ? await prisma.dsaTopic.findUnique({ where: { slug: dsaTopicSlug }, select: { id: true } })
+        : null;
+
       const existing = await prisma.problem.findUnique({
         where: { slug },
         include: { _count: { select: { examples: true, testcases: true, templates: true } } },
@@ -92,6 +156,7 @@ async function seedProblems() {
               timeLimit,
               memoryLimit,
               tags,
+              ...(dsaTopic && { dsaTopicId: dsaTopic.id }),
               examples: { deleteMany: {}, create: examples },
               testcases: { deleteMany: {}, create: testcases },
               templates: { deleteMany: {}, create: templates },
@@ -109,11 +174,23 @@ async function seedProblems() {
               ...ex,
             })),
           });
+          if (dsaTopic?.id && !existing.dsaTopicId) {
+            await prisma.problem.update({
+              where: { id: existing.id },
+              data: { dsaTopicId: dsaTopic.id },
+            });
+          }
           console.log(
             `🔄 Backfilled ${examples.length} examples for #${existing.problemNumber} ${existing.slug}`,
           );
           updated++;
         } else {
+          if (dsaTopic?.id && !existing.dsaTopicId) {
+            await prisma.problem.update({
+              where: { id: existing.id },
+              data: { dsaTopicId: dsaTopic.id },
+            });
+          }
           console.log(`⏭️  SKIP ${slug} - already exists in database`);
           skipped++;
         }
@@ -130,6 +207,7 @@ async function seedProblems() {
           timeLimit,
           memoryLimit,
           tags,
+          dsaTopicId: dsaTopic?.id ?? null,
           examples: { create: examples },
           testcases: { create: testcases },
           templates: { create: templates },
