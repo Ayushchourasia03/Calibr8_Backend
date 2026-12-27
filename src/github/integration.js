@@ -25,7 +25,7 @@ const missing = [
 ].filter(Boolean);
 
 let integration = null;
-if (missing.length === 0) {
+function createIntegration() {
   const callbackUrl = `${backendUrl.replace(/\/+$/, '')}/api/social/github/callback`;
   const cfg = loadGithubConfig({
     ...process.env,
@@ -43,7 +43,17 @@ if (missing.length === 0) {
     clearState: () => {},
   };
   const handlers = makeGithubHandlers({ service, projects, sessions, cfg });
-  integration = { cfg, store, service, projects, handlers };
+  return { cfg, store, service, projects, handlers };
+}
+
+if (missing.length === 0) {
+  // A bad value (e.g. a malformed TOKEN_ENCRYPTION_KEY) disables this optional
+  // feature instead of stopping the whole server.
+  try {
+    integration = createIntegration();
+  } catch (error) {
+    console.error(`[github] Profile integration disabled: ${error.message}`);
+  }
 } else {
   console.warn(`[github] Profile integration disabled; missing configuration: ${missing.join(', ')}`);
 }

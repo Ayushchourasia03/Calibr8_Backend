@@ -12,5 +12,6 @@ export const TOPIC_ALIASES = Object.freeze({
 });
 
 export function canonicalTopic(slug) {
-  return TOPIC_ALIASES[slug] ?? slug;
+  // Own keys only: "constructor" and the like come straight from request bodies.
+  return Object.hasOwn(TOPIC_ALIASES, slug) ? TOPIC_ALIASES[slug] : slug;
 }

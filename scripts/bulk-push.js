@@ -86,7 +86,7 @@ try {
           // erase daily history and users' completions.
           if (deleteErr.code !== 'P2003') throw deleteErr;
           console.error(
-            `❌ Skipped ${slug}: it has been a daily problem, so it cannot be deleted. ` +
+            `❌ Skipped ${slug}: it has been a daily problem or a recommendation, so it cannot be deleted. ` +
               `Update it in place with: node scripts/upload-problem.js <file> --update (or --testcases-only)`,
           );
           continue;

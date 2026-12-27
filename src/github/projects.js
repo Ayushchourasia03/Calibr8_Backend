@@ -21,7 +21,7 @@ function httpsUrl(value, field) {
 }
 
 const text = (value, max, field, required = false) => {
-  const result = value == null ? '' : String(value).trim();
+  const result = value == null ? '' : String(value).replaceAll('\0', '').trim();
   if (required && !result) throw new GithubError('INVALID_PROJECT', `${field} is required`);
   if (result.length > max) throw new GithubError('INVALID_PROJECT', `${field} must be at most ${max} characters`);
   return result || null;

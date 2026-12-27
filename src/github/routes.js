@@ -24,6 +24,12 @@ const errorBody = (e) => ({
   ...(e.retryAfterMs ? { retryAfterMs: e.retryAfterMs } : {}),
 });
 
+// A user id taken from the URL; NUL bytes cannot exist in the database.
+const paramId = (value) => {
+  if (String(value).includes('\0')) throw new GithubError('NOT_FOUND', 'No such user');
+  return value;
+};
+
 export function makeGithubHandlers({ service, projects, sessions, cfg, log = console }) {
   const requireUser = (req) => {
     const id = sessions.read(req);
@@ -87,7 +93,7 @@ export function makeGithubHandlers({ service, projects, sessions, cfg, log = con
 
     // GET /api/profiles/:userId/github  (public profile page)
     publicProfile: wrap(async (req, res) => {
-      const data = await service.getForUser(req.params.userId);
+      const data = await service.getForUser(paramId(req.params.userId));
       if (!data) throw new GithubError('NOT_LINKED', 'No GitHub account linked');
       json(res, 200, data);
     }),
@@ -104,7 +110,7 @@ export function makeGithubHandlers({ service, projects, sessions, cfg, log = con
 
     // GET /api/profiles/:userId/github/projects
     listProjects: wrap(async (req, res) => {
-      json(res, 200, await projects.list(req.params.userId, sessions.read(req) || null));
+      json(res, 200, await projects.list(paramId(req.params.userId), sessions.read(req) || null));
     }),
 
     // POST /api/profiles/github/projects
@@ -114,17 +120,17 @@ export function makeGithubHandlers({ service, projects, sessions, cfg, log = con
 
     // PATCH /api/profiles/github/projects/:projectId
     updateProject: wrap(async (req, res) => {
-      json(res, 200, await projects.update(requireUser(req), req.params.projectId, req.body));
+      json(res, 200, await projects.update(requireUser(req), paramId(req.params.projectId), req.body));
     }),
 
     // DELETE /api/profiles/github/projects/:projectId
     deleteProject: wrap(async (req, res) => {
-      json(res, 200, await projects.remove(requireUser(req), req.params.projectId));
+      json(res, 200, await projects.remove(requireUser(req), paramId(req.params.projectId)));
     }),
 
     // POST /api/profiles/github/projects/:projectId/upvote
     upvoteProject: wrap(async (req, res) => {
-      json(res, 200, await projects.upvote(requireUser(req), req.params.projectId));
+      json(res, 200, await projects.upvote(requireUser(req), paramId(req.params.projectId)));
     }),
   };
 }

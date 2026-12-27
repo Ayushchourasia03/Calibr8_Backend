@@ -23,6 +23,10 @@ export const onboard = async (req, res, next) => {
       hard: "hard",
       advanced: "hard",
     };
+    const normalizeLevel = (value) => {
+      const key = String(value).toLowerCase();
+      return Object.hasOwn(difficultyNormalize, key) ? difficultyNormalize[key] : undefined;
+    };
     const ratingMap = {
       easy: 800,
       medium: 1200,
@@ -66,7 +70,7 @@ export const onboard = async (req, res, next) => {
             ? item.difficulty || item.level || "easy"
             : "easy";
         // Only the three known levels are ever stored.
-        const level = difficultyNormalize[String(rawLevel).toLowerCase()];
+        const level = normalizeLevel(rawLevel);
         if (!level) {
           throw new ApiError(400, "Topic level must be one of: easy, medium, hard.");
         }
@@ -149,8 +153,7 @@ export const onboard = async (req, res, next) => {
     // Topics without an explicit level inherit the request-level difficulty.
     // (Previously they were counted as "easy", so { difficulty: "hard",
     // topicIds: [...] } silently produced an 800 rating.)
-    const baseDifficulty =
-      difficultyNormalize[String(difficulty || "easy").toLowerCase()];
+    const baseDifficulty = normalizeLevel(difficulty || "easy");
     if (!baseDifficulty) {
       throw new ApiError(
         400,
