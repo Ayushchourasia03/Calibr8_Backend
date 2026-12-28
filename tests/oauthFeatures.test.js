@@ -129,7 +129,7 @@ const TEST_KEYS = {
 Object.assign(process.env, {
   JWT_SECRET: "oauth-features-test-jwt-secret-00000000000000",
   OAUTH_STATE_SECRET: "oauth-features-test-state-secret-0000000000",
-  JWT_EXPIRES_IN: "1d",
+  JWT_EXPIRES_IN: "14d",
   FRONTEND_URL: FRONTEND,
   BACKEND_URL,
   // Like production behind one proxy: X-Forwarded-For names the client, so
@@ -1251,7 +1251,7 @@ describe("6. Sessions of Google/GitHub accounts", () => {
     return res.data.token;
   };
 
-  it("the session token is a 1-day HS256 JWT for this user, without personal data", async () => {
+  it("the session token is a 14-day HS256 JWT for this user, without personal data", async () => {
     const token = await newSession();
     const { header, payload } = jwt.decode(token, { complete: true });
     assert.equal(header.alg, "HS256");
@@ -1259,7 +1259,7 @@ describe("6. Sessions of Google/GitHub accounts", () => {
     assert.equal(payload.aud, "calibr8-api");
     assert.equal(payload.id, userId);
     assert.equal(payload.tv, 0);
-    assert.equal(payload.exp - payload.iat, 86_400);
+    assert.equal(payload.exp - payload.iat, 14 * 86_400);
     assert.ok(Math.abs(payload.auth_time - payload.iat) <= 2);
     assert.match(payload.jti, UUID_RE);
     assert.ok(!JSON.stringify(payload).includes("@"), "no email in the token");

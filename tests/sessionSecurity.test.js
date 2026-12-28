@@ -12,6 +12,7 @@ process.env.OAUTH_STATE_SECRET = "test-oauth-state-secret-key-at-least-32-chars-
 const { default: app } = await import("../src/app.js");
 const { default: prisma } = await import("../src/config/db.js");
 const { signSessionToken } = await import("../src/utils/jwt.js");
+const { SESSION_MAX_AGE_DAYS } = await import("../src/config/jwt.js");
 const { recoverStaleSubmissions } = await import("../src/controllers/execution.controller.js");
 const { closeComplexityPool } = await import("../src/services/complexityPool.js");
 
@@ -58,7 +59,7 @@ try {
 
   // M1: refresh cannot extend a session beyond SESSION_MAX_AGE_DAYS.
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true, tokenVersion: true } });
-  const ancient = signSessionToken(user, { authTime: Math.floor(Date.now() / 1000) - 31 * 86400 });
+  const ancient = signSessionToken(user, { authTime: Math.floor(Date.now() / 1000) - (SESSION_MAX_AGE_DAYS + 1) * 86400 });
   const ancientRefresh = await post("/auth/refresh", {}, ancient);
   assert.equal(ancientRefresh.status, 401);
   assert.equal((await ancientRefresh.json()).code, "SESSION_EXPIRED");

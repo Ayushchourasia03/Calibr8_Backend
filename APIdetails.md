@@ -61,7 +61,7 @@
 | POST | `/api/auth/oauth/complete` | Public | auth (+ register when it creates an account) | Continue with Google / GitHub: signs in or creates the account, returns token |
 | POST | `/api/auth/logout` | Protected | – | Revoke current token |
 | POST | `/api/auth/logout-all` | Protected | session | End every session of the account (all devices) |
-| POST | `/api/auth/refresh` | Protected | session | New token, old one revoked; at most `SESSION_MAX_AGE_DAYS` (30) after login |
+| POST | `/api/auth/refresh` | Protected | session | New token, old one revoked; at most `SESSION_MAX_AGE_DAYS` (90) after login |
 | GET | `/api/auth/me`, `/api/auth/verify` | Protected | – | Current user + header stats (+ daily login coin) |
 | POST | `/api/auth/change-password` | Protected | session | Change password; ends all other sessions, returns a new `token` |
 | DELETE | `/api/users/me` | Protected | session | Delete the account (`{ password, confirm: "DELETE" }`; accounts without a password: `{ confirm }` within 15 min of signing in) |
@@ -188,7 +188,7 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 | Transport | `Authorization: Bearer <token>` header. No cookies are set or read. |
 | Algorithm | HS256 only (pinned on sign and verify), signed with `JWT_SECRET`. Issuer `calibr8` and audience `calibr8-api` are set on sign and required on verify; a token without `exp` is rejected. |
 | Payload | `{ id: <userId>, tv: <tokenVersion>, auth_time: <login time, s>, jti: <random UUID>, iat, exp, iss, aud }`. No email. |
-| Lifetime | `JWT_EXPIRES_IN`, default `"1d"` (in production, an unparsable value or more than 7 days stops startup). A session can be refreshed for at most `SESSION_MAX_AGE_DAYS` (default 30) after login. |
+| Lifetime | `JWT_EXPIRES_IN`, default `"14d"` (in production, an unparsable value or more than 14 days stops startup). The frontend renews on app open or tab focus once the token is over 1 hour old. A session can be refreshed for at most `SESSION_MAX_AGE_DAYS` (default 90) after login. |
 | Issued by | `register`, `login`, `oauth/complete`, `refresh`, `change-password` |
 | Revoked by | `logout`, `refresh` (the old token); **all** tokens of a user by `change-password`, `logout-all` and account deletion (`users.tokenVersion` is incremented) |
 
@@ -639,7 +639,7 @@ Because the route uses `protect`, an already expired token gets 401 `TOKEN_EXPIR
 | Auth | Protected (the current token must still be valid) · `sessionLimiter` |
 | Body | none |
 
-**What the backend does**: refuses sessions older than `SESSION_MAX_AGE_DAYS` (default 30) since the original login (401 `SESSION_EXPIRED`), loads the user, grants the daily login reward (no write if already granted today), signs a new token that keeps the original login time, revokes the old token, then responds. Refreshing never extends a session beyond the maximum age.
+**What the backend does**: refuses sessions older than `SESSION_MAX_AGE_DAYS` (default 90) since the original login (401 `SESSION_EXPIRED`), loads the user, grants the daily login reward (no write if already granted today), signs a new token that keeps the original login time, revokes the old token, then responds. Refreshing never extends a session beyond the maximum age.
 
 **200**
 
@@ -1959,7 +1959,7 @@ From [src/server.js](src/server.js):
 
 | When | What |
 |---|---|
-| Boot, first | `enforceEnvironment()` ([src/config/validateEnv.js](src/config/validateEnv.js)): unsafe production settings stop the process (for example `TRUST_PROXY=true`, `JWT_EXPIRES_IN` over 7 days or unparsable, `NODE_TLS_REJECT_UNAUTHORIZED=0`, out-of-range limits); other problems are logged. Secret values are never printed. |
+| Boot, first | `enforceEnvironment()` ([src/config/validateEnv.js](src/config/validateEnv.js)): unsafe production settings stop the process (for example `TRUST_PROXY=true`, `JWT_EXPIRES_IN` over 14 days or unparsable, `NODE_TLS_REJECT_UNAUTHORIZED=0`, out-of-range limits); other problems are logged. Secret values are never printed. |
 | Boot, if `DATABASE_URL` is set | `prisma.$connect()` and upsert of the 14 calibration topics from `TOPIC_CATALOG`. A failure is **fatal in production** (exit 1) and a warning elsewhere. |
 | After listen | `startDailyProblemScheduler()` (skipped when `ENABLE_CRON_JOBS=false`): creates today's and tomorrow's daily problem now and at `0 * * * *` (hourly); resets broken streaks now (unless within 5 min after midnight) and at `5 0 * * *`. Both in `Asia/Kolkata`, idempotent, safe on several instances. |
 | After listen | Every **1 hour**: delete expired `revoked_tokens` rows |
@@ -1983,8 +1983,8 @@ See [.env.example](.env.example).
 | `NODE_ENV` | – | `production` turns on the secret minimums (startup fails on weak/missing secrets), startup validation, `trust proxy`, HSTS, strict CodeBox TLS and the OAuth `BACKEND_URL` requirement. `development` / `test` add the localhost CORS origins and serve the API console. Set it explicitly. |
 | `DATABASE_URL` | – | PostgreSQL. Neon adapter if the URL contains `neon.tech`. |
 | `JWT_SECRET` | random per process outside production | token signing (≥ 32 characters in production, else the server refuses to start; ≥ 24 elsewhere) |
-| `JWT_EXPIRES_IN` | `1d` | token lifetime |
-| `SESSION_MAX_AGE_DAYS` | 30 | absolute session lifetime across refreshes |
+| `JWT_EXPIRES_IN` | `14d` | token lifetime |
+| `SESSION_MAX_AGE_DAYS` | 90 | absolute session lifetime across refreshes |
 | `OAUTH_STATE_SECRET` | random per process outside production | OAuth state and one-time link / sign-in codes; must differ from `JWT_SECRET`; ≥ 32 characters in production |
 | `FRONTEND_URL` | – | comma-separated CORS origins and OAuth redirect allow-list |
 | `BACKEND_URL` | `http://localhost:3000` outside production; required in production for OAuth linking and sign-in | OAuth `redirect_uri` base |

@@ -51,10 +51,10 @@ export function validateEnvironment(env = process.env) {
     try {
       const seconds = tokenLifetimeSeconds(env.JWT_EXPIRES_IN);
       if (!(seconds > 0)) throw new Error("not positive");
-      if (production && seconds > 7 * DAY_SECONDS) {
-        fatal.push("JWT_EXPIRES_IN is longer than 7 days. Access tokens live in browser storage; use 1d (refresh extends sessions up to SESSION_MAX_AGE_DAYS).");
-      } else if (seconds > DAY_SECONDS) {
-        warnings.push("JWT_EXPIRES_IN is longer than 1 day; prefer 1d or less.");
+      if (production && seconds > 14 * DAY_SECONDS) {
+        fatal.push("JWT_EXPIRES_IN is longer than 14 days. Access tokens live in browser storage; use 14d (refresh extends sessions up to SESSION_MAX_AGE_DAYS).");
+      } else if (seconds > 14 * DAY_SECONDS) {
+        warnings.push("JWT_EXPIRES_IN is longer than 14 days; prefer 14d or less.");
       }
     } catch {
       fatal.push("JWT_EXPIRES_IN is not a valid lifetime (e.g. 1d, 12h, 3600). Every login would fail.");

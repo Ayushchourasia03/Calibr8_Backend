@@ -188,8 +188,8 @@ Client (Authorization: Bearer <jwt>)
 
 - **Tokens:**
   - Claims: `id`, `tv` (tokenVersion), `auth_time`, `jti`, `iat`, `exp`.
-  - Issued by `signSessionToken` (`utils/jwt.js`). Lifetime `JWT_EXPIRES_IN` (default 1d).
-  - `/api/auth/refresh` rotates the token and carries `auth_time` forward, up to `SESSION_MAX_AGE_DAYS` (default 30).
+  - Issued by `signSessionToken` (`utils/jwt.js`). Lifetime `JWT_EXPIRES_IN` (default 14d, sliding: the frontend renews on app open / tab visible once the token is over 1h old).
+  - `/api/auth/refresh` rotates the token and carries `auth_time` forward, up to `SESSION_MAX_AGE_DAYS` (default 90).
 - **Revocation:**
   - logout revokes the current `jti` (`utils/tokenBlacklist.js`);
   - logout-all and change-password increment `users.tokenVersion`;
@@ -216,7 +216,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 |---|---|---|
 | `DATABASE_URL` | ✔ | PostgreSQL / Neon connection string (choice of adapter) |
 | `JWT_SECRET`, `OAUTH_STATE_SECRET` | ✔ prod | HMAC keys. Must differ from each other. Minimum 32 characters in production (startup throws otherwise), 24 elsewhere; outside production a missing or shorter value gets a random per-process secret. |
-| `JWT_EXPIRES_IN`, `SESSION_MAX_AGE_DAYS` | – | Token lifetime (default `1d`; unparsable or over 7d is fatal in production) and absolute session cap (default 30) |
+| `JWT_EXPIRES_IN`, `SESSION_MAX_AGE_DAYS` | – | Token lifetime (default `14d`; unparsable or over 14d is fatal in production) and absolute session cap (default 90) |
 | `NODE_ENV` | ✔ prod | `production` enables HSTS, trust proxy (default 1), strict secrets and strict CodeBox TLS. `development`/`test` enable localhost CORS and the API console. |
 | `PORT` / `APP_PORT` | – | Listen port (default 3000) |
 | `FRONTEND_URL` | ✔ | Comma-separated CORS allow-list; also the OAuth redirect target |
@@ -375,7 +375,7 @@ The full status of every finding is in `SECURITY_AUDIT.md` Appendices B and C an
   - rotate the credentials kept in `.env` notes (SA-H6);
   - check hosted environments for the released CodeBox IP (SA-H3);
   - all three GitHub repositories are **public**; the previous audit is still in the backend's git history (SA-M7);
-  - set `NODE_ENV`/`TRUST_PROXY`/`JWT_EXPIRES_IN=1d` on the host (SA-M3, SA-L3);
+  - set `NODE_ENV`/`TRUST_PROXY`/`JWT_EXPIRES_IN=14d` on the host (SA-M3, SA-L3);
   - apply `prisma/sql/least_privilege_runtime_role.sql` and confirm PITR (SA-M5).
 - **Residual design risks:**
   - many free accounts each still get a bounded share of judge capacity (SA-M4: email verification or CAPTCHA is a product decision);

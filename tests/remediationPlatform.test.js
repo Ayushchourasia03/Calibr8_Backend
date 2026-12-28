@@ -225,7 +225,7 @@ test("SA-M3/SA-L3: unsafe production settings are fatal; secrets are never print
   assert.equal(validateEnvironment({ ...prod, TRUST_PROXY: "true" }).fatal.length, 1);
   assert.equal(validateEnvironment({ ...prod, JWT_EXPIRES_IN: "banana" }).fatal.length, 1);
   assert.equal(validateEnvironment({ ...prod, JWT_EXPIRES_IN: "30d" }).fatal.length, 1);
-  assert.equal(validateEnvironment({ ...prod, JWT_EXPIRES_IN: "1d" }).fatal.length, 0);
+  assert.equal(validateEnvironment({ ...prod, JWT_EXPIRES_IN: "14d" }).fatal.length, 0);
   assert.equal(validateEnvironment({ ...prod, JUDGE_MAX_CONCURRENT: "-5" }).fatal.length, 1);
   assert.ok(validateEnvironment({ ...prod, TRUST_PROXY: undefined }).warnings.some((w) => w.includes("TRUST_PROXY")));
   assert.ok(validateEnvironment({ ...prod, CODEBOX_URL: "http://203.0.113.10" }).errors.length >= 1, "plain HTTP CodeBox is reported");

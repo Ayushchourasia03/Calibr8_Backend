@@ -8,7 +8,7 @@ import { requireText, optionalText, requireEmail, queryString } from "../src/uti
 import { acquireJudgeSlot, __resetJudgeAdmissionForTests } from "../src/utils/judgeAdmission.js";
 import { analyzeComplexitySafe, closeComplexityPool } from "../src/services/complexityPool.js";
 import { signSessionToken, verifyToken, assertSessionWithinMaxAge } from "../src/utils/jwt.js";
-import { JWT_SECRET } from "../src/config/jwt.js";
+import { JWT_SECRET, SESSION_MAX_AGE_DAYS } from "../src/config/jwt.js";
 import { getCodeboxUrl } from "../src/utils/codeboxClient.js";
 import { buildFinalCode } from "../src/utils/codeBuilder.js";
 import { comparePassword, hashPassword, needsRehash } from "../src/utils/bcrypt.js";
@@ -162,7 +162,7 @@ test("M1/I1: session tokens carry tv/auth_time, no email, HS256 only", () => {
   assert.equal(decoded.email, undefined);
 
   // Carried-over auth_time beyond the max session age is rejected.
-  const old = { auth_time: Math.floor(Date.now() / 1000) - 31 * 86400 };
+  const old = { auth_time: Math.floor(Date.now() / 1000) - (SESSION_MAX_AGE_DAYS + 1) * 86400 };
   assert.throws(() => assertSessionWithinMaxAge(old), (err) => err.code === "SESSION_EXPIRED");
   assert.doesNotThrow(() => assertSessionWithinMaxAge({ auth_time: Math.floor(Date.now() / 1000) }));
 

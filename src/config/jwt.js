@@ -30,11 +30,11 @@ function getSecret(name) {
 
 export const JWT_SECRET = getSecret("JWT_SECRET");
 export const JWT_ALGORITHM = "HS256";
-export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "1d"; // Short expiry (1 day)
+export const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "14d"; // Sliding session: 14 days, renewed on each visit (like GitHub)
 
 // Absolute session lifetime: /refresh never extends a session beyond this
 // many days after the original login.
-export const SESSION_MAX_AGE_DAYS = Math.max(1, Number(process.env.SESSION_MAX_AGE_DAYS) || 30);
+export const SESSION_MAX_AGE_DAYS = Math.max(1, Number(process.env.SESSION_MAX_AGE_DAYS) || 90);
 
 export const OAUTH_STATE_SECRET = getSecret("OAUTH_STATE_SECRET");
 if (OAUTH_STATE_SECRET === JWT_SECRET) {
