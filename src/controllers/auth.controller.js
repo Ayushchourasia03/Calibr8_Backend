@@ -429,6 +429,12 @@ export const verifyAuth = async (req, res, next) => {
     // (idempotent per IST day; no write once today's login is recorded).
     // Runs first so the user read and coinsEarnedToday below include the reward.
     const loginReward = await grantLoginRewardIfNewDay(req.user);
+    // Topics depend only on the user id: start them now instead of after the
+    // user read, saving one sequential database round trip on every app open.
+    // The no-op catch only prevents an unhandled rejection if we return 404
+    // first; awaiting topicsPromise below still throws its error.
+    const topicsPromise = loadAuthUserTopics(req.user.id);
+    topicsPromise.catch(() => {});
     // getCoinsEarnedToday never throws, so both queries can run concurrently.
     const [user, coinsEarnedToday] = await Promise.all([
       prisma.user.findUnique({
@@ -462,7 +468,7 @@ export const verifyAuth = async (req, res, next) => {
 
     const enrichedUser = {
       ...user,
-      topics: await loadAuthUserTopics(user.id),
+      topics: await topicsPromise,
       todayISTDate,
       coinsEarnedToday,
       loginCoins: loginReward?.loginCoins ?? 0,

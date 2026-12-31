@@ -260,13 +260,21 @@ export async function listAllProblems({
 
 async function loadSolvedProblemIds(userId) {
   // Statuses are always written upper-case; an exact match lets PostgreSQL use
-  // the (userId, status) index instead of a case-insensitive scan.
+  // the (userId, status, createdAt) index instead of a case-insensitive scan.
   const solved = await prisma.submission.findMany({
     where: { userId, status: "ACCEPTED", totalCount: { gt: 0 } },
     distinct: ["problemId"],
     select: { problemId: true },
   });
   return new Set(solved.map(({ problemId }) => problemId));
+}
+
+/**
+ * The cached catalog rows (every problem, problemNumber order) without
+ * per-user data. Shared, read-only: callers must not mutate the rows.
+ */
+export function listCatalogRows() {
+  return loadCatalog();
 }
 
 async function loadCatalog() {
@@ -364,6 +372,18 @@ function loadAcceptanceStats() {
   if (STATS_CACHE_TTL_MS > 0 && statsCache && statsCache.expiresAt > Date.now()) {
     return Promise.resolve(statsCache.value);
   }
+  // Stale-while-revalidate: this aggregate scans every submission (485 ms at
+  // 2M rows, growing). Once a value exists, an expired one is still served
+  // at once while a single background refresh replaces it, so no request
+  // waits for the scan. Acceptance rates moving a few minutes late is fine.
+  if (STATS_CACHE_TTL_MS > 0 && statsCache) {
+    if (!pendingStatsLoad) startStatsLoad().catch(() => {});
+    return Promise.resolve(statsCache.value);
+  }
+  return startStatsLoad();
+}
+
+function startStatsLoad() {
   if (pendingStatsLoad) return pendingStatsLoad;
   pendingStatsLoad = loadAcceptanceStatsUncached()
     .then((value) => {

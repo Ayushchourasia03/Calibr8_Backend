@@ -251,7 +251,7 @@ export const getLanguages = async (req, res, next) => {
       {
         key: "javascript",
         label: "JavaScript",
-        version: "Node.js 22",
+        version: "Node.js 20",
         judge0Id: 63,
         starterAvailable: true,
         monacoLanguage: "javascript",
@@ -259,7 +259,9 @@ export const getLanguages = async (req, res, next) => {
       {
         key: "cpp",
         label: "C++ (GCC)",
-        version: "GCC 13 (C++20)",
+        // Matches the CodeBox worker image (Ubuntu 22.04: GCC 11, -std=c++17)
+        // and cpp.js's compile flags (AUDIT-010). C++20 features fail there.
+        version: "GCC 11 (C++17)",
         judge0Id: 54,
         starterAvailable: true,
         monacoLanguage: "cpp",
@@ -267,7 +269,7 @@ export const getLanguages = async (req, res, next) => {
       {
         key: "c",
         label: "C (GCC)",
-        version: "GCC 13",
+        version: "GCC 11",
         judge0Id: 50,
         starterAvailable: true,
         monacoLanguage: "c",
@@ -2388,6 +2390,9 @@ export const getSubmissionStatus = async (req, res, next) => {
         tierReached: cachedSubmission.tierReached,
         reward: cachedSubmission.reward,
         dailyProblemReward: cachedSubmission.dailyProblemReward,
+        // Without this, a reward that failed after an ACCEPTED verdict was
+        // reported as rewardError:false to every poller (AUDIT-016).
+        rewardError: cachedSubmission.rewardError,
         problem: submission.problem || cachedSubmission.problem,
       };
     }

@@ -70,7 +70,9 @@ src/
                        interviewTopicMap.js (175 source topic names -> 48 for company interview tags)
 prisma/schema.prisma   data model; prisma/migrations/ = reference SQL (see §4); prisma/seed.js
 prisma/sql/            owner-run SQL (least_privilege_runtime_role.sql: API role without DDL; not applied;
-                       company_questions.sql: the company interview tables, applied 2026-12-06)
+                       company_questions.sql: the company interview tables, applied 2026-12-06;
+                       2026-12-31_performance_indexes.sql: leaderboard + solved-count indexes, applied
+                       2026-12-31 with scripts/apply-performance-indexes.js, not `prisma db execute`)
 problems/problems/*.json bundled problem definitions (may differ from the DB, see §14)
 study-material/        bundled study JSON (synced with scripts/upload-study.js)
 scripts/               operator CLIs (uploads, seeding, daily-problem ops, benchmarks); lib/dbGuard.js
@@ -136,7 +138,7 @@ Client (Authorization: Bearer <jwt>)
 ## 4. Database architecture
 
 - **Connection:** `src/config/db.js` exports one `PrismaClient`. Raw SQL is always written as a `$queryRaw` tagged template.
-- **Schema:** `prisma/schema.prisma`. Partial unique indexes are managed in SQL and are invisible to Prisma: `coin_transactions_daily_login_unique` and `coin_transactions_daily_problem_unique`.
+- **Schema:** `prisma/schema.prisma`. Partial indexes are managed in SQL and are invisible to Prisma: `coin_transactions_daily_login_unique`, `coin_transactions_daily_problem_unique`, and `submissions_accepted_solver_idx` (serves the solved count in `utils/problemSolvedCount.js`; keep its query's `"status" = 'ACCEPTED'` predicate exact, never `UPPER(status)`). The users leaderboard indexes are `(score DESC, createdAt, id)`, alone and after each regional field, matching the leaderboard's ORDER BY. **Query performance (measured 2026-12-31 at 100k users / 2M submissions):** the leaderboard reads deep pages id-first (`DEFERRED_JOIN_MIN_SKIP`); user totals are cached 30 s (`utils/userCount.js`); catalog acceptance stats are served stale-while-revalidate; `/api/users/all` reuses the catalog cache (`listCatalogRows`).
 - **Migrations:** the production Neon database was built with `prisma db push`. `prisma/migrations/` is historical and reference SQL (`migrations_backup/` is older still). **Never run `prisma migrate deploy` against Neon.** To change the schema:
   1. Write additive SQL.
   2. Run a drift check: `npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`. Prisma ignores partial indexes in this diff.

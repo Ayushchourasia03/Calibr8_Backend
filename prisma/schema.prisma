@@ -52,12 +52,15 @@ model User {
   aiRecommendations AiRecommendation[]
   aiCalls            AiCallLog[]
 
-  @@index([college, score])
-  @@index([branch, score])
-  @@index([batch, score])
-  @@index([state, score])
-  @@index([country, score])
-  @@index([score])
+  // Leaderboard indexes match its ORDER BY score DESC, createdAt, id exactly,
+  // so a page is read straight from the index (no sort), and deep pages can
+  // pick their ids with an index-only scan (prisma/sql/2026-12-31_performance_indexes.sql).
+  @@index([college, score(sort: Desc), createdAt, id])
+  @@index([branch, score(sort: Desc), createdAt, id])
+  @@index([batch, score(sort: Desc), createdAt, id])
+  @@index([state, score(sort: Desc), createdAt, id])
+  @@index([country, score(sort: Desc), createdAt, id])
+  @@index([score(sort: Desc), createdAt, id])
   @@map("users")
 }
 
@@ -315,8 +318,12 @@ model Submission {
   @@index([userId, problemId])  
 
   @@index([problemId, status])
-  @@index([userId, status])
+  // (userId, status) was dropped: it is a prefix of this index, which serves
+  // every query it served, and each extra index slows submission inserts.
   @@index([userId, status, createdAt])
+  // Partial index "submissions_accepted_solver_idx" (problemId, userId) WHERE
+  // status = 'ACCEPTED' AND fully passed is managed in SQL (Prisma cannot
+  // express partial indexes): prisma/sql/2026-12-31_performance_indexes.sql.
   @@map("submissions")
 }
 

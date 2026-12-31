@@ -2,6 +2,8 @@ import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { requireText, optionalText } from "../utils/validation.js";
 import { getSuccessfulSubmissionActivity } from "../utils/successfulSubmissionActivity.js";
+import { countUsersCached } from "../utils/userCount.js";
+import { listCatalogRows } from "../utils/problemResolver.js";
 
 async function getActivitySummary(userId) {
   const since = new Date();
@@ -257,28 +259,27 @@ export const updateLanguage = async (req, res, next) => {
 export const getAllProblems = async (req, res, next) => {
   try {
     const userId = req.user?.id || null;
-    const [totalUsers, problems] = await Promise.all([
-      prisma.user.count(),
-      prisma.problem.findMany({
-      orderBy: { problemNumber: "asc" },
-      select: {
-        slug: true,
-        title: true,
-        difficulty: true,
-        problemNumber: true,
-        solvedCount: true,
-        dsaTopic: {
-          select: { name: true, slug: true },
-        },
-        submissions: userId
-          ? {
-              where: { userId, status: "ACCEPTED" },
-              select: { id: true, passedCount: true, totalCount: true },
-            }
-          : false,
-      },
-      }),
+    // The problem list comes from the shared catalog cache (kept current on
+    // accepted submits and uploads) instead of reloading all problems with
+    // relations on every request; only this user's accepted submissions are
+    // queried, through the (userId, status, createdAt) index.
+    const [totalUsers, catalog, accepted] = await Promise.all([
+      countUsersCached(),
+      listCatalogRows(),
+      userId
+        ? prisma.submission.findMany({
+            where: { userId, status: "ACCEPTED" },
+            select: { problemId: true, passedCount: true, totalCount: true },
+          })
+        : [],
     ]);
+    const submissionsByProblem = new Map();
+    for (const submission of accepted) {
+      const list = submissionsByProblem.get(submission.problemId) || [];
+      list.push(submission);
+      submissionsByProblem.set(submission.problemId, list);
+    }
+    const problems = catalog.map((p) => ({ ...p, submissions: submissionsByProblem.get(p.id) || [] }));
 
     const data = problems.map((p) => ({
       name: p.title,

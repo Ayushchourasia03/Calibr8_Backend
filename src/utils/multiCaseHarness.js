@@ -243,6 +243,12 @@ __attribute__((constructor(101))) static void c8__harness(void) {
     c8__wall(pfd, buf, (size_t)r);
     payloadLen += r;
   }
+  /* Every testcase input is now in the private memfd (pfd). CodeBox passes the
+     whole payload - including hidden testcases - as the file /box/_stdin.txt,
+     which stays readable on disk even after fd 0 is redirected per case. Remove
+     it before any case runs, so user code cannot open it and read other cases'
+     inputs (AUDIT-001). fd 0 stays open; unlink only drops the name. */
+  unlink("/box/_stdin.txt");
 
   struct sigaction sa;
   memset(&sa, 0, sizeof sa);
@@ -389,6 +395,16 @@ const LIBC_CALL_START = new RegExp(
   `\\b(?:${HARNESS_LIBC_FUNCTIONS.join("|")})\\s*\\(`,
   "g",
 );
+const LIBC_NAMES = HARNESS_LIBC_FUNCTIONS.join("|");
+// Declarator forms LIBC_CALL_START misses (AUDIT-003). Both are only ever
+// definitions at file scope, never calls, so matching them fails closed (the
+// submission is judged on the batch path: slower, same verdict).
+//   parenthesized declarator:  ssize_t (write)(int a, const void* b, size_t c) {...}
+const LIBC_PAREN_DECLARATOR = new RegExp(`\\(\\s*(?:${LIBC_NAMES})\\s*\\)\\s*\\(`);
+//   K&R definition: the ')' is followed by a parameter declaration, not by
+//   ';', an operator or '{':  ssize_t write(a, b, c) int a; ... { ... }
+// Bounded repeats keep this linear on 64 KB adversarial input (AGENTS §12).
+const LIBC_KNR_DEFINITION = new RegExp(`\\b(?:${LIBC_NAMES})\\s{0,64}\\([^(){};]{0,256}\\)\\s{0,64}[A-Za-z_][\\w\\s*&,]{0,256}?;`);
 
 /**
  * Strips C/C++ comments and optionally string/char/raw-string literals so
@@ -597,6 +613,7 @@ export function isHarnessSafeUserCode(userCode) {
     /\.(?:pre)?init_array|\.ctors\b/,
   ];
   if (forbidden.some((pattern) => pattern.test(codeOnly))) return false;
+  if (LIBC_PAREN_DECLARATOR.test(codeOnly) || LIBC_KNR_DEFINITION.test(codeOnly)) return false;
   return !hasLibcDefinition(codeOnly);
 }
 

@@ -1,6 +1,7 @@
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { queryString, FIELD_LIMITS } from "../utils/validation.js";
+import { countUsersCached } from "../utils/userCount.js";
 
 const SCOPES = ["global", "college", "batch", "state", "country"];
 
@@ -30,6 +31,44 @@ export function visibleRegionalFields(raw = process.env.LEADERBOARD_REGIONAL_FIE
   return REGIONAL_FIELDS.filter((f) => wanted.has(f));
 }
 
+// id breaks ties, so a user cannot repeat or go missing between pages. The
+// users_*score_createdAt_id_idx indexes match this order exactly.
+const LEADERBOARD_ORDER = [{ score: "desc" }, { createdAt: "asc" }, { id: "asc" }];
+const LEADERBOARD_SELECT = {
+  id: true,
+  name: true,
+  score: true,
+  rating: true,
+  streak: true,
+  strictPercent: true,
+  tier: true,
+  college: true,
+  branch: true,
+  batch: true,
+  state: true,
+  country: true,
+};
+// Beyond this offset, OFFSET over full rows reads every skipped row from the
+// table (67 ms at offset 50k). Picking the page's ids first is an index-only
+// scan (12 ms), then only the page's rows are read.
+const DEFERRED_JOIN_MIN_SKIP = 500;
+
+async function loadLeaderboardPage(where, skip, take) {
+  if (skip < DEFERRED_JOIN_MIN_SKIP) {
+    return prisma.user.findMany({ where, orderBy: LEADERBOARD_ORDER, skip, take, select: LEADERBOARD_SELECT });
+  }
+  const ids = await prisma.user.findMany({ where, orderBy: LEADERBOARD_ORDER, skip, take, select: { id: true } });
+  if (ids.length === 0) return [];
+  const rows = await prisma.user.findMany({
+    where: { id: { in: ids.map((row) => row.id) } },
+    select: LEADERBOARD_SELECT,
+  });
+  // Keep the leaderboard order of the id query (a user's score may have
+  // changed between the two queries; the page still shows each id once).
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.map((row) => byId.get(row.id)).filter(Boolean);
+}
+
 export const getRankings = async (req, res, next) => {
   try {
     const signedIn = Boolean(req.user?.id);
@@ -57,28 +96,8 @@ export const getRankings = async (req, res, next) => {
     const skip = (page - 1) * parsedLimit;
 
     const [total, users] = await Promise.all([
-      prisma.user.count({ where }),
-      prisma.user.findMany({
-      where,
-      // id breaks ties, so a user cannot repeat or go missing between pages.
-      orderBy: [{ score: "desc" }, { createdAt: "asc" }, { id: "asc" }],
-      skip,
-      take: parsedLimit,
-      select: {
-        id: true,
-        name: true,
-        score: true,
-        rating: true,
-        streak: true,
-        strictPercent: true,
-        tier: true,
-        college: true,
-        branch: true,
-        batch: true,
-        state: true,
-        country: true,
-      },
-      }),
+      countUsersCached(where),
+      loadLeaderboardPage(where, skip, parsedLimit),
     ]);
 
     const shownFields = visibleRegionalFields();
