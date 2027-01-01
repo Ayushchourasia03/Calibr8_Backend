@@ -203,7 +203,13 @@ try {
 
   // 4. Sample testcase verdicts on POST /api/execution/run
   // Accepted
-  currentBehavior = (_tok, idx) => ({ statusId: 3, stdout: idx === 0 ? "0 1" : "1 2" });
+  // The judge answers every sample correctly from its own stdin, so the test
+  // follows whatever sample cases the problem currently has.
+  const twoSumSampleCount = await prisma.testcase.count({
+    where: { isVisible: true, problem: { slug: "two-sum" } },
+  });
+  assert.ok(twoSumSampleCount > 0);
+  currentBehavior = (tok) => ({ statusId: 3, stdout: solveTwoSum(stdinByToken.get(tok)) });
   const resAccepted = await fetch(`${baseUrl}/execution/run`, {
     method: "POST",
     headers: {
@@ -219,7 +225,7 @@ try {
   assert.equal(resAccepted.status, 200);
   const dataAccepted = await resAccepted.json();
   assert.equal(dataAccepted.verdict, "Accepted");
-  assert.equal(dataAccepted.passedCount, 2);
+  assert.equal(dataAccepted.passedCount, twoSumSampleCount);
   assert.equal(dataAccepted.complexity, undefined);
 
   // Wrong Answer
