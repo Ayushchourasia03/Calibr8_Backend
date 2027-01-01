@@ -629,7 +629,7 @@ Controller: [src/controllers/auth.controller.js](src/controllers/auth.controller
 1. If either field is missing or not a string: 400 `MISSING_CREDENTIALS` ("email and password are required." / "email and password must be strings.").
 2. An email over 254 characters or a password over 1024 bytes: 400 `INVALID_CREDENTIALS_FORMAT` "Invalid email or password.", before any database or bcrypt work.
 3. Checks the per-account-and-IP lockout ([§8.9](#89-login-hardening)), otherwise 429 `ACCOUNT_LOGIN_LOCKED`.
-4. Loads the user with `socialAccounts` and resolves topic associations separately using only shared scalar columns. This keeps sign-in compatible while the additive topic migration is rolling out. Unknown email or wrong password both give **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
+4. Loads the user with `socialAccounts` and resolves topic associations separately using only shared scalar columns. This keeps sign-in compatible while the additive topic migration is rolling out. An unknown email gives **404 `USER_NOT_FOUND`** "No user found with this email." (product decision: it reveals which emails are registered). A wrong password gives **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
 5. Signs a new JWT. Old tokens stay valid; login does not revoke them.
 6. Grants the daily login reward (+1 coin the first time per IST day). Reward failures are swallowed and reported as zeros.
 

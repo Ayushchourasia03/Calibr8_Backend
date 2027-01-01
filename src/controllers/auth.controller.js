@@ -235,6 +235,9 @@ export const login = async (req, res, next) => {
     if (!user || !isMatch) {
       recordFailedLogin(normalizedEmail, ipKey);
       securityEvent("login_failed", { req, account: accountRef(normalizedEmail), knownAccount: Boolean(user) });
+      // Product decision: tell the user when no account exists for this email.
+      // (This reveals which emails are registered; the per-IP and per-account throttles above still apply.)
+      if (!user) throw new ApiError(404, "No user found with this email.", "USER_NOT_FOUND");
       throw new ApiError(401, "Invalid email or password.", "INVALID_CREDENTIALS");
     }
     clearFailedLogins(normalizedEmail, ipKey);
