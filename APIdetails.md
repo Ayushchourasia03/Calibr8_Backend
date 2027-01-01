@@ -64,10 +64,15 @@
 | POST | `/api/auth/refresh` | Protected | session | New token, old one revoked; at most `SESSION_MAX_AGE_DAYS` (90) after login |
 | GET | `/api/auth/me`, `/api/auth/verify` | Protected | – | Current user + header stats (+ daily login coin) |
 | POST | `/api/auth/change-password` | Protected | session | Change password; ends all other sessions, returns a new `token` |
+| POST | `/api/auth/forgot-password` | Public | auth | Email a one-time reset link ([§8.11](#811-password-reset)) |
+| POST | `/api/auth/reset-password` | Public | auth | Set a new password with the link; ends every session |
 | DELETE | `/api/users/me` | Protected | session | Delete the account (`{ password, confirm: "DELETE" }`; accounts without a password: `{ confirm }` within 15 min of signing in) |
 | GET | `/api/users/me` (alias `GET /api/users`) | Protected | – | Profile |
 | GET | `/api/users/me/overview` | Protected | – | Profile + submission activity heatmap |
 | GET | `/api/users/me/activity` | Protected | – | Submission activity heatmap only |
+| GET | `/api/users/me/data` | Protected | 60/min | Saved notes, drafts and progress since a cursor ([§9.9](#99-saved-notes-drafts-and-progress)) |
+| PUT | `/api/users/me/data` | Protected | 60/min | Save up to 50 items |
+| GET | `/api/users/me/export` | Protected | 5/h | Download everything stored about the account |
 | PUT | `/api/users/me` (alias `PUT /api/users`) | Protected | – | Update name |
 | PATCH | `/api/users/me` | Protected | – | Update name + academic fields |
 | PATCH | `/api/users/me/language` (alias `PATCH /api/users/language`) | Protected | – | Preferred language |
@@ -85,6 +90,8 @@
 | GET | `/api/problems` | Optional | – | Problem catalogue with filters |
 | GET | `/api/problems/:slug` | Public | – | Problem detail, visible testcases, starter code |
 | GET | `/api/problems/:slug/starter` (alias `/template`) | Public | – | Starter template(s) |
+| GET | `/api/problems/:slug/hints` | Public | – | Nudge, idea and approach for the problem's pattern |
+| POST | `/api/problems/:slug/report` | Protected | 10/h | Report a mistake in a problem |
 | GET | `/api/problems/:slug/companies` | Public | – | Companies whose interviews reported this problem ([§26](#26-company-interview-tags--apicompanies)) |
 | GET | `/api/companies` | Public | – | Companies with problem counts ([§26](#26-company-interview-tags--apicompanies)) |
 | GET | `/api/companies/:slug/problems` | Public | – | A company's problems, with topic, difficulty and recency filters ([§26](#26-company-interview-tags--apicompanies)) |
@@ -94,6 +101,7 @@
 | POST | `/api/execution/run` (alias `/runs`) | Protected | run, 2⇉ | Run visible testcases / custom stdin |
 | POST | `/api/execution/submit` | Protected | submit, 2⇉ | Submit, **synchronous** 200 |
 | POST | `/api/execution/submissions` | Protected | submit, 2⇉ | Submit, **asynchronous** 202 |
+| GET | `/api/execution/submissions` | Protected | poll | The caller's finished submissions |
 | GET | `/api/execution/submissions/:id` | Owner | poll | Poll a submission |
 | GET | `/api/execution/submissions/:id/complexity` | Owner | poll | Empirical complexity profile |
 | POST | `/api/execution/analyze-complexity` | Protected | analyze | Static complexity analysis of code (≤ 64 KB, worker thread, 2 s budget) |
@@ -185,12 +193,13 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 
 | Property | Value |
 |---|---|
-| Transport | `Authorization: Bearer <token>` header. No cookies are set or read. |
+| Transport | **Web app** (sends `X-Calibr8-Client: web`): HttpOnly cookie `calibr8_session` (`Path=/api`, `SameSite=Lax`, `Secure` in production). Every answer that starts or renews a session then has `"session": "cookie"` **instead of** `token`. **Other clients**: `Authorization: Bearer <token>`, with `token` in the body; the header wins when both are sent. A web page on an unrelated domain (`Sec-Fetch-Site: cross-site`) also gets the token, unless `SESSION_COOKIE_SAMESITE=none`. |
+| CSRF | A request that authenticates with the cookie and is not GET, HEAD or OPTIONS must carry `X-Calibr8-Client: web`; otherwise it is treated as signed out (401). Another site cannot send that header without a preflight, which CORS refuses. Source: [src/utils/sessionCookie.js](src/utils/sessionCookie.js). |
 | Algorithm | HS256 only (pinned on sign and verify), signed with `JWT_SECRET`. Issuer `calibr8` and audience `calibr8-api` are set on sign and required on verify; a token without `exp` is rejected. |
 | Payload | `{ id: <userId>, tv: <tokenVersion>, auth_time: <login time, s>, jti: <random UUID>, iat, exp, iss, aud }`. No email. |
 | Lifetime | `JWT_EXPIRES_IN`, default `"14d"` (in production, an unparsable value or more than 14 days stops startup). The frontend renews on app open or tab focus once the token is over 1 hour old. A session can be refreshed for at most `SESSION_MAX_AGE_DAYS` (default 90) after login. |
-| Issued by | `register`, `login`, `oauth/complete`, `refresh`, `change-password` |
-| Revoked by | `logout`, `refresh` (the old token); **all** tokens of a user by `change-password`, `logout-all` and account deletion (`users.tokenVersion` is incremented) |
+| Issued by (as cookie or body) | `register`, `login`, `oauth/complete`, `refresh`, `change-password` |
+| Revoked by | `logout`, `refresh` (the old token); **all** tokens of a user by `change-password`, `reset-password`, `logout-all` and account deletion (`users.tokenVersion` is incremented) |
 
 **Secret handling** ([src/config/jwt.js](src/config/jwt.js)):
 
@@ -200,7 +209,7 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 
 ### 3.2 `protect` middleware ([src/middlewares/auth.middleware.js](src/middlewares/auth.middleware.js))
 
-1. Reads `Authorization`. It must start with `Bearer ` and contain a token, otherwise **401 `UNAUTHORIZED`** "No token provided. Please log in."
+1. Reads `Authorization: Bearer <token>`, or the session cookie (§3.1). Without either: **401 `UNAUTHORIZED`** "No token provided. Please log in."
 2. `jwt.verify` (HS256, issuer and audience pinned, `exp` required). An expired token gives **401 `TOKEN_EXPIRED`**. A malformed, badly signed, wrong-issuer/audience, `exp`-less or not-yet-valid token gives **401 `INVALID_TOKEN`**.
 3. In parallel, it runs the revocation check and the user lookup.
 4. A revoked token gives **401 `TOKEN_REVOKED`**. A deleted user gives **401 `UNAUTHORIZED`** "Account no longer exists. Please log in again." Accounts are never recreated from token claims.
@@ -356,6 +365,10 @@ Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 | `MISSING_FIELDS`, `INVALID_CURRENT_PASSWORD` | 400 | change-password |
 | `CONFLICT` | 409 | any Prisma unique violation |
 | `DATABASE_UNAVAILABLE` | 503 | DB down or misconfigured |
+| `FEATURE_UNAVAILABLE` | 503 | A table this feature needs does not exist in this database yet |
+| `EMAIL_NOT_CONFIGURED` | 503 | Password reset without `EMAIL_API_KEY` / `EMAIL_FROM` |
+| `RESET_LINK_INVALID` | 400 | Reset link unknown, used or expired |
+| `DATA_LIMIT_REACHED` | 409 | More than 3,000 saved items on one account |
 | `BAD_REQUEST` | 400 | default for many validations (onboarding, profile, theme apply, …) |
 | `NOT_FOUND` | 404 | problem, topic, subject, theme, template not found |
 | `INVALID_STATUS` | 400 | `GET /api/problems?status=` other than `solved`/`todo` |
@@ -382,7 +395,7 @@ Source: [src/middlewares/rateLimit.middleware.js](src/middlewares/rateLimit.midd
 | Limiter | Applied to | Key | Window | Max | On exceed |
 |---|---|---|---|---|---|
 | `apiLimiter` (global) | every `/api` request, before body parsing | requests with a validly signed, unexpired session token (signature check only, no database): `apiuser:<userId>` **and** `apiip:<ip>`; all others: `api:<ip>` | `API_RATE_LIMIT_WINDOW_MS` (60 s) | per user `API_USER_RATE_LIMIT_MAX` (900) plus a per-IP ceiling `API_AUTHENTICATED_IP_RATE_LIMIT_MAX` (30,000); unauthenticated per IP `API_RATE_LIMIT_MAX` (1,200) | 429 `RATE_LIMITED` |
-| `authLimiter` | register, login **and** `oauth/complete` (one shared counter) | `auth:<ip or IPv6 /64>` | 15 min | 30 | 429 `AUTH_RATE_LIMITED` "Too many login or registration attempts. Please try again in a few minutes." |
+| `authLimiter` | register, login, forgot-password, reset-password **and** `oauth/complete` (one shared counter) | `auth:<ip or IPv6 /64>` | 15 min | 30 | 429 `AUTH_RATE_LIMITED` "Too many login or registration attempts. Please try again in a few minutes." |
 | `registerLimiter` | register, and `oauth/complete` when it creates an account | `register:<ip>` | `REGISTER_RATE_LIMIT_WINDOW_MS` (1 h) | `REGISTER_RATE_LIMIT_MAX` (30) | 429 `REGISTER_RATE_LIMITED` "Too many accounts were created from this network. Please try again later." |
 | per-account login throttle | login (failed attempts only) | hash of the normalized email **plus** the client IP | 15 min | 10 | 429 `ACCOUNT_LOGIN_LOCKED` (`details.retryAfterSeconds`) |
 | `sessionLimiter` | refresh, logout-all, change-password, account deletion, theme buy and apply, social link-url, complete and unlink | `session:<userId>` | 15 min | 20 | 429 `RATE_LIMITED` |
@@ -390,7 +403,10 @@ Source: [src/middlewares/rateLimit.middleware.js](src/middlewares/rateLimit.midd
 | `analyzeLimiter` | `analyze-complexity` | `analyze:<userId>` | 60 s | 20 | 429 `RATE_LIMITED` |
 | rankings limiter | `GET /api/rankings` | `rankings:<userId or ip>` | 60 s | 60 | 429 `RATE_LIMITED` |
 | `submitLimiter` | every code submit route **and** study MCQ submit (one shared counter) | `submit:<userId or ip>` | 60 s | 6 | 429 `RATE_LIMITED` "Submission rate limit exceeded. You can submit at most 6 times per minute." |
-| `pollLimiter` | `GET /api/execution/submissions/:id` and `…/complexity` | `poll:<userId>` | 60 s | `POLL_RATE_LIMIT_MAX` (240) | 429 `RATE_LIMITED` |
+| `pollLimiter` | `GET /api/execution/submissions`, `…/:id` and `…/complexity` | `poll:<userId>` | 60 s | `POLL_RATE_LIMIT_MAX` (240) | 429 `RATE_LIMITED` |
+| `userDataLimiter` | `GET` and `PUT /api/users/me/data` (one shared counter) | `user-data:<userId>` | 60 s | 60 | 429 `RATE_LIMITED` |
+| `exportLimiter` | `GET /api/users/me/export` | `export:<userId>` | 1 h | 5 | 429 `RATE_LIMITED` |
+| `reportLimiter` | `POST /api/problems/:slug/report` | `report:<userId>` | 1 h | 10 | 429 `RATE_LIMITED` |
 | `healthLimiter` | `/health/ready`, `/api/health/ready` | `health:<ip>` | 60 s | `HEALTH_RATE_LIMIT_MAX` (120) | 429 `RATE_LIMITED` |
 | `oauthCallbackLimiter` | `GET /api/social/:provider/callback` | `oauth-callback:<ip>` | 15 min | `OAUTH_CALLBACK_RATE_LIMIT_MAX` (20) | 429 `RATE_LIMITED` |
 | `inFlightLimiter` | every run **and** submit route (not analyze) | `user:<id>` or `ip:<ip>` | concurrent | 2 | 429 `RATE_LIMITED` "Maximum 2 code execution jobs in flight simultaneously." |
@@ -784,6 +800,16 @@ Accounts created this way store a non-bcrypt marker as `passwordHash`: password 
 
 ---
 
+### 8.11 Password reset
+
+Needs `EMAIL_API_KEY` and `EMAIL_FROM`, and the table `password_reset_tokens`. Without them: 503 `EMAIL_NOT_CONFIGURED` / `FEATURE_UNAVAILABLE`.
+
+**`POST /api/auth/forgot-password`** · body `{ "email": string }` · always **202** `{ success, message }`, sent before the account is looked up, so the answer never says whether the email has an account. The email links to `<first FRONTEND_URL origin>/reset-password#token=…`. The link works once, for 30 minutes; an account gets at most 3 links in that time. Only the SHA-256 of the token is stored.
+
+**`POST /api/auth/reset-password`** · body `{ "token": string, "newPassword": string }` · **200** `{ success, message }`. Ends every session and starts none. Also sets a first password on a Google / GitHub account. Errors: 400 `RESET_LINK_INVALID`, or a password rule (§3.5; the link stays usable).
+
+---
+
 ## 9. Users and profile — `/api/users`
 
 Controller: [src/controllers/user.controller.js](src/controllers/user.controller.js). All routes are **Protected**.
@@ -819,6 +845,8 @@ Runs the profile read and the activity aggregation in parallel.
 ### 9.3 `GET /api/users/me/activity`
 
 **200**: `{ "success": true, "activity": { "YYYY-MM-DD": number }, "total": number, "activeDays": number }`
+
+Days are India dates (IST), like the streak and the daily problem.
 
 ### 9.4 `PUT /api/users/me` · alias `PUT /api/users`
 
@@ -891,6 +919,20 @@ Lists every problem with the caller's solve status. It counts users and loads pr
 - `topic` and `topicSlug` come from the `dsa_topics` relation and are `null` when the problem has none.
 - `solvedPercentage = round(problem.solvedCount / totalUsers × 100)`.
 - `isSolved` is true when the caller has an `ACCEPTED` submission with `totalCount > 0 && passedCount === totalCount`.
+
+---
+
+### 9.9 Saved notes, drafts and progress
+
+One row per item in `user_documents`. `kind` is one of `note` (20,000 characters of JSON), `draft` (70,000), `lesson` (100), `prep` (60,000) or `strict-consent` (100). `key` has 1 to 160 characters from letters, digits and `. _ - + #`.
+
+**`GET /api/users/me/data?since=<cursor>`** · **200** `{ success, items: [{ kind, key, value, changedAt }], nextCursor, hasMore }`, oldest first, 200 per page. `value: null` means deleted. Start with no cursor; keep `nextCursor` for the next call.
+
+**`PUT /api/users/me/data`** · body `{ "items": [{ kind, key, value, changedAt }] }`, 1 to 50 items · **200** `{ success, saved }`. The newest `changedAt` of an item wins; an older one is ignored without an error. A time in the future counts as now. Errors: 400 `VALIDATION_ERROR`, 413 `PAYLOAD_TOO_LARGE` (`details.kind`, `details.key`), 409 `DATA_LIMIT_REACHED`.
+
+### 9.10 `GET /api/users/me/export`
+
+A JSON file (`Content-Disposition: attachment`) with the profile, submissions (newest 5,000, `submissionsTruncated`), solved problems, coins, daily problems, themes, GitHub profile and projects, recommendations, saved items and reports. Never the password hash or provider tokens.
 
 ---
 
@@ -1131,6 +1173,12 @@ Same as [§13.3](#133-submit), with the problem taken from the URL.
 
 - **Asynchronous by default**: returns 202 with a `pollUrl`. Send `"wait": true` in the body, or `?wait=true`, to get the full verdict synchronously.
 - Requires a token (401 otherwise). There are no anonymous submissions.
+
+### 12.5b Hints and reports
+
+**`GET /api/problems/:slug/hints`** — Public. `{ success, pattern, hints: [{ level: 1|2|3, name, text }] }`. General to the pattern in the problem's tags ([src/data/patternHints.js](src/data/patternHints.js)), free, and never a solution.
+
+**`POST /api/problems/:slug/report`** — Protected · body `{ "kind": "statement"|"tests"|"starter-code"|"other", "text": string (10 to 1000) }` · **201**. Stored in `problem_reports`.
 
 ### 12.6 `GET /api/problems/:slug/companies` — Public
 
@@ -1383,6 +1431,10 @@ A duplicate of a submission that is still being judged gets that submission's 20
 Judging continues in the same backend process; there is no external queue. The request keeps its in-flight slot until background judging ends. If background judging crashes, the row becomes `status: "ERROR"`.
 
 **Errors**: everything listed for Run, plus 503 `SUBMISSION_STORAGE_UNAVAILABLE` (submission row or verdict could not be saved), 429 `RATE_LIMITED` for more than 6 submissions per minute, and 429 `SUBMISSION_IN_PROGRESS` when 2 of your submissions are already `PROCESSING`. In synchronous mode, CodeBox failures surface as HTTP 503 or 500 and the submission row is marked `ERROR`.
+
+### 13.3b `GET /api/execution/submissions?problem=<slug>&limit=`
+
+The caller's finished submissions, newest first: `{ success, submissions: [{ id, language, mode, status, passedCount, totalCount, createdAt, tier, problem: { slug, title }, code? }] }`. `code` is included only with `problem`. `limit`: default 50; at most 50 with `problem`, 300 without. `mode` (`relaxed` or `strict`) is what the client sent in the submit body: it is shown in the history and never changes a reward.
 
 ### 13.4 `GET /api/execution/submissions/:id` — Owner · `pollLimiter` (240 per minute per user)
 

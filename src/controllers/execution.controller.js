@@ -13,6 +13,7 @@ import {
   resolveProblem,
 } from "../utils/problemResolver.js";
 import { ApiError } from "../utils/ApiError.js";
+import { queryString } from "../utils/validation.js";
 import { getCodeboxUrl, fetchCodeboxJson } from "../utils/codeboxClient.js";
 import {
   enqueueComplexityProfile,
@@ -2036,6 +2037,8 @@ export const submitSolution = async (req, res, next) => {
           userId,
           language: normLang,
           code: studentCode,
+          // What the client says: shown in the history, never used for rewards.
+          mode: req.body?.mode === "strict" ? "strict" : "relaxed",
           status: "PROCESSING",
           passedCount: 0,
           totalCount: totalTcs,
@@ -2340,6 +2343,43 @@ export const submitSolution = async (req, res, next) => {
     // Synchronous failures before the evaluation took over the slot.
     releaseJudge?.();
     releaseJudge = null;
+    next(err);
+  }
+};
+
+/** Tier number from the stored counts: tiers hold the first 35%, then 70%, then all cases, and stop at a failure. */
+export function tierFromCounts(passed, total) {
+  if (!(total > 0)) return 0;
+  const tier1 = Math.max(1, Math.floor(total * 0.35));
+  const tier2 = Math.max(tier1 + 1, Math.floor(total * 0.7));
+  return passed >= total ? 3 : passed >= tier2 ? 2 : passed >= tier1 ? 1 : 0;
+}
+
+/**
+ * GET /api/execution/submissions?problem=<slug>&limit=
+ * The caller's finished submissions, newest first. With a problem, each one
+ * includes its code; without, only the summary (for the revision page).
+ */
+export const listMySubmissions = async (req, res, next) => {
+  try {
+    const slug = queryString(req.query.problem, { max: 200 });
+    const wanted = parseInt(queryString(req.query.limit, { max: 4 }) ?? "", 10);
+    const limit = Math.min(Math.max(Number.isNaN(wanted) ? 50 : wanted, 1), slug ? 50 : 300);
+    const rows = await prisma.submission.findMany({
+      where: { userId: req.user.id, status: { notIn: ["PROCESSING", "QUEUED", "ERROR"] }, ...(slug ? { problem: { slug } } : {}) },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      select: {
+        id: true, language: true, mode: true, status: true, passedCount: true, totalCount: true, createdAt: true,
+        problem: { select: { slug: true, title: true } },
+        ...(slug ? { code: true } : {}),
+      },
+    });
+    res.status(200).json({
+      success: true,
+      submissions: rows.map((row) => ({ ...row, tier: row.status === "ACCEPTED" ? 3 : Math.min(2, tierFromCounts(row.passedCount, row.totalCount)) })),
+    });
+  } catch (err) {
     next(err);
   }
 };

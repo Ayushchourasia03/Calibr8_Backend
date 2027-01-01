@@ -22,6 +22,7 @@ import {
 } from "../middlewares/rateLimit.middleware.js";
 import { grantDailyLoginReward, getCoinsEarnedToday } from "../services/coinService.js";
 import { getISTDateString } from "../services/streakService.js";
+import { clearSession, deliverSession } from "../utils/sessionCookie.js";
 
 // Accounts without a password may delete themselves only this soon after signing in.
 const RECENT_SIGN_IN_SECONDS = 15 * 60;
@@ -87,7 +88,7 @@ const COMMON_WEAK_PASSWORDS = new Set([
  * - Maximum 72 bytes (bcrypt limit)
  * - Must differ from email and display name, and not be trivial/repeated
  */
-function validatePassword(password, email, name) {
+export function validatePassword(password, email, name) {
   if (typeof password !== "string" || password.length < 8) {
     throw new ApiError(400, "Password must be at least 8 characters long.", "WEAK_PASSWORD");
   }
@@ -175,7 +176,7 @@ export const register = async (req, res, next) => {
       topics: await loadAuthUserTopics(user.id),
     });
 
-    res.status(201).json({
+    res.status(201).json(deliverSession(req, res, {
       success: true,
       user: safeUser,
       stats: getUserHeaderStats(safeUser),
@@ -188,7 +189,7 @@ export const register = async (req, res, next) => {
         longestStreak: user.longestStreak ?? 0,
         isNewDay: loginReward?.isNewDay ?? false,
       },
-    });
+    }));
   } catch (err) {
     next(err);
   }
@@ -250,7 +251,7 @@ export const login = async (req, res, next) => {
         .catch(() => {});
     }
 
-    res.status(200).json(await sessionResponse(user, { isNewUser: false }));
+    res.status(200).json(deliverSession(req, res, await sessionResponse(user, { isNewUser: false })));
   } catch (err) {
     next(err);
   }
@@ -317,6 +318,7 @@ export const logout = async (req, res, next) => {
     if (req.token) {
       await blacklistToken(req.token, req.auth?.decoded || decodeToken(req.token));
     }
+    clearSession(req, res);
 
     res.status(200).json({
       success: true,
@@ -341,6 +343,7 @@ export const logoutAll = async (req, res, next) => {
     if (req.token) {
       await blacklistToken(req.token, req.auth?.decoded || decodeToken(req.token));
     }
+    clearSession(req, res);
     securityEvent("sessions_revoked", { req, reason: "logout_all" });
     res.status(200).json({
       success: true,
@@ -402,7 +405,7 @@ export const refreshToken = async (req, res, next) => {
       ...user,
       topics: await loadAuthUserTopics(user.id),
     });
-    res.status(200).json({
+    res.status(200).json(deliverSession(req, res, {
       success: true,
       token: newToken,
       user: safeUser,
@@ -412,7 +415,7 @@ export const refreshToken = async (req, res, next) => {
         loginCoins: loginReward?.loginCoins ?? 0,
         isNewDay: loginReward?.isNewDay ?? false,
       },
-    });
+    }));
   } catch (err) {
     next(err);
   }
@@ -533,11 +536,11 @@ export const changePassword = async (req, res, next) => {
     clearFailedLogins(user.email);
     securityEvent("sessions_revoked", { req, reason: "password_changed" });
 
-    res.status(200).json({
+    res.status(200).json(deliverSession(req, res, {
       success: true,
       message: "Password updated successfully. Other sessions have been signed out.",
       token: signSessionToken(updated),
-    });
+    }));
   } catch (err) {
     next(err);
   }
@@ -579,6 +582,7 @@ export const deleteAccount = async (req, res, next) => {
     if (req.token) {
       await blacklistToken(req.token, req.auth?.decoded || decodeToken(req.token));
     }
+    clearSession(req, res);
     securityEvent("account_deleted", { req });
 
     res.status(200).json({ success: true, message: "Your account has been deleted." });

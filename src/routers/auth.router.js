@@ -9,6 +9,7 @@ import {
   logoutAll,
 } from '../controllers/auth.controller.js';
 import { startOAuthLogin, completeOAuthLogin } from '../controllers/oauthLogin.controller.js';
+import { forgotPassword, resetPassword } from '../controllers/passwordReset.controller.js';
 import { protect } from '../middlewares/auth.middleware.js';
 import { authLimiter, registerLimiter, sessionLimiter } from '../middlewares/rateLimit.middleware.js';
 
@@ -22,6 +23,8 @@ router.post('/login', authLimiter, login);
 // against the register limit).
 router.post('/oauth/complete', authLimiter, completeOAuthLogin);
 router.post('/oauth/:provider/start', startOAuthLogin);
+router.post('/forgot-password', authLimiter, forgotPassword);
+router.post('/reset-password', authLimiter, resetPassword);
 router.post('/logout', protect, logout);
 router.post('/logout-all', protect, sessionLimiter, logoutAll);
 router.post('/refresh', protect, sessionLimiter, refreshToken);

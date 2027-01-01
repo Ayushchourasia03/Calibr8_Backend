@@ -1,3 +1,5 @@
+import { getISTDateString } from "../services/streakService.js";
+
 export function getSuccessfulSubmissionActivity(submissions) {
   const activity = {};
 
@@ -13,7 +15,7 @@ export function getSuccessfulSubmissionActivity(submissions) {
     const date = new Date(submission.createdAt);
     if (Number.isNaN(date.getTime())) continue;
 
-    const day = date.toISOString().slice(0, 10);
+    const day = getISTDateString(date);
     activity[day] = (activity[day] || 0) + 1;
   }
 

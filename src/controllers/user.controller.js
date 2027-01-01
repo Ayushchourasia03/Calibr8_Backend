@@ -12,7 +12,7 @@ async function getActivitySummary(userId) {
   if (typeof prisma.$queryRaw === "function") {
     try {
       const dailyCounts = await prisma.$queryRaw`
-        SELECT TO_CHAR(DATE_TRUNC('day', "createdAt" AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day,
+        SELECT TO_CHAR("createdAt" + INTERVAL '330 minutes', 'YYYY-MM-DD') AS day, -- stored in UTC; days are IST
                COUNT(*)::int AS count
         FROM "submissions"
         WHERE "userId" = ${userId}

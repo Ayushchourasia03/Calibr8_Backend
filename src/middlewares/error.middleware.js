@@ -78,6 +78,16 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // A table this feature needs has not been created in this database yet
+  // (P2021; raw SQL reports Postgres code 42P01).
+  if (err.code === "P2021" || (err.code === "P2010" && /42P01/.test(`${err.meta?.code} ${err.message}`))) {
+    return res.status(503).json({
+      success: false,
+      code: "FEATURE_UNAVAILABLE",
+      message: "This is not available yet.",
+    });
+  }
+
   // Malformed input reaching a query (e.g. wrong type for a filter)
   if (err.name === "PrismaClientValidationError") {
     return res.status(400).json({

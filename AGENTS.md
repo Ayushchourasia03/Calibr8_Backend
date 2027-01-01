@@ -23,7 +23,7 @@ Calibr8 is a coding-practice platform. Its features:
 | Runtime | Node.js 22, ES modules (`"type": "module"`), npm |
 | HTTP | Express 5 (`req.body` is `undefined` when there is no body; the query parser is "simple") |
 | Database | PostgreSQL on Neon, through Prisma Client 6.16 with driver adapters (`@prisma/adapter-neon` over WebSocket when the URL contains `neon.tech`, otherwise `@prisma/adapter-pg`) |
-| Auth | Bearer JWT (HS256, `jsonwebtoken`), bcrypt (`bcryptjs`, cost 12) |
+| Auth | JWT (HS256, `jsonwebtoken`) in an HttpOnly cookie for the web app or a Bearer header for other clients (`utils/sessionCookie.js`), bcrypt (`bcryptjs`, cost 12) |
 | Code execution | External **CodeBox** service (Judge0-compatible API plus `/batches`, isolate sandbox). It is the only execution engine: no code ever runs locally. |
 | Other services | Google OAuth (sign-in) and GitHub OAuth (sign-in and profile linking). `lib/storage.js` (Cloudflare R2) exists but is unused. |
 | Scheduling | `node-cron` (IST timezone), `worker_threads` for the static complexity analyzer |
@@ -87,7 +87,7 @@ public/index.html      developer API console (served only in development/test or
 
 ```
 server.js startup: enforceEnvironment() (config/validateEnv.js; unsafe production settings exit 1)
-Client (Authorization: Bearer <jwt>)
+Client (session cookie + X-Calibr8-Client: web, or Authorization: Bearer <jwt>)
  → app.js: X-Request-Id → security headers → CORS allow-list → apiLimiter (/api, per IP)
           → express.json/urlencoded (1 MB)
           → morgan (only status ≥ 400; path only, never bodies) → [static console if enabled]
@@ -100,7 +100,7 @@ Client (Authorization: Bearer <jwt>)
 ```
 
 **Authentication flow.** `protect` does the following:
-1. Reads the `Bearer` header.
+1. Reads the `Bearer` header, or the session cookie (`requestToken` in `utils/sessionCookie.js`).
 2. Calls `verifyToken`, which accepts only HS256 with `iss=calibr8` and `aud=calibr8-api`, and requires `exp` (round 2).
 3. Checks the revocation list (`revoked_tokens` by `jti`, fails closed) and loads the user, in parallel.
 4. Rejects the token if the user is missing or if the token's `tv` claim differs from `users.tokenVersion`.
@@ -143,7 +143,8 @@ Client (Authorization: Bearer <jwt>)
   1. Write additive SQL.
   2. Run a drift check: `npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`. Prisma ignores partial indexes in this diff.
   3. Apply with `npx prisma db execute --file <sql>`, only with owner approval.
-- **Neon matches `schema.prisma` exactly since 2026-12-06** (empty drift diff). The unused `attempt_sessions` / `attempt_runs` tables (planned strict-mode telemetry, never referenced by any code; 1 test row) were dropped by `prisma/sql/2026-12-06_sync_drop_unused.sql`; their row is saved in `../db-backups/attempt_tables_2026-12-06.json`. Keep changing the schema through reviewed SQL from the drift diff rather than `db push`.
+- **Waiting for the owner:** `prisma/migrations/20270101000000_user_data_and_password_reset/migration.sql` (tables `user_documents`, `password_reset_tokens`, `problem_reports`). Until it is applied to Neon, the endpoints that need them answer 503 `FEATURE_UNAVAILABLE` and everything else works.
+- **Apart from that, Neon matches `schema.prisma` since 2026-12-06** (empty drift diff). The unused `attempt_sessions` / `attempt_runs` tables (planned strict-mode telemetry, never referenced by any code; 1 test row) were dropped by `prisma/sql/2026-12-06_sync_drop_unused.sql`; their row is saved in `../db-backups/attempt_tables_2026-12-06.json`. Keep changing the schema through reviewed SQL from the drift diff rather than `db push`.
 - **Key tables:**
   - `users`: profile, rating, score, coins, streak, `tokenVersion`, `lastLoginISTDate`. `passwordHash` is a bcrypt hash, or the marker `!oauth-only` (`NO_PASSWORD_HASH`) for accounts created with Google / GitHub; test with `hasUsablePassword()` from `utils/bcrypt.js`.
   - `submissions`: code, status, counts; `userId` nullable, cascade on delete.
@@ -223,6 +224,8 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
 | `PORT` / `APP_PORT` | – | Listen port (default 3000) |
 | `FRONTEND_URL` | ✔ | Comma-separated CORS allow-list; also the OAuth redirect target |
 | `BACKEND_URL` | prod | Public base URL, used to build the OAuth `redirect_uri` for linking and sign-in (503 `OAUTH_NOT_CONFIGURED` without it in production; `http://localhost:3000` elsewhere) |
+| `EMAIL_API_KEY`, `EMAIL_FROM`, `EMAIL_API_URL` | for password reset | Email provider in Resend's request format (`services/mailer.js`). Without them `forgot-password` answers 503 `EMAIL_NOT_CONFIGURED` |
+| `SESSION_COOKIE_SAMESITE` | – | `lax` (default), `strict` or `none` (site and API on unrelated domains; needs HTTPS) |
 | `TRUST_PROXY` | prod | Hop count, `true`/`false`, or an Express trust string. Must match the real proxy chain. |
 | `CODEBOX_URL`, `CODEBOX_TOKEN` | ✔ | Execution service URL and `X-Auth-Token` |
 | `CODEBOX_ALLOW_INSECURE_HTTP` | – | Allows `http://` to loopback (any environment) and to private addresses or Docker service names (outside production only). Plain HTTP to a public host is always refused. |
@@ -327,7 +330,7 @@ Destructive scripts (`reset-and-upload`, `bulk-push`, `seedProblems --update`, `
 - **In-process state:** limits, caches, judge admission and OAuth nonces exist per instance. Scheduled jobs are idempotent, so several instances are safe; set `ENABLE_CRON_JOBS=false` on all but one.
 - **Day boundaries use IST** (`Asia/Kolkata`, via `streakService.js`). Daily-problem rows are never updated after creation.
 - **Rewards derive only from a persisted ACCEPTED verdict,** and only on the first solve.
-- **Bearer tokens, no cookies,** so CSRF protection is not needed. CORS uses an exact-origin allow-list.
+- **The web app's session is an HttpOnly cookie.** Cookie-authenticated writes must carry `X-Calibr8-Client: web` (CSRF protection); answers that start a session go through `deliverSession`, and those that end one through `clearSession`. CORS uses an exact-origin allow-list.
 - **Schema is managed with `db push` plus additive SQL** (§4).
 - **Tunables are centralised** in `src/config/limits.js`. Read them with `readLimit(name)`; never parse `process.env` ad hoc for a limit. `src/config/validateEnv.js` validates them at startup.
 - **Judge fairness over raw throughput:** capacity is scheduled per CodeBox request, lightest user first; every evaluation has a total sandbox-time budget; costs count wall time. Slow or sleeping code is cut off (post-failure budget, evaluation budget), and it can hold a slot only for one bounded chunk. Fast failures are still judged across the whole tier, so `passedCount` keeps its meaning.
