@@ -3,6 +3,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { isTokenBlacklisted } from '../utils/tokenBlacklist.js';
 import { securityEvent } from '../utils/securityLog.js';
 import prisma from '../config/db.js';
+import { requestToken } from '../utils/sessionCookie.js';
 
 // Lean projection loaded on every authenticated request. Handlers that need
 // relations (topics, social accounts) load them explicitly, so we avoid two
@@ -25,12 +26,6 @@ const AUTH_USER_SELECT = {
   createdAt: true,
   updatedAt: true,
 };
-
-function extractBearerToken(req) {
-  const authHeader = req.headers.authorization;
-  if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) return null;
-  return authHeader.slice(7).trim() || null;
-}
 
 /**
  * Verifies the token and loads its user. Returns null for a valid token whose
@@ -68,13 +63,13 @@ async function authenticate(token) {
 
 /**
  * Middleware to protect routes.
- * Expects: Authorization: Bearer <token>
+ * Expects: Authorization: Bearer <token>, or the web client's session cookie
  * Attaches the user object to req.user, the token to req.token and the
  * verified claims to req.auth.
  */
 export const protect = async (req, res, next) => {
   try {
-    const token = extractBearerToken(req);
+    const token = requestToken(req);
     if (!token) {
       throw new ApiError(401, 'No token provided. Please log in.', 'UNAUTHORIZED');
     }
@@ -111,7 +106,7 @@ export const protect = async (req, res, next) => {
  */
 export const optionalAuth = async (req, res, next) => {
   try {
-    const token = extractBearerToken(req);
+    const token = requestToken(req);
     if (!token) return next();
 
     const { decoded, user, tokenVersion } = await authenticate(token);

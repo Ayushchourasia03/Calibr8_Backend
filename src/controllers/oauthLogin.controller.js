@@ -48,6 +48,7 @@ import {
   socialAccountFields,
 } from "../services/oauthProviders.js";
 import { accountRef, sessionResponse } from "./auth.controller.js";
+import { deliverSession } from "../utils/sessionCookie.js";
 
 // base64url SHA-256 is 43 characters; verifiers are 43-128 (RFC 7636).
 const CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -259,7 +260,7 @@ export const completeOAuthLogin = async (req, res, next) => {
 
     const created = Boolean(newUser);
     securityEvent(created ? "oauth_account_created" : "oauth_login", { req, provider: providerName, linked: linkedNow });
-    res.status(created ? 201 : 200).json(await sessionResponse(user, { isNewUser: created }));
+    res.status(created ? 201 : 200).json(deliverSession(req, res, await sessionResponse(user, { isNewUser: created })));
   } catch (err) {
     next(err);
   }

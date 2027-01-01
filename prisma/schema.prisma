@@ -51,6 +51,9 @@ model User {
   activeTheme      Theme?                   @relation("ActiveTheme", fields: [activeThemeId], references: [id])
   aiRecommendations AiRecommendation[]
   aiCalls            AiCallLog[]
+  documents          UserDocument[]
+  passwordResets     PasswordResetToken[]
+  problemReports     ProblemReport[]
 
   // Leaderboard indexes match its ORDER BY score DESC, createdAt, id exactly,
   // so a page is read straight from the index (no sort), and deep pages can
@@ -224,6 +227,7 @@ model Problem {
   isPublished Boolean @default(true)  // NEW: only published problems are recommended
 
   aiRecommendations AiRecommendation[]  // NEW back-relation
+  reports           ProblemReport[]
 
   @@index([dsaTopicId, difficulty])     // NEW: filter performance
   @@map("problems")
@@ -544,4 +548,48 @@ model AiCallLog {
   @@index([istDate])
   @@index([userId, istDate])
   @@map("ai_call_logs")
+}
+// Notes, editor drafts, finished lessons and study plan progress, one row per
+// item. value null = deleted (kept so other devices learn about it). revision
+// grows with every write and is the sync cursor.
+model UserDocument {
+  userId    String   @map("user_id")
+  kind      String
+  key       String
+  value     Json?
+  changedAt DateTime @map("changed_at")
+  revision  BigInt   @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, key])
+  @@index([userId, revision])
+  @@map("user_documents")
+}
+
+// One-time links from "Forgot password?". Only the SHA-256 of the token is stored.
+model PasswordResetToken {
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model ProblemReport {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  problemId String   @map("problem_id")
+  kind      String
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId, createdAt])
+  @@index([userId])
+  @@map("problem_reports")
 }

@@ -10,7 +10,8 @@ import {
   updateAcademicProfile,
 } from "../controllers/user.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
-import { sessionLimiter } from "../middlewares/rateLimit.middleware.js";
+import { exportLimiter, sessionLimiter, userDataLimiter } from "../middlewares/rateLimit.middleware.js";
+import { exportMyData, getUserData, putUserData } from "../controllers/userData.controller.js";
 import { deleteAccount } from "../controllers/auth.controller.js";
 
 const router = Router();
@@ -19,6 +20,9 @@ const router = Router();
 router.get("/me/overview", protect, getProfileOverview);
 router.get("/me", protect, getMe);
 router.get("/me/activity", protect, getMyActivity);
+router.get("/me/data", protect, userDataLimiter, getUserData);
+router.put("/me/data", protect, userDataLimiter, putUserData);
+router.get("/me/export", protect, exportLimiter, exportMyData);
 router.put("/me", protect, updateMe);
 router.patch("/me", protect, updateProfile);
 router.patch("/me/language", protect, updateLanguage);

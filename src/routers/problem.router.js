@@ -4,6 +4,7 @@ import {
   getProblemBySlug,
   getProblemStarterTemplate,
 } from "../controllers/problem.controller.js";
+import { getProblemHints, reportProblem } from "../controllers/problemHelp.controller.js";
 import { getProblemCompanies } from "../controllers/company.controller.js";
 import {
   runCode,
@@ -12,6 +13,7 @@ import {
 import { optionalAuth, protect } from "../middlewares/auth.middleware.js";
 import {
   inFlightLimiter,
+  reportLimiter,
   runLimiter,
   submitLimiter,
 } from "../middlewares/rateLimit.middleware.js";
@@ -26,6 +28,12 @@ router.get("/:slug", getProblemBySlug);
 
 // GET /api/problems/:slug/companies - companies whose interviews reported this problem
 router.get("/:slug/companies", getProblemCompanies);
+
+// GET /api/problems/:slug/hints - nudge, idea and approach for the problem's pattern
+router.get("/:slug/hints", getProblemHints);
+
+// POST /api/problems/:slug/report - tell us about a mistake in a problem
+router.post("/:slug/report", protect, reportLimiter, reportProblem);
 
 // GET /api/problems/:slug/starter or /template - fetch function template for selected language
 router.get("/:slug/starter", getProblemStarterTemplate);

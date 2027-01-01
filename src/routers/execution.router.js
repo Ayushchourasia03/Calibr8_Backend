@@ -4,6 +4,7 @@ import {
   runCode,
   submitSolution,
   getSubmissionStatus,
+  listMySubmissions,
   getComplexityAnalysis,
   getSubmissionComplexity,
 } from "../controllers/execution.controller.js";
@@ -29,6 +30,9 @@ router.post("/run", protect, runLimiter, inFlightLimiter, runCode);
 
 // POST /api/execution/submit - full multi-tier judging
 router.post("/submit", protect, submitLimiter, inFlightLimiter, submitSolution);
+
+// GET /api/execution/submissions - the caller's own submissions, newest first
+router.get("/submissions", protect, pollLimiter, listMySubmissions);
 
 // GET /api/execution/submissions/:id - poll submission status, verdict & complexity
 router.get("/submissions/:id", protect, pollLimiter, getSubmissionStatus);

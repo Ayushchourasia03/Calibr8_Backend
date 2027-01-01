@@ -4,6 +4,7 @@ import { clientIpKey } from "../utils/clientIp.js";
 import { readLimit } from "../config/limits.js";
 import { securityEvent } from "../utils/securityLog.js";
 import { verifyToken } from "../utils/jwt.js";
+import { requestToken } from "../utils/sessionCookie.js";
 
 // NOTE: counters live in this process. With several backend instances each
 // instance enforces its own budget, so put an edge/WAF rate limit in front of
@@ -137,10 +138,10 @@ const authenticatedIpApiLimiter = createRateLimiter({
 
 /** User id of a validly signed, unexpired session token on the request, else null (no database). */
 function signedSessionUserId(req) {
-  const header = req.headers?.authorization;
-  if (typeof header !== "string" || !header.startsWith("Bearer ") || header.length > 4096) return null;
+  const token = requestToken(req);
+  if (!token || token.length > 4096) return null;
   try {
-    const decoded = verifyToken(header.slice(7).trim());
+    const decoded = verifyToken(token);
     return typeof decoded?.id === "string" && decoded.id.length <= 64 ? decoded.id : null;
   } catch {
     return null;
@@ -261,6 +262,32 @@ export const sessionLimiter = createRateLimiter({
   keyGenerator: (req) => `session:${req.user?.id || clientIpKey(req)}`,
   message: "Too many session requests. Please try again in a few minutes.",
   code: "RATE_LIMITED",
+});
+
+/** Saving notes, drafts and progress: editors send changes every few seconds. */
+export const userDataLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  keyGenerator: (req) => `user-data:${req.user?.id || clientIpKey(req)}`,
+  name: "user_data",
+});
+
+/** Downloading the whole account is heavy, and nobody needs it often. */
+export const exportLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  keyGenerator: (req) => `export:${req.user?.id || clientIpKey(req)}`,
+  message: "You can download your data 5 times an hour. Please try again later.",
+  name: "export",
+});
+
+/** Problem reports per user. */
+export const reportLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req) => `report:${req.user?.id || clientIpKey(req)}`,
+  message: "You have sent several reports already. Please try again later.",
+  name: "report",
 });
 
 /**
