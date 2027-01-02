@@ -3,7 +3,17 @@
 // The daily-problem reward lives in dailyProblemService.js.
 
 import prisma from "../config/db.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import { getISTDateString, toISTDateString } from "./streakService.js";
+
+// Every new account starts with this many coins (users.coins default in
+// prisma/schema.prisma). Keep the two equal.
+export const STARTING_COINS = 100;
+
+/** Ledger row for a new account's starting balance, for a nested create. */
+export function signupBonusTransaction(now = new Date()) {
+  return { amount: STARTING_COINS, type: "SIGNUP_BONUS", istDate: getISTDateString(now), balanceAfter: STARTING_COINS };
+}
 
 function safeNumber(v, fallback = 0) {
   const n = Number(v);
@@ -121,7 +131,7 @@ export async function grantDailyLoginReward(userId) {
   } catch (err) {
     console.error(
       `[CoinService] Daily login reward error for user ${userId}:`,
-      err.message || err,
+      errorLabel(err),
     );
     return {
       coinsEarnedToday: 0,
@@ -168,8 +178,8 @@ export async function getBalance(userId) {
  * Returns audit log of coin transactions for user.
  */
 export async function getCoinHistory(userId, { limit = 20, offset = 0 } = {}) {
-  const take = Math.min(Math.max(Number(limit) || 20, 1), 50);
-  const skip = Math.max(Number(offset) || 0, 0);
+  const take = Math.min(Math.max(Math.trunc(Number(limit)) || 20, 1), 50);
+  const skip = Math.min(Math.max(Math.trunc(Number(offset)) || 0, 0), 1_000_000);
 
   // One extra row tells us whether another page exists, without a count query.
   const rows = await prisma.coinTransaction.findMany({
@@ -199,9 +209,10 @@ export async function getCoinsEarnedToday(
   istDate = getISTDateString(),
 ) {
   try {
-    // Only positive amounts count as "earned" (theme purchases are debits).
+    // Only positive amounts count as "earned" (theme purchases are debits);
+    // the starting balance of a new account is not earned.
     const result = await prisma.coinTransaction.aggregate({
-      where: { userId, istDate, amount: { gt: 0 } },
+      where: { userId, istDate, amount: { gt: 0 }, type: { not: "SIGNUP_BONUS" } },
       _sum: { amount: true },
     });
     return result?._sum?.amount || 0;

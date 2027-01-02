@@ -59,17 +59,11 @@ globalThis.fetch = async (input, options = {}) => {
             };
           }
 
-          // Return expected output based on testcase stdin for add-two-numbers
-          let stdout = "7 0 8";
-          if (stdin.includes("1 1\n0\n0") || stdin.startsWith("1 1")) {
-            stdout = "0";
-          } else if (stdin.includes("9 9 9 9 9 9 9")) {
-            stdout = "8 9 9 9 0 0 0 1";
-          } else if (stdin.includes("5 5\n5 5")) {
-            stdout = "0 1 1";
-          } else if (stdin.includes("1 2 3\n9")) {
-            stdout = "0 3 3";
-          }
+          // Solve add-two-numbers for whatever testcases the database holds:
+          // a line of lengths, then each number's digits, lowest digit first.
+          const [, a = "0", b = "0"] = stdin.split("\n");
+          const number = (line) => BigInt(line.trim().split(/\s+/).reverse().join("") || "0");
+          const stdout = [...String(number(a) + number(b))].reverse().join(" ");
 
           return {
             token,

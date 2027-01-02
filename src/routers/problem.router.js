@@ -17,6 +17,7 @@ import {
   runLimiter,
   submitLimiter,
 } from "../middlewares/rateLimit.middleware.js";
+import { idempotent } from "../middlewares/idempotency.middleware.js";
 
 const router = Router();
 
@@ -48,6 +49,7 @@ router.post("/:slug/run", protect, runLimiter, inFlightLimiter, runCode);
 router.post(
   "/:slug/submit",
   protect,
+  idempotent,
   submitLimiter,
   inFlightLimiter,
   submitSolution,

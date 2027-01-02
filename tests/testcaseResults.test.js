@@ -20,6 +20,8 @@ const results = publicTestResults([
     expected: "secret expected",
     actual: "secret actual",
     errorText: "secret diagnostics",
+    time: 12,
+    memory: 3456,
   },
 ]);
 
@@ -40,5 +42,8 @@ assert.equal("input" in results[1], false);
 assert.equal("expected" in results[1], false);
 assert.equal("actual" in results[1], false);
 assert.equal("errorText" in results[1], false);
+// AUDIT-030: per-case timing of hidden cases is not returned.
+assert.equal("time" in results[1], false);
+assert.equal("memory" in results[1], false);
 
 console.log("Testcase result visibility tests passed.");

@@ -8,6 +8,11 @@ import { GithubError } from './errors.js';
 import { newState, pkcePair, buildAuthorizeUrl, exchangeCode, identify, revokeGrant } from './oauth.js';
 import { encryptToken, decryptToken } from './tokenCrypto.js';
 import { fetchGithubProfile } from './fetchProfile.js';
+import { errorLabel } from '../utils/errorLabel.js';
+
+// How far a claimed account's next refresh moves before it is fetched; a
+// successful refresh then sets the real next time.
+const CLAIM_LEASE_MS = 30 * 60_000;
 
 export function createGithubService({ cfg, store, now = () => Date.now(), log = console }) {
   // ---------- step 1: send the browser to GitHub ----------
@@ -114,7 +119,7 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
     try {
       await refresh(userId);
     } catch (e) {
-      log.warn?.(`[github] first fetch failed for user ${userId}: ${e.code || e.message}`);
+      log.warn?.(`[github] first fetch failed for user ${userId}: ${e instanceof GithubError ? e.code : errorLabel(e)}`);
     }
     return { userId, outcome, login: gh.login, next: saved.next || null };
   }
@@ -143,6 +148,18 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
     }
   }
 
+  // The stored token, or null when it cannot be read (TOKEN_ENCRYPTION_KEY was
+  // changed, or the row is damaged). The row is left alone: restoring the key repairs it.
+  function readToken(acc) {
+    if (!acc.tokenValid || !acc.tokenEnc) return null;
+    try {
+      return decryptToken(acc.tokenEnc, cfg.tokenKey);
+    } catch {
+      log.warn?.(`[github] stored token of user ${acc.userId} cannot be decrypted`);
+      return null;
+    }
+  }
+
   // ---------- refresh: pull the latest data ----------
   async function refresh(userId, { manual = false } = {}) {
     const acc = await store.findGithubByUserId(userId);
@@ -162,7 +179,8 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
     }
 
     // Prefer the user's own token (their own 5,000/h budget); fall back to the server token.
-    const userToken = acc.tokenValid && acc.tokenEnc ? decryptToken(acc.tokenEnc, cfg.tokenKey) : null;
+    // Without either, the failure below still moves the account to a later run.
+    const userToken = readToken(acc);
     const attempt = async (token) => fetchGithubProfile(acc.nodeId, token, { now: now() });
 
     let profile;
@@ -204,14 +222,27 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
   }
 
   // ---------- cron: refresh every account that is due ----------
-  async function refreshDue({ limit = 50 } = {}) {
-    const due = await store.listDueGithub(now(), limit);
+  // Accounts are taken in pages until none is due or the time budget is used,
+  // so one run keeps up with many accounts. A store with claimDueGithub moves
+  // the claimed accounts' next refresh forward first (SKIP LOCKED), so several
+  // instances never refresh the same account; a failed refresh keeps that lease
+  // as its retry delay.
+  async function refreshDue({ limit = 50, budgetMs = 0 } = {}) {
+    const started = now();
     const result = { ok: 0, failed: 0 };
-    for (const acc of due) { // one at a time: gentle on GitHub
-      try { await refresh(acc.userId); result.ok++; }
-      catch (e) { result.failed++; log.warn?.(`[github] refresh ${acc.login}: ${e.code || e.message}`); }
+    const seen = new Set();
+    for (;;) {
+      const due = store.claimDueGithub
+        ? await store.claimDueGithub(now(), limit, CLAIM_LEASE_MS)
+        : await store.listDueGithub(now(), limit);
+      const fresh = due.filter((acc) => !seen.has(acc.userId));
+      for (const acc of fresh) { // one at a time: gentle on GitHub
+        seen.add(acc.userId);
+        try { await refresh(acc.userId); result.ok++; }
+        catch (e) { result.failed++; log.warn?.(`[github] refresh for user ${acc.userId}: ${e instanceof GithubError ? e.code : errorLabel(e)}`); }
+      }
+      if (fresh.length < limit || !budgetMs || now() - started >= budgetMs) return result;
     }
-    return result;
   }
 
   // ---------- unlink ----------
@@ -224,9 +255,21 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
       throw new GithubError('CANNOT_UNLINK_ONLY_LOGIN',
         'GitHub is your only way to sign in. Add an email login first.');
     }
-    if (acc.tokenValid && acc.tokenEnc) await revokeGrant(cfg, decryptToken(acc.tokenEnc, cfg.tokenKey));
+    const token = readToken(acc);
+    if (token) await revokeGrant(cfg, token);
     await store.deleteGithubByUserId(userId);
     return { unlinked: true };
+  }
+
+  // ---------- account deletion ----------
+  // Reads the token while the row still exists and returns the function that
+  // revokes Calibr8's access at GitHub, to be called once the account is gone.
+  async function prepareRevocation(userId) {
+    const acc = await store.findGithubByUserId(userId);
+    const token = acc ? readToken(acc) : null;
+    return async () => {
+      if (token) await revokeGrant(cfg, token);
+    };
   }
 
   async function getForUser(userId) {
@@ -234,7 +277,7 @@ export function createGithubService({ cfg, store, now = () => Date.now(), log = 
     return acc ? publicView(acc) : null;
   }
 
-  return { startAuth, takeAuthState, handleCallback, finishAuth, refresh, refreshDue, unlink, getForUser };
+  return { startAuth, takeAuthState, handleCallback, finishAuth, refresh, refreshDue, unlink, prepareRevocation, getForUser };
 }
 
 // What the frontend may see. Never includes the token.

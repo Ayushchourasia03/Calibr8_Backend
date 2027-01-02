@@ -20,6 +20,7 @@ const MAX_TRACKED_KEYS = 100_000;
  * @param {function} options.keyGenerator - Generates a key for grouping (e.g. IP or userId)
  * @param {string} [options.message] - Custom message on rate limit exceed
  * @param {string} [options.code] - Custom error code
+ * @param {function} [options.refund] - (status) => true when a request with that response status should not count
  */
 export function createRateLimiter(options) {
   const {
@@ -29,6 +30,7 @@ export function createRateLimiter(options) {
     message = "Too many requests. Please wait a moment before trying again.",
     code = "RATE_LIMITED",
     name = "rate_limit",
+    refund = null,
   } = options;
 
   const hits = new Map();
@@ -80,22 +82,54 @@ export function createRateLimiter(options) {
       );
     }
 
+    // Counted first and given back afterwards, so a burst of parallel requests cannot slip past the limit.
+    if (refund) {
+      res.once("finish", () => {
+        if (refund(res.statusCode)) record.count -= 1;
+      });
+    }
+
     next();
   };
 }
 
 /**
- * Per-IP rate limiter for auth endpoints (register, login)
- * 30 attempts per 15 minutes per IP (IPv6: per /64).
+ * Ceiling for sign-in and sign-up requests per IP (IPv6: per /64), successful
+ * or not: bounds the password hashing one address can ask for.
  */
 export const authLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: readLimit("AUTH_RATE_LIMIT_MAX"),
   keyGenerator: (req) => `auth:${clientIpKey(req)}`,
   message:
     "Too many login or registration attempts. Please try again in a few minutes.",
   code: "AUTH_RATE_LIMITED",
   name: "auth",
+});
+
+/**
+ * Failed sign-ins per IP, over all accounts (password guessing and credential
+ * stuffing). Successful ones are given back, so a whole class signing in from
+ * one campus address is not locked out.
+ */
+export const loginFailureLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: readLimit("LOGIN_FAILURE_RATE_LIMIT_MAX"),
+  keyGenerator: (req) => `login-failure:${clientIpKey(req)}`,
+  message: "Too many failed login attempts. Please try again in a few minutes.",
+  code: "AUTH_RATE_LIMITED",
+  name: "login_failure",
+  refund: (status) => status < 400 || status >= 500,
+});
+
+/** Forgot-password and reset-password per IP, apart from sign-in traffic. */
+export const passwordResetLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: readLimit("PASSWORD_RESET_RATE_LIMIT_MAX"),
+  keyGenerator: (req) => `password-reset:${clientIpKey(req)}`,
+  message: "Too many password reset requests. Please try again in a few minutes.",
+  code: "AUTH_RATE_LIMITED",
+  name: "password_reset",
 });
 
 /**
@@ -198,6 +232,12 @@ export const oauthCallbackLimiter = createRateLimiter({
  */
 const LOGIN_FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_FAILURE_MAX = 10;
+// AUDIT-029: failures for one account over ALL addresses. Guessing spread
+// over many addresses used to have no account-wide limit. Once reached, an
+// address that has already failed for this account is refused; an address
+// with no failure (the owner on their own network) can still sign in.
+const ACCOUNT_FAILURE_WINDOW_MS = 60 * 60 * 1000;
+const accountWideKey = (email) => `${accountKey(email)}|*`;
 const loginFailures = new Map(); // `${email}|${ipKey}` -> { count, resetTime }
 setInterval(() => {
   const now = Date.now();
@@ -216,6 +256,19 @@ function loginThrottleKey(email, ipKey = "default") {
 
 export function assertLoginAllowed(email, ipKey = "default") {
   const record = loginFailures.get(loginThrottleKey(email, ipKey));
+  const live = (r) => r && Date.now() <= r.resetTime;
+  const accountWide = loginFailures.get(accountWideKey(email));
+  const accountLocked =
+    live(accountWide) && accountWide.count >= readLimit("ACCOUNT_LOGIN_FAILURE_MAX") && live(record) && record.count > 0;
+  if (accountLocked) {
+    securityEvent("login_locked", { account: accountKey(email), ip: ipKey, scope: "account" });
+    throw new ApiError(
+      429,
+      "Too many failed login attempts for this account. Please try again later.",
+      "ACCOUNT_LOGIN_LOCKED",
+      { retryAfterSeconds: Math.ceil((accountWide.resetTime - Date.now()) / 1000) },
+    );
+  }
   if (record && Date.now() <= record.resetTime && record.count >= LOGIN_FAILURE_MAX) {
     const retryAfterSeconds = Math.ceil((record.resetTime - Date.now()) / 1000);
     securityEvent("login_locked", { account: accountKey(email), ip: ipKey });
@@ -229,17 +282,20 @@ export function assertLoginAllowed(email, ipKey = "default") {
 }
 
 export function recordFailedLogin(email, ipKey = "default") {
-  const key = loginThrottleKey(email, ipKey);
   const now = Date.now();
-  let record = loginFailures.get(key);
-  if (!record || now > record.resetTime) {
-    if (!record && loginFailures.size >= MAX_TRACKED_KEYS) {
-      loginFailures.delete(loginFailures.keys().next().value);
+  const bump = (key, windowMs) => {
+    let record = loginFailures.get(key);
+    if (!record || now > record.resetTime) {
+      if (!record && loginFailures.size >= MAX_TRACKED_KEYS) {
+        loginFailures.delete(loginFailures.keys().next().value);
+      }
+      record = { count: 0, resetTime: now + windowMs };
+      loginFailures.set(key, record);
     }
-    record = { count: 0, resetTime: now + LOGIN_FAILURE_WINDOW_MS };
-    loginFailures.set(key, record);
-  }
-  record.count += 1;
+    record.count += 1;
+  };
+  bump(loginThrottleKey(email, ipKey), LOGIN_FAILURE_WINDOW_MS);
+  bump(accountWideKey(email), ACCOUNT_FAILURE_WINDOW_MS);
 }
 
 export function clearFailedLogins(email, ipKey = null) {
@@ -314,6 +370,15 @@ export const submitLimiter = createRateLimiter({
   message:
     "Submission rate limit exceeded. You can submit at most 6 times per minute.",
   code: "RATE_LIMITED",
+});
+
+/** Quiz answers per user: apart from code submissions, so a quiz never blocks a Submit. */
+export const quizLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 6,
+  keyGenerator: (req) => `quiz:${req.user?.id || clientIpKey(req)}`,
+  message: "You can check at most 6 quizzes per minute.",
+  name: "quiz",
 });
 
 /**

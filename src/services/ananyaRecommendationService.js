@@ -224,6 +224,12 @@ async function reserveCall(db, { userId, istDate, attempt, config }) {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ananya_ai_daily_call_limit'), hashtext(${istDate})) IS NULL AS locked`;
     const count = await tx.aiCallLog.count({ where: { istDate } });
     if (count >= config.dailyCallLimit) return null;
+    // Failed calls count too: while the provider is down, one learner who keeps
+    // asking must not use up everyone's calls for the day.
+    if (config.userDailyCallLimit !== undefined) {
+      const own = await tx.aiCallLog.count({ where: { userId, istDate } });
+      if (own >= config.userDailyCallLimit) return null;
+    }
     const row = await tx.aiCallLog.create({
       data: {
         userId,

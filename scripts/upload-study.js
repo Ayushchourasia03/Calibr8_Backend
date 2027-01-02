@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
+import { requireDestructiveConfirmation } from "./lib/dbGuard.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -60,6 +61,8 @@ function getNameFromSlug(slug) {
 }
 
 async function main() {
+  // Changed topics have their MCQs deleted and written again.
+  requireDestructiveConfirmation("sync study material (replaces the MCQs of changed topics)");
   console.log(`🚀 Starting Full Sync from: ${STUDY_DIR}\n`);
 
   if (!fs.existsSync(STUDY_DIR)) {

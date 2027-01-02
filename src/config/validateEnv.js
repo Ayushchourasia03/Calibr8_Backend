@@ -87,6 +87,27 @@ export function validateEnvironment(env = process.env) {
     }
   }
 
+  // Without these, production fell back to localhost addresses: reset emails
+  // linked to http://localhost:5173 and sign-in callbacks pointed nowhere.
+  if (production) {
+    if (!env.DATABASE_URL?.trim()) fatal.push("DATABASE_URL is not set: every request that needs the database would fail.");
+    for (const name of ["FRONTEND_URL", "BACKEND_URL"]) {
+      const value = String(env[name] || "").split(",")[0].trim();
+      if (!value) {
+        fatal.push(`${name} is not set. Links in emails and sign-in redirects would point to localhost.`);
+        continue;
+      }
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:" && !isLoopbackHost(url.hostname)) {
+          fatal.push(`${name} must use https:// in production.`);
+        }
+      } catch {
+        fatal.push(`${name} is not a valid URL.`);
+      }
+    }
+  }
+
   if (production && env.SERVE_API_CONSOLE === "true") {
     warnings.push("SERVE_API_CONSOLE=true serves the developer API console in production.");
   }

@@ -13,6 +13,7 @@
 //       so the selector assigns those days instead. Dry run by default.
 
 import prisma from "../src/config/db.js";
+import { requireDestructiveConfirmation } from "./lib/dbGuard.js";
 import { ensureUpcomingDailyProblems } from "../src/services/dailyProblemService.js";
 import { getISTDateString, addDaysToISTDate } from "../src/services/streakService.js";
 
@@ -81,6 +82,7 @@ async function pruneFuture(apply) {
     console.log(`\n${rows.length} row(s) would be deleted. Re-run with --apply to delete them.`);
     return;
   }
+  requireDestructiveConfirmation(`delete ${rows.length} future daily problem row(s)`);
   const { count } = await prisma.dailyProblem.deleteMany({ where });
   console.log(`\nDeleted ${count} row(s).`);
 }

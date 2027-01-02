@@ -15,6 +15,7 @@
 // does not poll the database.
 
 import prisma from "../config/db.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import { normalizeLanguage } from "../utils/codeBuilder.js";
 import { getProfilingConfig, runComplexityProfile, ProfilingError } from "./profiler.js";
 import { getProfileDefinition, isProfilingSupported } from "./registry.js";
@@ -105,7 +106,7 @@ export async function enqueueComplexityProfile({ submissionId, problemSlug, lang
     kick();
     return { status: "PENDING" };
   } catch (err) {
-    console.error("[Complexity Profiling] Could not enqueue:", err.message);
+    console.error("[Complexity Profiling] Could not enqueue:", errorLabel(err));
     return { status: "UNAVAILABLE", reason: "Profiling could not be scheduled." };
   }
 }
@@ -160,7 +161,7 @@ export function kick() {
         }
         state.running++;
         processJob(job, store)
-          .catch((err) => console.error("[Complexity Profiling] Job error:", err?.message || err))
+          .catch((err) => console.error("[Complexity Profiling] Job error:", errorLabel(err)))
           .finally(() => {
             state.running--;
             kick();
@@ -168,7 +169,7 @@ export function kick() {
       }
     } catch (err) {
       // Database unavailable: try again later.
-      console.error("[Complexity Profiling] Queue error:", err.message);
+      console.error("[Complexity Profiling] Queue error:", errorLabel(err));
       if (!state.wakeTimer) {
         state.wakeTimer = setTimeout(() => {
           state.wakeTimer = null;
@@ -326,6 +327,6 @@ async function recoverStaleJobs(config) {
       console.log(`[Complexity Profiling] Recovered ${requeued.count} job(s), failed ${failed.count} stale job(s).`);
     }
   } catch (err) {
-    console.error("[Complexity Profiling] Stale-job recovery failed:", err.message);
+    console.error("[Complexity Profiling] Stale-job recovery failed:", errorLabel(err));
   }
 }

@@ -49,6 +49,7 @@ import {
 } from "../services/oauthProviders.js";
 import { accountRef, sessionResponse } from "./auth.controller.js";
 import { deliverSession } from "../utils/sessionCookie.js";
+import { signupBonusTransaction } from "../services/coinService.js";
 
 // base64url SHA-256 is 43 characters; verifiers are 43-128 (RFC 7636).
 const CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -223,6 +224,8 @@ export const completeOAuthLogin = async (req, res, next) => {
             name: newUser.name,
             passwordHash: NO_PASSWORD_HASH,
             socialAccounts: { create: { provider: providerName, ...accountFields } },
+            // Ledger row for the starting balance (AUDIT-045).
+            coinTransactions: { create: signupBonusTransaction() },
           },
           select: { id: true },
         });

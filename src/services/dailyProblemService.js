@@ -24,6 +24,7 @@
 import cron from "node-cron";
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import {
   getISTDateString,
   isISTDateString,
@@ -110,7 +111,8 @@ async function chooseProblemFor(istDate) {
   const [eligible, counts, nearby] = await Promise.all([
     // A problem without testcases cannot be judged, so it cannot be solved.
     prisma.problem.findMany({
-      where: { testcases: { some: {} } },
+      // Unpublished problems are hidden from learners, so never the daily problem.
+      where: { isPublished: true, testcases: { some: {} } },
       select: { id: true },
       orderBy: { problemNumber: "asc" },
     }),
@@ -381,7 +383,7 @@ export async function recordDailyProblemCompletion({ userId, problemId, submissi
     if (err?.code === "P2002") return notGranted("ALREADY_COMPLETED");
     // P2003 / P2025: the user no longer exists.
     if (err?.code === "P2003" || err?.code === "P2025") return notGranted("USER_NOT_FOUND");
-    console.error(`[DailyProblem] Completion failed for user ${userId}:`, err?.message || err);
+    console.error(`[DailyProblem] Completion failed for user ${userId}:`, errorLabel(err));
     return notGranted("ERROR");
   }
 }
@@ -401,6 +403,10 @@ export async function resetBrokenStreaks(now = new Date()) {
     where: {
       streak: { gt: 0 },
       OR: [{ lastStreakDate: null }, { lastStreakDate: { lt: startOfISTDay(yesterday) } }],
+      // A submission made yesterday may still be judged after midnight; its
+      // verdict counts for yesterday. Leave those users for the later run
+      // (STREAK_DECAY_RETRY_CRON), when the verdict is known.
+      NOT: { submissions: { some: { status: "PROCESSING", createdAt: { gte: startOfISTDay(yesterday) } } } },
     },
     data: { streak: 0 },
   });
@@ -417,7 +423,7 @@ async function runAssignmentJob() {
   try {
     await ensureUpcomingDailyProblems();
   } catch (err) {
-    console.error("[DailyProblem] Assignment job failed:", err?.message || err);
+    console.error("[DailyProblem] Assignment job failed:", errorLabel(err));
   }
 }
 
@@ -426,7 +432,7 @@ async function runStreakDecayJob() {
     const count = await resetBrokenStreaks();
     if (count > 0) console.log(`[DailyProblem] Reset ${count} broken streak(s)`);
   } catch (err) {
-    console.error("[DailyProblem] Streak decay job failed:", err?.message || err);
+    console.error("[DailyProblem] Streak decay job failed:", errorLabel(err));
   }
 }
 
@@ -459,8 +465,15 @@ export function startDailyProblemScheduler() {
       timezone: IST_TIMEZONE,
       noOverlap: true,
     }),
+    // Users skipped at 00:05 because a submission was still being judged.
+    // Judging ends or is marked abandoned well before this (STALE_PROCESSING_MS).
+    cron.schedule("35 0 * * *", runStreakDecayJob, {
+      name: "daily-problem-streak-decay-retry",
+      timezone: IST_TIMEZONE,
+      noOverlap: true,
+    }),
   ];
-  console.log("⏰ [DailyProblem] Scheduler started (assignment hourly, streak decay 00:05 IST)");
+  console.log("⏰ [DailyProblem] Scheduler started (assignment hourly, streak decay 00:05 and 00:35 IST)");
 }
 
 export function stopDailyProblemScheduler() {

@@ -1,0 +1,37 @@
+name: CI
+
+# Checks every push and pull request without touching any real service: the
+# database URL points nowhere and CodeBox is not configured, so only tests
+# that fake both run here (npm run test:offline). The integration suites
+# (npm test) use the real database and CodeBox and are run by hand.
+#
+# Actions are pinned to commit SHAs (the tag is in the comment).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgresql://offline:offline@127.0.0.1:1/offline
+      ENABLE_CRON_JOBS: "false"
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:offline
+      # Report known vulnerabilities; fail only on critical ones (the open
+      # high advisories are in the Prisma CLI chain, see the audit report).
+      - run: npm audit --omit=dev --audit-level=critical

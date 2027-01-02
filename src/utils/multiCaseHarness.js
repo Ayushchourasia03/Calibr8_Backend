@@ -405,6 +405,15 @@ const LIBC_PAREN_DECLARATOR = new RegExp(`\\(\\s*(?:${LIBC_NAMES})\\s*\\)\\s*\\(
 //   ';', an operator or '{':  ssize_t write(a, b, c) int a; ... { ... }
 // Bounded repeats keep this linear on 64 KB adversarial input (AGENTS §12).
 const LIBC_KNR_DEFINITION = new RegExp(`\\b(?:${LIBC_NAMES})\\s{0,64}\\([^(){};]{0,256}\\)\\s{0,64}[A-Za-z_][\\w\\s*&,]{0,256}?;`);
+// AUDIT-005: recognising every way C and C++ can define one of these functions
+// cannot be done reliably with patterns. Fail closed instead: if the user's
+// code (comments and literals removed, no macros allowed) mentions any of
+// these names at all, as a call, a member, a variable or a definition, the
+// submission is judged on the batch path. That path never runs the harness,
+// so it costs speed only, never a verdict. Identifiers cannot be spelled any
+// other way here: macros, universal character names and trigraphs are
+// refused before this check.
+const LIBC_NAME_TOKEN = new RegExp(`(?<![A-Za-z0-9_$])(?:${LIBC_NAMES})(?![A-Za-z0-9_$])`);
 
 /**
  * Strips C/C++ comments and optionally string/char/raw-string literals so
@@ -613,6 +622,7 @@ export function isHarnessSafeUserCode(userCode) {
     /\.(?:pre)?init_array|\.ctors\b/,
   ];
   if (forbidden.some((pattern) => pattern.test(codeOnly))) return false;
+  if (LIBC_NAME_TOKEN.test(codeOnly)) return false;
   if (LIBC_PAREN_DECLARATOR.test(codeOnly) || LIBC_KNR_DEFINITION.test(codeOnly)) return false;
   return !hasLibcDefinition(codeOnly);
 }

@@ -20,6 +20,18 @@ const workers = []; // { worker, job }
 const queue = []; // { options, resolve, timeoutMs }
 let nextId = 1;
 let closed = false;
+// Workers that die right after starting (a broken install, a missing file)
+// would otherwise be replaced in a tight loop that burns a CPU core.
+const EARLY_CRASH_MS = 5_000;
+const MAX_RESPAWN_DELAY_MS = 60_000;
+let earlyCrashes = 0;
+let respawnAt = 0;
+let respawnTimer = null;
+
+/** Delay before the next worker after `crashes` early crashes in a row: 0, then 1 s doubling to 60 s. */
+export function respawnDelayMs(crashes) {
+  return crashes <= 1 ? 0 : Math.min(MAX_RESPAWN_DELAY_MS, 500 * 2 ** (crashes - 1));
+}
 
 function unknown(reason) {
   return {
@@ -41,10 +53,14 @@ function spawn() {
       resourceLimits: { maxOldGenerationSizeMb: heapMb, maxYoungGenerationSizeMb: Math.max(16, Math.floor(heapMb / 8)) },
     }),
     job: null,
+    spawnedAt: Date.now(),
+    served: 0,
   };
   slot.worker.on("message", ({ id, result, error }) => {
     const job = slot.job;
     if (!job || job.id !== id) return;
+    slot.served++;
+    earlyCrashes = 0;
     finish(slot, error ? unknown(`Analyzer error: ${error}`) : result);
   });
   slot.worker.on("error", () => replace(slot, "Analyzer worker crashed"));
@@ -60,15 +76,31 @@ function replace(slot, reason) {
   const index = workers.indexOf(slot);
   if (index < 0) return; // already replaced
   workers.splice(index, 1);
+  // A worker killed by the input it was analyzing (out of memory) is not a broken worker.
+  const idleCrash = !slot.job;
   if (slot.job) {
     clearTimeout(slot.job.timer);
     slot.job.resolve(unknown(reason));
     slot.job = null;
   }
-  if (!closed) {
+  if (closed) return;
+  earlyCrashes = idleCrash && slot.served === 0 && Date.now() - slot.spawnedAt < EARLY_CRASH_MS ? earlyCrashes + 1 : 0;
+  const delay = respawnDelayMs(earlyCrashes);
+  if (delay === 0) {
     spawn();
     pump();
+    return;
   }
+  // Back off. Waiting jobs get "unknown" now instead of waiting for a worker
+  // that may not come (analysis is optional).
+  respawnAt = Date.now() + delay;
+  if (workers.length === 0) for (const job of queue.splice(0)) job.resolve(unknown(reason));
+  clearTimeout(respawnTimer);
+  respawnTimer = setTimeout(() => {
+    respawnTimer = null;
+    pump();
+  }, delay);
+  respawnTimer.unref?.();
 }
 
 function finish(slot, result) {
@@ -83,7 +115,7 @@ function finish(slot, result) {
 function pump() {
   if (closed) return;
   const { size } = settings();
-  while (workers.length < size) spawn();
+  if (Date.now() >= respawnAt) while (workers.length < size) spawn();
   for (const slot of workers) {
     if (slot.job || queue.length === 0) continue;
     const job = queue.shift();
@@ -124,6 +156,9 @@ export function analyzeComplexitySafe(options, { timeoutMs } = {}) {
   if (queue.length >= cfg.maxQueue) {
     return Promise.resolve(unknown("Analyzer is busy"));
   }
+  if (workers.length === 0 && Date.now() < respawnAt) {
+    return Promise.resolve(unknown("Analyzer is restarting"));
+  }
   // Only plain data crosses the thread boundary.
   const plain = {
     code,
@@ -146,6 +181,8 @@ export function analyzeComplexitySafe(options, { timeoutMs } = {}) {
 /** Stops all workers (graceful shutdown and tests). */
 export async function closeComplexityPool() {
   closed = true;
+  clearTimeout(respawnTimer);
+  respawnTimer = null;
   for (const job of queue.splice(0)) job.resolve(unknown("Shutting down"));
   await Promise.all(
     workers.splice(0).map((slot) => {

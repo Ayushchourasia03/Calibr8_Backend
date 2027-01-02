@@ -6,18 +6,29 @@ import {
   startDailyProblemScheduler,
   stopDailyProblemScheduler,
 } from "./services/dailyProblemService.js";
-import { purgeExpiredRevokedTokens } from "./utils/tokenBlacklist.js";
+import { purgeExpiredOneTimeRows, purgeExpiredRevokedTokens } from "./utils/tokenBlacklist.js";
 import { getCodeboxUrl } from "./utils/codeboxClient.js";
 import { startProfilingWorker, stopProfilingWorker } from "./profiling/profilingQueue.js";
 import { closeComplexityPool } from "./services/complexityPool.js";
 import { closePasswordPool } from "./services/passwordPool.js";
 import { enforceEnvironment } from "./config/validateEnv.js";
 import { readLimit } from "./config/limits.js";
+import { errorLabel } from "./utils/errorLabel.js";
 import {
   drainEvaluations,
   recoverStaleSubmissions,
+  recoverSubmissionsFromEarlierProcess,
+  staleSweepNeeded,
 } from "./controllers/execution.controller.js";
 import { githubIntegration } from "./github/integration.js";
+import { reconcileMissedRewards } from "./utils/rewardReconciliation.js";
+
+const PROCESS_STARTED_AT = Date.now();
+// Longer than a graceful shutdown waits for running evaluations (25 s), so the
+// previous process has exited before its rows are recovered.
+const STARTUP_RECOVERY_DELAY_MS = 60_000;
+// One scheduled GitHub run refreshes due profiles page by page for at most this long.
+const GITHUB_REFRESH_BUDGET_MS = 10 * 60_000;
 
 // PORT is what hosting platforms inject (and what .env / README use);
 // APP_PORT is accepted as an alternative.
@@ -26,14 +37,16 @@ const PORT = Number(process.env.PORT || process.env.APP_PORT) || 3000;
 let server;
 let purgeTimer;
 let staleTimer;
+let startupRecoveryTimer;
 let githubRefreshTimer;
+let githubRefreshRunning = false;
 let shuttingDown = false;
 
 process.on("unhandledRejection", (reason) => {
-  console.error("[Process] Unhandled promise rejection:", reason?.stack || reason);
+  console.error("[Process] Unhandled promise rejection:", errorLabel(reason, { stack: true }));
 });
 process.on("uncaughtException", (error) => {
-  console.error("[Process] Uncaught exception, shutting down:", error?.stack || error);
+  console.error("[Process] Uncaught exception, shutting down:", errorLabel(error, { stack: true }));
   // Non-zero even if the loop drains on its own or a shutdown is already running.
   process.exitCode = 1;
   setTimeout(() => process.exit(1), 5000).unref();
@@ -98,10 +111,10 @@ async function startServer() {
       console.log("✅ Connected to database");
     } catch (error) {
       if (process.env.NODE_ENV === "production") {
-        console.error("❌ Fatal database connection error in production:", error.message);
+        console.error("❌ Fatal database connection error in production:", errorLabel(error));
         process.exit(1);
       }
-      console.warn("⚠ Database connection warning:", error.message);
+      console.warn("⚠ Database connection warning:", errorLabel(error));
     }
   } else {
     console.warn(
@@ -114,24 +127,45 @@ async function startServer() {
     startDailyProblemScheduler();
     purgeTimer = setInterval(() => {
       purgeExpiredRevokedTokens().catch(() => {});
+      purgeExpiredOneTimeRows().catch((err) => console.warn("[Cleanup] Expired rows were not deleted:", errorLabel(err)));
     }, 60 * 60 * 1000);
     purgeTimer.unref?.();
-    // Submissions left PROCESSING by a crashed/restarted process.
+    // Submissions left PROCESSING by a crashed/restarted process, and rewards
+    // such a process did not get to write (AUDIT-012, AUDIT-013).
+    const reconcile = () => reconcileMissedRewards().catch((err) => console.error("[Reward reconciliation] failed:", errorLabel(err)));
     recoverStaleSubmissions().catch(() => {});
+    if (process.env.JUDGE_SINGLE_INSTANCE !== "false") {
+      startupRecoveryTimer = setTimeout(() => {
+        recoverSubmissionsFromEarlierProcess(PROCESS_STARTED_AT).then(reconcile);
+      }, STARTUP_RECOVERY_DELAY_MS);
+      startupRecoveryTimer.unref?.();
+    } else {
+      reconcile();
+    }
+    // Only while judging is going on (or other instances may leave rows):
+    // an idle backend then does not keep Neon's compute awake (AUDIT-043).
     staleTimer = setInterval(() => {
+      if (!staleSweepNeeded()) return;
       recoverStaleSubmissions().catch(() => {});
+      reconcile();
     }, 5 * 60 * 1000);
     staleTimer.unref?.();
-    if (githubIntegration) {
+    if (githubIntegration && process.env.ENABLE_CRON_JOBS !== "false") {
       githubRefreshTimer = setInterval(() => {
-        githubIntegration.service.refreshDue().catch((err) =>
-          console.error("[github] Scheduled profile refresh failed:", err.message),
-        );
-      }, 10 * 60 * 1000);
+        // A run can take longer than the interval: never two runs at once.
+        if (githubRefreshRunning) return;
+        githubRefreshRunning = true;
+        githubIntegration.service
+          .refreshDue({ budgetMs: GITHUB_REFRESH_BUDGET_MS })
+          .catch((err) => console.error("[github] Scheduled profile refresh failed:", errorLabel(err)))
+          .finally(() => {
+            githubRefreshRunning = false;
+          });
+      }, readLimit("GITHUB_REFRESH_INTERVAL_MS"));
       githubRefreshTimer.unref?.();
     }
     // Background complexity profiling (no-op unless COMPLEXITY_PROFILING_ENABLED).
-    startProfilingWorker().catch((err) => console.error("Profiling worker failed to start:", err.message));
+    startProfilingWorker().catch((err) => console.error("Profiling worker failed to start:", errorLabel(err)));
     await checkCodeboxEngine();
   });
   // Keep idle connections open longer than typical load-balancer idle
@@ -162,6 +196,7 @@ async function shutdown(signal, exitCode = 0) {
   stopProfilingWorker();
   if (purgeTimer) clearInterval(purgeTimer);
   if (staleTimer) clearInterval(staleTimer);
+  if (startupRecoveryTimer) clearTimeout(startupRecoveryTimer);
   if (githubRefreshTimer) clearInterval(githubRefreshTimer);
 
   // Stop accepting connections and let in-flight requests finish (bounded)
@@ -185,7 +220,7 @@ async function shutdown(signal, exitCode = 0) {
     await prisma.$disconnect();
     console.log("🔌 Database disconnected");
   } catch (error) {
-    console.error("⚠ Database disconnect error:", error.message);
+    console.error("⚠ Database disconnect error:", errorLabel(error));
   }
 
   console.log("✅ Shutdown complete");
@@ -196,6 +231,6 @@ process.on("SIGINT", () => shutdown("SIGINT"));
 process.on("SIGTERM", () => shutdown("SIGTERM"));
 
 startServer().catch((error) => {
-  console.error("❌ Startup failed:", error?.message || error);
+  console.error("❌ Startup failed:", errorLabel(error));
   process.exit(1);
 });

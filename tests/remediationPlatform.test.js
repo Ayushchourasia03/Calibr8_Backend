@@ -219,8 +219,18 @@ test("SA-H3: oversized CodeBox responses are refused", async () => {
 
 test("SA-M3/SA-L3: unsafe production settings are fatal; secrets are never printed", () => {
   const secret = "S3CRET-VALUE-THAT-MUST-NOT-BE-PRINTED-0123456789";
-  const prod = { NODE_ENV: "production", TRUST_PROXY: "1", JWT_SECRET: secret, CODEBOX_TOKEN: secret, CODEBOX_URL: "https://codebox.example.com" };
+  const prod = {
+    NODE_ENV: "production", TRUST_PROXY: "1", JWT_SECRET: secret, CODEBOX_TOKEN: secret, CODEBOX_URL: "https://codebox.example.com",
+    DATABASE_URL: "postgresql://db.example.com/app", FRONTEND_URL: "https://app.example.com", BACKEND_URL: "https://api.example.com",
+  };
   assert.deepEqual(validateEnvironment(prod).fatal, []);
+  // AUDIT-020: addresses production cannot do without.
+  for (const name of ["DATABASE_URL", "FRONTEND_URL", "BACKEND_URL"]) {
+    assert.equal(validateEnvironment({ ...prod, [name]: "" }).fatal.length, 1, `${name} missing is fatal`);
+  }
+  assert.equal(validateEnvironment({ ...prod, FRONTEND_URL: "http://app.example.com" }).fatal.length, 1, "plain HTTP frontend is fatal");
+  assert.equal(validateEnvironment({ ...prod, BACKEND_URL: "not a url" }).fatal.length, 1);
+  assert.deepEqual(validateEnvironment({ NODE_ENV: "development" }).fatal, [], "development needs none of them");
   assert.equal(validateEnvironment({ ...prod, NODE_TLS_REJECT_UNAUTHORIZED: "0" }).fatal.length, 1);
   assert.equal(validateEnvironment({ ...prod, TRUST_PROXY: "true" }).fatal.length, 1);
   assert.equal(validateEnvironment({ ...prod, JWT_EXPIRES_IN: "banana" }).fatal.length, 1);

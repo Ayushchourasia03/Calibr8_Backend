@@ -16,6 +16,7 @@ import {
   runLimiter,
   submitLimiter,
 } from "../middlewares/rateLimit.middleware.js";
+import { idempotent } from "../middlewares/idempotency.middleware.js";
 const router = Router();
 
 // ==========================================
@@ -29,7 +30,7 @@ router.get("/languages", getLanguages);
 router.post("/run", protect, runLimiter, inFlightLimiter, runCode);
 
 // POST /api/execution/submit - full multi-tier judging
-router.post("/submit", protect, submitLimiter, inFlightLimiter, submitSolution);
+router.post("/submit", protect, idempotent, submitLimiter, inFlightLimiter, submitSolution);
 
 // GET /api/execution/submissions - the caller's own submissions, newest first
 router.get("/submissions", protect, pollLimiter, listMySubmissions);
@@ -46,6 +47,6 @@ router.post("/analyze-complexity", protect, analyzeLimiter, getComplexityAnalysi
 // BACKWARD-COMPATIBLE ALIASES
 // ==========================================
 router.post("/runs", protect, runLimiter, inFlightLimiter, runCode);
-router.post("/submissions", protect, submitLimiter, inFlightLimiter, submitSolution);
+router.post("/submissions", protect, idempotent, submitLimiter, inFlightLimiter, submitSolution);
 
 export default router;

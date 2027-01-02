@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { ApiError } from '../utils/ApiError.js';
 import { OAUTH_STATE_SECRET } from '../config/jwt.js';
 import prisma from '../config/db.js';
+import { errorLabel } from '../utils/errorLabel.js';
 import { makeGithubHandlers } from './routes.js';
 import { createGithubService } from './service.js';
 import { createProjectService } from './projects.js';
@@ -140,7 +141,7 @@ export async function profileLinkCallback(req, res, service) {
     const next = saved.next ? `&next=${encodeURIComponent(saved.next)}` : '';
     res.redirect(`${frontend}/?link_code=${encodeURIComponent(linkCode)}&provider=github${next}`);
   } catch (error) {
-    console.error('[github] Profile link callback failed:', error.message);
+    console.error('[github] Profile link callback failed:', errorLabel(error));
     fail('SERVER_ERROR');
   }
 }

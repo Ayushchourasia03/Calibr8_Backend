@@ -82,8 +82,10 @@ export const getRankings = async (req, res, next) => {
 
     const where = {};
     if (scope !== "global") {
-      const value = queryString(req.query[scope], { max: FIELD_LIMITS[scope] });
-      if (value) where[scope] = value;
+      const value = queryString(req.query[scope], { max: FIELD_LIMITS[scope] })?.trim();
+      // Without a value this used to return the global board under a regional label.
+      if (!value) throw new ApiError(400, `scope=${scope} needs a ${scope} value, e.g. ?scope=${scope}&${scope}=...`, "VALIDATION_ERROR");
+      where[scope] = value;
     }
 
     const rawLimit = parseInt(queryString(req.query.limit, { max: 6 }) ?? "50", 10);

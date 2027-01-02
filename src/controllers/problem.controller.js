@@ -1,7 +1,7 @@
 import { ApiError } from "../utils/ApiError.js";
 import { paginate } from "../utils/pagination.js";
 import { getUserTemplate } from "../utils/codeBuilder.js";
-import { resolveProblem, listAllProblems } from "../utils/problemResolver.js";
+import { resolveProblem, resolvePublishedProblem, listAllProblems } from "../utils/problemResolver.js";
 
 export { resolveProblem, listAllProblems };
 
@@ -38,7 +38,7 @@ export const getAllProblems = async (req, res, next) => {
 
 export const getProblemBySlug = async (req, res, next) => {
   try {
-    const problem = await resolveProblem(req.params.slug);
+    const problem = await resolvePublishedProblem(req.params.slug);
     if (!problem) {
       throw new ApiError(
         404,
@@ -108,7 +108,7 @@ export const getProblemBySlug = async (req, res, next) => {
 
 export const getProblemStarterTemplate = async (req, res, next) => {
   try {
-    const problem = await resolveProblem(req.params.slug);
+    const problem = await resolvePublishedProblem(req.params.slug);
     if (!problem) {
       throw new ApiError(
         404,

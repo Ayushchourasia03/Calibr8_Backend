@@ -78,7 +78,8 @@ try {
   const historyData = await historyRes.json();
   assert.equal(historyData.success, true);
   assert.ok(Array.isArray(historyData.transactions));
-  assert.equal(historyData.transactions.length, 6, "5 seeded + 1 registration-day DAILY_LOGIN");
+  assert.equal(historyData.transactions.length, 7, "5 seeded + 1 registration-day DAILY_LOGIN + the SIGNUP_BONUS row");
+  assert.equal(historyData.transactions.filter((t) => t.type === "SIGNUP_BONUS").length, 1, "AUDIT-045: starting balance is in the ledger");
 
   // 5b. History pagination (?limit=2&offset=1)
   const paginatedRes = await fetch(

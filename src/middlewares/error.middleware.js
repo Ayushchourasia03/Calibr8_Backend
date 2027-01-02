@@ -1,5 +1,11 @@
 import { ApiError } from "../utils/ApiError.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import { allowLogLine, sanitizeLogText } from "../utils/logLimiter.js";
+
+// PostgreSQL text and JSON cannot hold a NUL character. A request that contains
+// one (in a URL, an email, a name) is the client's mistake, not a server fault.
+const isNulInput = (err) =>
+  String(err?.name ?? "").startsWith("PrismaClient") && /invalid byte sequence for encoding .{0,12}: 0x00/.test(err.message);
 
 /**
  * Global error handling middleware.
@@ -14,6 +20,7 @@ import { allowLogLine, sanitizeLogText } from "../utils/logLimiter.js";
  */
 // eslint-disable-next-line no-unused-vars
 export const errorHandler = (err, req, res, next) => {
+  if (isNulInput(err)) err = new ApiError(400, "Invalid request parameters.", "BAD_REQUEST");
   const requestId = req.id ? ` [${req.id}]` : "";
   const status = err instanceof ApiError ? err.status : err.status || err.statusCode;
   // Unexpected (5xx) errors are logged with their stack for diagnosis; the
@@ -26,10 +33,7 @@ export const errorHandler = (err, req, res, next) => {
     // before the stack is formatted. Prisma messages embed the query
     // arguments (user data): log the class and code only for those.
     if (allowLogLine("5xx")) {
-      const detail = String(err?.name || "").startsWith("PrismaClient")
-        ? `${err.name} ${err.code || ""}`
-        : err?.stack || err;
-      console.error(`[API Error]${sanitizeLogText(requestId, 80)} ${req.method} ${sanitizeLogText(req.path)}:`, detail);
+      console.error(`[API Error]${sanitizeLogText(requestId, 80)} ${req.method} ${sanitizeLogText(req.path)}:`, errorLabel(err, { stack: true }));
     }
   }
 

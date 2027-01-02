@@ -3,10 +3,12 @@ import crypto from "crypto";
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
+import compression from "compression";
 import path from "path";
 import { fileURLToPath } from "url";
 import indexRouter from "./routers/index.router.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
+import { ApiError } from "./utils/ApiError.js";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
 import { allowLogLine, httpLogStream, sanitizeLogText, statusCategory } from "./utils/logLimiter.js";
 
@@ -103,12 +105,28 @@ app.use(
     },
     credentials: true,
     exposedHeaders: ["X-Request-Id", "Retry-After"],
+    // The X-Calibr8-Client header makes every cross-origin call ask first;
+    // browsers may reuse that answer for 10 minutes.
+    maxAge: 600,
   }),
 );
+
+// Most answers depend on who is signed in: browsers must revalidate (the ETag
+// still saves the download) and shared caches must not store them. Routes that
+// need a stricter rule set their own.
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-cache");
+  next();
+});
 
 // 3. Per-IP ceiling for every API request (SA-M6), before any parsing or
 // database work. Stricter per-route limiters still apply.
 app.use("/api", apiLimiter);
+
+// AUDIT-037: JSON answers are compressed when the client accepts it (the
+// problem catalogue is about 189 KB, 24 KB compressed). Small answers are
+// left alone. COMPRESSION=false turns it off when a proxy already compresses.
+if (process.env.COMPRESSION !== "false") app.use(compression({ threshold: 1024 }));
 
 // 4. Body parsing
 app.use(express.json({ limit: "1mb" }));
@@ -121,6 +139,10 @@ if (serveApiConsole) {
   app.use(express.static(path.join(__dirname, "../public"), { index: false }));
 }
 app.use("/", indexRouter);
+
+// Unknown routes answer in the same JSON shape as every other error. The web
+// app recognises "Cannot <METHOD> " and shows its own text instead.
+app.use((req, _res, next) => next(new ApiError(404, `Cannot ${req.method} this address.`, "NOT_FOUND")));
 
 app.use(errorHandler);
 
