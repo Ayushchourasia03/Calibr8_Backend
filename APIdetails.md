@@ -35,6 +35,7 @@
 25. [Known quirks and gotchas](#25-known-quirks-and-gotchas)
 26. [Company interview tags — `/api/companies`](#26-company-interview-tags--apicompanies)
 27. [Ananya AI — `/api/ananya`](#27-ananya-ai--apiananya)
+28. [AI review of a submission](#28-ai-review-of-a-submission)
 
 ---
 
@@ -104,6 +105,8 @@
 | GET | `/api/execution/submissions` | Protected | poll | The caller's finished submissions |
 | GET | `/api/execution/submissions/:id` | Owner | poll | Poll a submission |
 | GET | `/api/execution/submissions/:id/complexity` | Owner | poll | Empirical complexity profile |
+| GET | `/api/execution/submissions/:id/review` | Owner | poll | The AI review, or `null` (§28) |
+| POST | `/api/execution/submissions/:id/review` | Owner | 6/min per user | Explain the approach and get it reviewed (§28) |
 | POST | `/api/execution/analyze-complexity` | Protected | analyze | Static complexity analysis of code (≤ 64 KB, worker thread, 2 s budget) |
 | GET | `/api/daily-problem` | Optional | – | Today's daily problem + user status |
 | GET | `/api/daily-problem/history` | Optional | – | Past daily problems (up to today) |
@@ -1446,7 +1449,7 @@ Polls a submission. It returns **404 `SUBMISSION_NOT_FOUND`** "Submission not fo
 {
   "success": true,
   "submission": {
-    "id": "cm3x9…", "problemId": "cm…", "language": "cpp",
+    "id": "cm3x9…", "problemId": "cm…", "language": "cpp", "mode": "strict",
     "verdict": "ACCEPTED", "status": "ACCEPTED",
     "tierReached": "Tier 3 (Optimal)",
     "passedCount": 5, "totalCount": 5, "time": "4ms", "memory": 3584, "createdAt": "…",
@@ -2237,3 +2240,46 @@ The AI receives recent result labels, topic ratings, and candidate metadata only
 When no published problem matches, returns `{ "status": "no_candidates", "message": "..." }`. Errors use `{ "error": "CODE", "message": "..." }`; 401 when there is no valid session and 429 when the user has exceeded the endpoint limit.
 
 `AI_PROVIDER_NAME`, `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL` are read only by [src/config/ananyaAi.js](src/config/ananyaAi.js). Providers must expose an OpenAI-compatible `POST {AI_BASE_URL}/chat/completions` endpoint; the built-in adapter uses `fetch` and does not add a provider SDK.
+
+---
+
+## 28. AI review of a submission
+
+Implementation: [src/services/codeReviewService.js](src/services/codeReviewService.js). It uses the same AI settings as Ananya (§27).
+
+### `POST /api/execution/submissions/:id/review`
+
+Body: `{ "approach": "<80 to 4000 characters>" }`, the student's own explanation. The code, verdict and mode come from the stored submission, never from the request.
+
+```json
+{
+  "success": true,
+  "review": {
+    "status": "done",
+    "approach": {
+      "score": 78,
+      "parts": { "idea": 22, "steps": 20, "edgeCases": 14, "complexity": 22 },
+      "matchesCode": true,
+      "feedback": "Clear idea and a correct complexity. Say what happens with an empty list.",
+      "missing": ["Empty input"]
+    },
+    "ai": { "score": 18, "level": "own", "reasons": ["Plain names and no comments"] },
+    "explanation": "...",
+    "held": false,
+    "verified": true,
+    "triesLeft": 0
+  }
+}
+```
+
+- **`approach.score`:** the sum of four parts of 25. At most 40 when the explanation does not match the code.
+- **`ai`:** strict submissions only, `null` in relaxed. `score` is how likely the code was written by an AI: `own` below 40, `unsure` below 70, `likely` from 70. It is an opinion, not proof.
+- **`held`:** true when `ai.score` is 70 or more and `approach.score` is below 60. Explaining the same code again (3 tries in all) can release it; the `ai` score stays as it was. Points, rating and coins never change.
+- **`verified`:** strict, accepted and not held.
+- **Repeats:** a strict submission is reviewed once unless it is held. A relaxed one can be reviewed again.
+- **Errors:** 400 `APPROACH_TOO_SHORT`, 404 `SUBMISSION_NOT_FOUND`, 409 `SUBMISSION_NOT_JUDGED`, 429 `REVIEW_DAILY_LIMIT` (20 AI calls per user per day), 503 `AI_NOT_CONFIGURED`, `AI_DAILY_LIMIT` (reviews may use 80% of `AI_DAILY_CALL_LIMIT`) or `AI_UNAVAILABLE`.
+- **Sent to the AI provider:** problem title and statement, language, verdict, code and explanation. Never the name, email or testcases.
+
+### `GET /api/execution/submissions/:id/review`
+
+The same `review`, `{ "status": "running" }` while it is being written, or `null`.

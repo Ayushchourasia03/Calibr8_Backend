@@ -8,11 +8,13 @@ import {
   getComplexityAnalysis,
   getSubmissionComplexity,
 } from "../controllers/execution.controller.js";
+import { getSubmissionReview, reviewSubmission } from "../controllers/codeReview.controller.js";
 import { protect } from "../middlewares/auth.middleware.js";
 import {
   analyzeLimiter,
   inFlightLimiter,
   pollLimiter,
+  reviewLimiter,
   runLimiter,
   submitLimiter,
 } from "../middlewares/rateLimit.middleware.js";
@@ -37,6 +39,10 @@ router.get("/submissions", protect, pollLimiter, listMySubmissions);
 // GET /api/execution/submissions/:id - poll submission status, verdict & complexity
 router.get("/submissions/:id", protect, pollLimiter, getSubmissionStatus);
 router.get("/submissions/:id/complexity", protect, pollLimiter, getSubmissionComplexity);
+
+// The AI review of a submission: the student's explanation and, in strict mode, the AI-code check
+router.get("/submissions/:id/review", protect, pollLimiter, getSubmissionReview);
+router.post("/submissions/:id/review", protect, reviewLimiter, reviewSubmission);
 
 // POST /api/execution/analyze-complexity - standalone static & empirical complexity analysis
 // Authenticated: the analyzer is CPU-heavy (it runs in a worker pool with a hard timeout).

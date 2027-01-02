@@ -1,7 +1,7 @@
 import prisma from "../config/db.js";
 import { ananyaAiConfig } from "../config/ananyaAi.js";
 import { canonicalTopic } from "../config/topicAliases.js";
-import { AnanyaAiError, requestAnanyaCompletion } from "./ananyaAiAdapter.js";
+import { AnanyaAiError, parseJsonObject, requestAnanyaCompletion } from "./ananyaAiAdapter.js";
 
 export const DEFAULT_REASON = "A good next step for your practice.";
 export const NO_CANDIDATES_MESSAGE = "No published problems match your selected topics and current level yet.";
@@ -133,20 +133,7 @@ export class InvalidAnanyaOutputError extends Error {
 }
 
 export function validateAnanyaReply(content, candidates) {
-  let text = String(content ?? "").trim();
-  const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  if (fenced) text = fenced[1].trim();
-  // Some models add a sentence around the JSON; keep only the object.
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start !== -1 && end > start) text = text.slice(start, end + 1);
-
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new InvalidAnanyaOutputError();
-  }
+  const parsed = parseJsonObject(content);
   if (!parsed || !Number.isInteger(parsed.problem_id)) {
     throw new InvalidAnanyaOutputError();
   }

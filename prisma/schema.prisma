@@ -316,6 +316,7 @@ model Submission {
   user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
   problem           Problem            @relation(fields: [problemId], references: [id], onDelete: Cascade)
   complexityProfile ComplexityProfile?
+  review            SubmissionReview?
 
   mode String @default("relaxed")
 
@@ -509,6 +510,20 @@ model CompanyQuestion {
 
 
 
+
+// The AI's review of one submission: the student's explanation of the approach,
+// and in strict mode how likely the code was written by an AI.
+model SubmissionReview {
+  submissionId String     @id @map("submission_id")
+  approach     String
+  result       Json
+  tries        Int        @default(1)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@map("submission_reviews")
+}
 
 // One AI pick per user per IST day. The unique key enforces "one per day".
 model AiRecommendation {

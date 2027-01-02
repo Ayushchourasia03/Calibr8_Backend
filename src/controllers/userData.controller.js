@@ -106,7 +106,7 @@ export const exportMyData = async (req, res, next) => {
     const userId = req.user.id;
     const where = { userId };
     const problem = { select: { slug: true, title: true } };
-    const [user, submissions, solved, coins, dailyProblems, themes, github, projects, recommendations, documents, reports] = await Promise.all([
+    const [user, submissions, solved, coins, dailyProblems, themes, github, projects, recommendations, documents, reports, reviews] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         omit: { passwordHash: true, tokenVersion: true },
@@ -125,6 +125,8 @@ export const exportMyData = async (req, res, next) => {
       prisma.aiRecommendation.findMany({ where }),
       prisma.userDocument.findMany({ where, select: { kind: true, key: true, value: true, changedAt: true } }),
       prisma.problemReport.findMany({ where, omit: { userId: true } }),
+      // P2021: this table is newer than the rest and may not exist yet
+      prisma.submissionReview.findMany({ where: { submission: where } }).catch((err) => { if (err?.code !== "P2021") throw err; return []; }),
     ]);
     if (!user) throw new ApiError(404, "User not found.", "NOT_FOUND");
     res.setHeader("Cache-Control", "no-store");
@@ -132,7 +134,7 @@ export const exportMyData = async (req, res, next) => {
     res.status(200).json({
       exportedAt: new Date().toISOString(),
       user, submissions, submissionsTruncated: submissions.length === MAX_EXPORTED_SUBMISSIONS,
-      solved, coins, dailyProblems, themes, github, projects, recommendations, documents, reports,
+      solved, coins, dailyProblems, themes, github, projects, recommendations, documents, reports, reviews,
     });
   } catch (err) {
     next(err);

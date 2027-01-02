@@ -328,6 +328,15 @@ export const analyzeLimiter = createRateLimiter({
   code: "RATE_LIMITED",
 });
 
+// AI review of a submission (each one is a paid call; the daily caps are in codeReviewService)
+export const reviewLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 6,
+  keyGenerator: (req) => `review:${req.user?.id || clientIpKey(req)}`,
+  message: "You can ask for at most 6 reviews a minute. Please wait a moment.",
+  code: "RATE_LIMITED",
+});
+
 // Track concurrent in-flight jobs per user (cap at 2 in flight)
 const activeJobsPerUser = new Map();
 

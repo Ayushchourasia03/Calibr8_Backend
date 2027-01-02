@@ -8,6 +8,16 @@ export class AnanyaAiError extends Error {
   }
 }
 
+/** The JSON object in a model's reply; some add a code fence or a sentence around it. null when there is none. */
+export function parseJsonObject(content) {
+  const text = String(content ?? "");
+  try {
+    return JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+  } catch {
+    return null;
+  }
+}
+
 export async function requestAnanyaCompletion({ config, messages }) {
   if (!config.baseUrl || !config.apiKey || !config.model) {
     throw new AnanyaAiError("AI_NOT_CONFIGURED", "AI configuration is incomplete.");
