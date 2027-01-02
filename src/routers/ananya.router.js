@@ -29,7 +29,10 @@ router.use((error, req, res, next) => {
   if (req.path !== "/daily-recommendation") return next(error);
   const status = Number(error?.status) || 500;
   const code = typeof error?.code === "string" ? error.code : "INTERNAL_ERROR";
+  // Standard error shape; `error` kept for clients written against the older one.
   res.status(status).json({
+    success: false,
+    code,
     error: code,
     message: status >= 500 ? "The daily recommendation is temporarily unavailable." : error.message,
   });

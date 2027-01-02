@@ -143,7 +143,8 @@ Client (session cookie + X-Calibr8-Client: web, or Authorization: Bearer <jwt>)
   1. Write additive SQL.
   2. Run a drift check: `npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --script`. Prisma ignores partial indexes in this diff.
   3. Apply with `npx prisma db execute --file <sql>`, only with owner approval.
-- **Waiting for the owner:** `prisma/migrations/20270101000000_user_data_and_password_reset/migration.sql` (tables `user_documents`, `password_reset_tokens`, `problem_reports`). Until it is applied to Neon, the endpoints that need them answer 503 `FEATURE_UNAVAILABLE` and everything else works. Also `20270102000000_submission_reviews/migration.sql` (table `submission_reviews`): until then `codeReviewService` keeps reviews in memory, so they are lost on a restart.
+- **Waiting for the owner:** `prisma/migrations/20270102000000_submission_reviews/migration.sql` (table `submission_reviews`). Until it is applied to Neon, `codeReviewService` keeps reviews in memory, so they are lost on a restart; everything else works.
+- **Applied 2027-01-01:** `prisma/migrations/20270101000000_user_data_and_password_reset/migration.sql` (tables `user_documents`, `password_reset_tokens`, `problem_reports`). In a database without it, the endpoints that need them answer 503 `FEATURE_UNAVAILABLE`.
 - **Apart from that, Neon matches `schema.prisma` since 2026-12-06** (empty drift diff). The unused `attempt_sessions` / `attempt_runs` tables (planned strict-mode telemetry, never referenced by any code; 1 test row) were dropped by `prisma/sql/2026-12-06_sync_drop_unused.sql`; their row is saved in `../db-backups/attempt_tables_2026-12-06.json`. Keep changing the schema through reviewed SQL from the drift diff rather than `db push`.
 - **Key tables:**
   - `users`: profile, rating, score, coins, streak, `tokenVersion`, `lastLoginISTDate`. `passwordHash` is a bcrypt hash, or the marker `!oauth-only` (`NO_PASSWORD_HASH`) for accounts created with Google / GitHub; test with `hasUsablePassword()` from `utils/bcrypt.js`.
@@ -176,7 +177,7 @@ Client (session cookie + X-Calibr8-Client: web, or Authorization: Bearer <jwt>)
 - **Validation:** inline checks plus `utils/validation.js` (`requireText`, `optionalText`, `requireEmail`, `queryString`, `FIELD_LIMITS`). There is no schema library. Guard `req.body ?? {}`.
 - **Rate limiting:** in-memory and per instance. Available limiters:
   - `apiLimiter` (global, every `/api` request, per IP);
-  - `authLimiter` (register, login and `oauth/complete`), `registerLimiter` (register, and `oauth/complete` when it creates an account), `sessionLimiter`;
+  - `authLimiter` (register, login and `oauth/complete`, successful or not), `loginFailureLimiter` (failed sign-ins only, refunded through the `refund` option), `passwordResetLimiter`, `quizLimiter`, `registerLimiter` (register, and `oauth/complete` when it creates an account), `sessionLimiter`;
   - `runLimiter`, `submitLimiter`, `analyzeLimiter`, `inFlightLimiter`, `oauthCallbackLimiter`;
   - `createRateLimiter({ ..., name })` for custom ones.
 
@@ -198,7 +199,7 @@ Client (session cookie + X-Calibr8-Client: web, or Authorization: Bearer <jwt>)
   - logout-all and change-password increment `users.tokenVersion`;
   - account deletion cascades.
 - **Login protection:**
-  - `authLimiter` (per IP) plus a per-(email, IP) lockout (`assertLoginAllowed`, `recordFailedLogin`; keys are a hash of the email);
+  - `authLimiter` and `loginFailureLimiter` (per IP; a campus shares one IP, so successful sign-ins must not use up the failure limit) plus a per-(email, IP) lockout (`assertLoginAllowed`, `recordFailedLogin`; keys are a hash of the email);
   - oversized input (email over 254, password over 1024 bytes) is rejected before any work;
   - bcrypt runs in a bounded worker pool (`services/passwordPool.js`; `503 AUTH_BUSY` when saturated; after 5 worker crashes within 60 s it hashes in-thread);
   - unknown emails still cost one bcrypt compare (constant dummy hash in `utils/bcrypt.js`);
@@ -283,6 +284,7 @@ Names only; never put values here. `.env.example` lists most of them. In the Req
   5. Optionally set `CODEBOX_URL`, `CODEBOX_TOKEN` and `CODEBOX_ALLOW_INSECURE_HTTP=true` for a loopback CodeBox.
 
   This changes nothing in the repository defaults.
+- **Backend audit 2027-01-02:** `auditUnits` (GitHub refresh, AI cap, sign-in limits, log redaction; no database) and `auditPlatform` (saved-data limits, problem lookup, HTTP answers, shutdown, account deletion; real database, RUN_TAG-tagged, judge stubbed).
 - **Remediation regression tests:**
   - `remediationJudge` (comparator, admission, judging cost; no database);
   - `remediationPlatform` (transport policy, password pool, login bounds, OAuth state, startup validation, security log; no database writes);
@@ -351,7 +353,7 @@ Destructive scripts (`reset-and-upload`, `bulk-push`, `seedProblems --update`, `
 - In `../codebox`, root-owned code must never follow paths that sandboxed code can influence. Use `readBoxFile` / `writeBoxFile` / `assertNoLinks` (`src/executor/IsolateExecutor.js`). Authenticate before parsing bodies or spending rate-limit budget (`src/api/server.js`).
 - Security events go through `utils/securityLog.js`, which drops credential-like fields. Never log emails, passwords, tokens, code or testcase input.
 - Validate input at the server boundary. Do not relax validation to make a test pass.
-- Never log request bodies, code, tokens or Prisma error messages. Never print or commit secrets, and do not add values to `.env.example`.
+- Never log request bodies, code, tokens or Prisma error messages (log `errorLabel(err)` from `utils/errorLabel.js`, never `err.message` of an unknown error). Never print or commit secrets, and do not add values to `.env.example`.
 - Do not run destructive scripts, `db:push`, or raw SQL against the `.env` database without explicit owner approval. Do not commit `SECURITY_AUDIT.md` or other audit material to a public repository.
 
 ## 13. Important files reference

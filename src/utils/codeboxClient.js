@@ -151,7 +151,13 @@ export async function fetchCodeboxJson(url, options = {}) {
       if (body?.code === "TENANT_BUDGET_EXHAUSTED") {
         throw new ApiError(429, "You have used your code execution time for now. Please try again later.", "EXECUTION_BUDGET_EXHAUSTED", { retryAfterSeconds });
       }
-      throw new ApiError(429, "You already have code running. Wait for it to finish before starting another run.", "JUDGE_USER_BUSY", { retryAfterSeconds });
+      if (body?.code === "TENANT_BUSY") {
+        throw new ApiError(429, "You already have code running. Wait for it to finish before starting another run.", "JUDGE_USER_BUSY", { retryAfterSeconds });
+      }
+      // CodeBox's budget for this whole backend (RATE_LIMIT_MAX_REQUESTS), shared
+      // by every user: the platform is busy, not this user. Never falls through
+      // to another execution path (that would only add requests).
+      throw new ApiError(503, "The judge is busy right now. Please try again in a few seconds.", "JUDGE_BUSY", { retryAfterSeconds });
     }
     if (!response.ok) {
       const statusErr = new ApiError(

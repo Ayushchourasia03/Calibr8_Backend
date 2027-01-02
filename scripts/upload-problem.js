@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import prisma from '../src/config/db.js';
 import { defaultPointsFor } from '../src/utils/problemPoints.js';
+import { requireDestructiveConfirmation } from './lib/dbGuard.js';
 
 function mapProblemPayload(data, slug) {
   const timeLimit = data.timeLimit || data.time_limit || 1000;
@@ -155,8 +156,14 @@ const testcasesOnly = args.includes('--testcases-only');
 const target = args.find((a) => !a.startsWith('--'));
 
 if (!target) {
-  console.log('Usage: node scripts/upload-problem.js ./problems [--update | --testcases-only]');
+  console.log('Usage: node scripts/upload-problem.js ./problems [--update | --testcases-only] [--confirm=<database host>]');
   process.exit(1);
+}
+// Both modes delete and replace rows (testcases, examples, templates).
+if (forceUpdate || testcasesOnly) {
+  requireDestructiveConfirmation(
+    forceUpdate ? 'replace examples, testcases and templates of existing problems' : 'replace the testcases of existing problems',
+  );
 }
 
 const results = { added: 0, updated: 0, skipped: 0 };

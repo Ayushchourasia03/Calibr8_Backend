@@ -44,6 +44,38 @@ async function countSolvedUsersSql(prisma, problemId) {
   }
 }
 
+/** Problems this user is counted in (see countSolvedUsersSql). */
+export async function problemsSolvedBy(prisma, userId) {
+  const rows = await prisma.$queryRaw`
+    SELECT DISTINCT "problemId"
+    FROM "submissions"
+    WHERE "userId" = ${userId}
+      AND "status" = 'ACCEPTED'
+      AND "totalCount" > 0
+      AND "passedCount" = "totalCount"
+  `;
+  return rows.map(({ problemId }) => problemId);
+}
+
+/** Recomputes several solved counts in one statement. Returns [{ id, solvedCount }]. */
+export async function resyncSolvedCounts(prisma, problemIds) {
+  if (problemIds.length === 0) return [];
+  return prisma.$queryRaw`
+    UPDATE "problems" AS p
+    SET "solvedCount" = (
+      SELECT COUNT(DISTINCT s."userId")::int
+      FROM "submissions" AS s
+      WHERE s."problemId" = p."id"
+        AND s."status" = 'ACCEPTED'
+        AND s."userId" IS NOT NULL
+        AND s."totalCount" > 0
+        AND s."passedCount" = s."totalCount"
+    )
+    WHERE p."id" = ANY(${problemIds})
+    RETURNING p."id", p."solvedCount"
+  `;
+}
+
 export async function syncProblemSolvedCount(prisma, problemId) {
   // Fast path: aggregate in PostgreSQL instead of loading every accepted
   // submission for the problem into memory on each accepted submit.

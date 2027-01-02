@@ -8,6 +8,9 @@ export class AnanyaAiError extends Error {
   }
 }
 
+/** Marks AI reviews in ai_call_logs.provider, so the per-learner limits of reviews and daily picks stay apart. */
+export const REVIEW_CALL = " (review)";
+
 /** The JSON object in a model's reply; some add a code fence or a sentence around it. null when there is none. */
 export function parseJsonObject(content) {
   const text = String(content ?? "");

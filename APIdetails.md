@@ -48,7 +48,7 @@
 - **Protected**: requires a valid, non-revoked `Authorization: Bearer <token>` for a user that still exists.
 - **Owner**: Protected, and the resource must belong to the caller. Otherwise the response is 404.
 
-**Limit legend**: `auth` = 30 per 15 min per IP (IPv6: per /64), plus 10 failed logins per 15 min per account and IP · `register` = 30 new accounts per hour per IP · `session` = 20 per 15 min per user · `run` = 10 per min · `submit` = 6 per min (shared by code submits and study MCQ submits) · `analyze` = 20 per min · `poll` = 240 per min per user · `health` = 120 per min per IP · `oauth-cb` = 20 per 15 min per IP · `2⇉` = at most 2 execution jobs in flight per user, and every run/submit also goes through the backend-wide judge scheduler (see [§5](#5-rate-limiting-and-execution-concurrency)). Every `/api` request also counts against the global API limit (§5). `register`, `poll`, `health` and `oauth-cb` are configurable (defaults shown); the others are fixed in code.
+**Limit legend**: `auth` = 600 sign-in requests and 100 **failed** sign-ins per 15 min per IP (IPv6: per /64), plus 10 failed logins per 15 min per account and IP · `reset` = 30 per 15 min per IP · `register` = 30 new accounts per hour per IP · `session` = 20 per 15 min per user · `run` = 10 per min · `submit` = 6 per min · `quiz` = 6 per min · `analyze` = 20 per min · `poll` = 240 per min per user · `health` = 120 per min per IP · `oauth-cb` = 20 per 15 min per IP · `2⇉` = at most 2 execution jobs in flight per user, and every run/submit also goes through the backend-wide judge scheduler (see [§5](#5-rate-limiting-and-execution-concurrency)). Every `/api` request also counts against the global API limit (§5). `auth`, `reset`, `register`, `poll`, `health` and `oauth-cb` are configurable (defaults shown); the others are fixed in code.
 
 | Method | Path | Auth | Limits | Purpose |
 |---|---|---|---|---|
@@ -65,8 +65,8 @@
 | POST | `/api/auth/refresh` | Protected | session | New token, old one revoked; at most `SESSION_MAX_AGE_DAYS` (90) after login |
 | GET | `/api/auth/me`, `/api/auth/verify` | Protected | – | Current user + header stats (+ daily login coin) |
 | POST | `/api/auth/change-password` | Protected | session | Change password; ends all other sessions, returns a new `token` |
-| POST | `/api/auth/forgot-password` | Public | auth | Email a one-time reset link ([§8.11](#811-password-reset)) |
-| POST | `/api/auth/reset-password` | Public | auth | Set a new password with the link; ends every session |
+| POST | `/api/auth/forgot-password` | Public | reset | Email a one-time reset link ([§8.11](#811-password-reset)) |
+| POST | `/api/auth/reset-password` | Public | reset | Set a new password with the link; ends every session |
 | DELETE | `/api/users/me` | Protected | session | Delete the account (`{ password, confirm: "DELETE" }`; accounts without a password: `{ confirm }` within 15 min of signing in) |
 | GET | `/api/users/me` (alias `GET /api/users`) | Protected | – | Profile |
 | GET | `/api/users/me/overview` | Protected | – | Profile + submission activity heatmap |
@@ -186,7 +186,9 @@ The server listens on `0.0.0.0:${PORT}` (default **3000**).
 8. **Static files**: the API console in `public/` is served (with `index: false`) when `NODE_ENV` is `development` or `test` (unless `SERVE_API_CONSOLE=false`), or in any environment when `SERVE_API_CONSOLE=true`.
 9. **Routers** (above).
 10. **Error handler**: [src/middlewares/error.middleware.js](src/middlewares/error.middleware.js) (see [§4](#4-response-and-error-conventions)).
-11. **Unknown routes**: there is no JSON catch-all. Express's default handler answers with **404 and an HTML body** (`Cannot GET /x`), not the JSON error shape.
+11. **Unknown routes** answer **404** `NOT_FOUND` in the JSON error shape, with the message `Cannot <METHOD> this address.` (an HTML page before 2027-01-02; the web app matches the `Cannot <METHOD> ` prefix, so keep it).
+12. **Caching**: `/api` answers carry `Cache-Control: private, no-cache` and an ETag, unless a route sets `no-store`. CORS preflight answers may be reused for 10 minutes.
+13. **NUL characters** (`%00`, `\u0000`) in an identifier, query or body field that reaches the database give 400 `BAD_REQUEST`; in a problem identifier, 404.
 
 ---
 
@@ -327,7 +329,7 @@ Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 | `UNAUTHORIZED` | 401 | `protect` (no token, deleted account), study submit |
 | `TOKEN_EXPIRED` / `INVALID_TOKEN` / `TOKEN_REVOKED` | 401 | `protect` (`TOKEN_REVOKED` also after password change / logout-all) |
 | `SESSION_EXPIRED` | 401 | refresh more than `SESSION_MAX_AGE_DAYS` after login |
-| `AUTH_RATE_LIMITED` | 429 | register, login, `oauth/complete` (one shared counter per IP) |
+| `AUTH_RATE_LIMITED` | 429 | register, login, `oauth/complete` (shared counters per IP); forgot-password and reset-password (their own counter) |
 | `REGISTER_RATE_LIMITED` | 429 | register, or an `oauth/complete` that would create an account, beyond the per-IP account-creation limit |
 | `ACCOUNT_LOGIN_LOCKED` | 429 | login after 10 failed attempts for the account from the same IP within 15 min (`details.retryAfterSeconds`) |
 | `INVALID_CREDENTIALS_FORMAT` | 400 | login with an email over 254 characters or a password over 1024 bytes (rejected before any lookup) |
@@ -371,7 +373,7 @@ Default codes by status ([src/utils/ApiError.js](src/utils/ApiError.js)):
 | `FEATURE_UNAVAILABLE` | 503 | A table this feature needs does not exist in this database yet |
 | `EMAIL_NOT_CONFIGURED` | 503 | Password reset without `EMAIL_API_KEY` / `EMAIL_FROM` |
 | `RESET_LINK_INVALID` | 400 | Reset link unknown, used or expired |
-| `DATA_LIMIT_REACHED` | 409 | More than 3,000 saved items on one account |
+| `DATA_LIMIT_REACHED` | 409 | More than 3,000 saved items, or more than 10 MB of saved items, on one account. Deleted items do not count, and deleting always works |
 | `BAD_REQUEST` | 400 | default for many validations (onboarding, profile, theme apply, …) |
 | `NOT_FOUND` | 404 | problem, topic, subject, theme, template not found |
 | `INVALID_STATUS` | 400 | `GET /api/problems?status=` other than `solved`/`todo` |
@@ -398,14 +400,17 @@ Source: [src/middlewares/rateLimit.middleware.js](src/middlewares/rateLimit.midd
 | Limiter | Applied to | Key | Window | Max | On exceed |
 |---|---|---|---|---|---|
 | `apiLimiter` (global) | every `/api` request, before body parsing | requests with a validly signed, unexpired session token (signature check only, no database): `apiuser:<userId>` **and** `apiip:<ip>`; all others: `api:<ip>` | `API_RATE_LIMIT_WINDOW_MS` (60 s) | per user `API_USER_RATE_LIMIT_MAX` (900) plus a per-IP ceiling `API_AUTHENTICATED_IP_RATE_LIMIT_MAX` (30,000); unauthenticated per IP `API_RATE_LIMIT_MAX` (1,200) | 429 `RATE_LIMITED` |
-| `authLimiter` | register, login, forgot-password, reset-password **and** `oauth/complete` (one shared counter) | `auth:<ip or IPv6 /64>` | 15 min | 30 | 429 `AUTH_RATE_LIMITED` "Too many login or registration attempts. Please try again in a few minutes." |
+| `loginFailureLimiter` | login and `oauth/complete`; only answers with a 4xx status count | `login-failure:<ip or IPv6 /64>` | 15 min | 100 (`LOGIN_FAILURE_RATE_LIMIT_MAX`) | 429 `AUTH_RATE_LIMITED` |
+| `passwordResetLimiter` | forgot-password and reset-password | `password-reset:<ip or IPv6 /64>` | 15 min | 30 (`PASSWORD_RESET_RATE_LIMIT_MAX`) | 429 `AUTH_RATE_LIMITED` |
+| `quizLimiter` | study MCQ submit | `quiz:<userId or ip>` | 60 s | 6 | 429 `RATE_LIMITED` |
+| `authLimiter` | register, login **and** `oauth/complete` (one shared counter) | `auth:<ip or IPv6 /64>` | 15 min | 600 (`AUTH_RATE_LIMIT_MAX`) | 429 `AUTH_RATE_LIMITED` "Too many login or registration attempts. Please try again in a few minutes." |
 | `registerLimiter` | register, and `oauth/complete` when it creates an account | `register:<ip>` | `REGISTER_RATE_LIMIT_WINDOW_MS` (1 h) | `REGISTER_RATE_LIMIT_MAX` (30) | 429 `REGISTER_RATE_LIMITED` "Too many accounts were created from this network. Please try again later." |
 | per-account login throttle | login (failed attempts only) | hash of the normalized email **plus** the client IP | 15 min | 10 | 429 `ACCOUNT_LOGIN_LOCKED` (`details.retryAfterSeconds`) |
 | `sessionLimiter` | refresh, logout-all, change-password, account deletion, theme buy and apply, social link-url, complete and unlink | `session:<userId>` | 15 min | 20 | 429 `RATE_LIMITED` |
 | `runLimiter` | every run route | `run:<userId>` | 60 s | 10 | 429 `RATE_LIMITED` "Run rate limit exceeded. You can perform at most 10 runs per minute." |
 | `analyzeLimiter` | `analyze-complexity` | `analyze:<userId>` | 60 s | 20 | 429 `RATE_LIMITED` |
 | rankings limiter | `GET /api/rankings` | `rankings:<userId or ip>` | 60 s | 60 | 429 `RATE_LIMITED` |
-| `submitLimiter` | every code submit route **and** study MCQ submit (one shared counter) | `submit:<userId or ip>` | 60 s | 6 | 429 `RATE_LIMITED` "Submission rate limit exceeded. You can submit at most 6 times per minute." |
+| `submitLimiter` | every code submit route (one shared counter) | `submit:<userId or ip>` | 60 s | 6 | 429 `RATE_LIMITED` "Submission rate limit exceeded. You can submit at most 6 times per minute." |
 | `pollLimiter` | `GET /api/execution/submissions`, `…/:id` and `…/complexity` | `poll:<userId>` | 60 s | `POLL_RATE_LIMIT_MAX` (240) | 429 `RATE_LIMITED` |
 | `userDataLimiter` | `GET` and `PUT /api/users/me/data` (one shared counter) | `user-data:<userId>` | 60 s | 60 | 429 `RATE_LIMITED` |
 | `exportLimiter` | `GET /api/users/me/export` | `export:<userId>` | 1 h | 5 | 429 `RATE_LIMITED` |
@@ -623,7 +628,7 @@ Controller: [src/controllers/auth.controller.js](src/controllers/auth.controller
 | | |
 |---|---|
 | Auth | Public |
-| Middleware | `authLimiter` (shares its counter with register and `oauth/complete`) |
+| Middleware | `authLimiter` (shares its counter with register and `oauth/complete`) → `loginFailureLimiter` |
 
 **Body**: `{ "email": string, "password": string }`. The email is trimmed and lowercased.
 
@@ -632,7 +637,7 @@ Controller: [src/controllers/auth.controller.js](src/controllers/auth.controller
 1. If either field is missing or not a string: 400 `MISSING_CREDENTIALS` ("email and password are required." / "email and password must be strings.").
 2. An email over 254 characters or a password over 1024 bytes: 400 `INVALID_CREDENTIALS_FORMAT` "Invalid email or password.", before any database or bcrypt work.
 3. Checks the per-account-and-IP lockout ([§8.9](#89-login-hardening)), otherwise 429 `ACCOUNT_LOGIN_LOCKED`.
-4. Loads the user with `socialAccounts` and resolves topic associations separately using only shared scalar columns. This keeps sign-in compatible while the additive topic migration is rolling out. Unknown email or wrong password both give **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
+4. Loads the user with `socialAccounts` and resolves topic associations separately using only shared scalar columns. This keeps sign-in compatible while the additive topic migration is rolling out. An unknown email gives **404 `USER_NOT_FOUND`** "No user found with this email." (product decision: it reveals which emails are registered). A wrong password gives **401 `INVALID_CREDENTIALS`** "Invalid email or password." So does an account created with Continue with Google / GitHub, which has no password ([§8.10](#810-continue-with-google--github)).
 5. Signs a new JWT. Old tokens stay valid; login does not revoke them.
 6. Grants the daily login reward (+1 coin the first time per IST day). Reward failures are swallowed and reported as zeros.
 
@@ -723,7 +728,7 @@ Because the route uses `protect`, an already expired token gets 401 `TOKEN_EXPIR
 3. The account has a password, otherwise 400 `NO_PASSWORD_SET` (accounts created with Continue with Google / GitHub, [§8.10](#810-continue-with-google--github)).
 4. `newPassword` rules ([§3.5](#35-password-rules-register-and-change-password), compared with the account's email and name), otherwise 400 `WEAK_PASSWORD` / `PASSWORD_TOO_LONG` / `PASSWORD_EQUALS_EMAIL`. These are checked **before** the current password.
 5. `currentPassword` matches, otherwise 400 `INVALID_CURRENT_PASSWORD` "Current password is incorrect."
-6. Saves the new bcrypt hash (cost 12) and increments `tokenVersion`.
+6. Saves the new bcrypt hash (cost 12), increments `tokenVersion` and cancels password reset links sent earlier.
 
 **200**: `{ "success": true, "message": "Password updated successfully. Other sessions have been signed out.", "token": "eyJ…" }`
 
@@ -747,7 +752,7 @@ Increments the user's `tokenVersion`, which revokes every token of the account, 
 
 Accounts without a password (created with Continue with Google / GitHub) send only `{ "confirm": "DELETE" }`; instead of the password, the session must have been signed in within the last **15 minutes**, otherwise 403 `REAUTH_REQUIRED` (sign in again with the provider, then retry).
 
-Permanently deletes the account. Submissions, solve progress, coin transactions, owned themes, daily-problem completions, social accounts and complexity profiles are removed by `ON DELETE CASCADE`. **200**: `{ "success": true, "message": "Your account has been deleted." }`
+Permanently deletes the account. Submissions, solve progress, coin transactions, owned themes, daily-problem completions, social accounts and complexity profiles are removed by `ON DELETE CASCADE`. Afterwards `problems.solvedCount` is recomputed for the problems the account had solved, and Calibr8's authorization at GitHub is revoked (best effort, in the background). **200**: `{ "success": true, "message": "Your account has been deleted." }`
 
 ### 8.9 Login hardening
 
@@ -765,7 +770,7 @@ Controller: [src/controllers/oauthLogin.controller.js](src/controllers/oauthLogi
 | Route | Auth | Middleware |
 |---|---|---|
 | `POST /api/auth/oauth/:provider/start` | Public | none besides the global API limit (it only signs a state) |
-| `POST /api/auth/oauth/complete` | Public | `authLimiter` (shared with register and login); `registerLimiter` too when it creates an account |
+| `POST /api/auth/oauth/complete` | Public | `authLimiter` and `loginFailureLimiter` (shared with login); `registerLimiter` too when it creates an account |
 
 The provider pages request: Google `openid email profile` (with `prompt=select_account`), GitHub `read:user user:email`. Provider access tokens are never stored.
 
@@ -931,11 +936,11 @@ One row per item in `user_documents`. `kind` is one of `note` (20,000 characters
 
 **`GET /api/users/me/data?since=<cursor>`** · **200** `{ success, items: [{ kind, key, value, changedAt }], nextCursor, hasMore }`, oldest first, 200 per page. `value: null` means deleted. Start with no cursor; keep `nextCursor` for the next call.
 
-**`PUT /api/users/me/data`** · body `{ "items": [{ kind, key, value, changedAt }] }`, 1 to 50 items · **200** `{ success, saved }`. The newest `changedAt` of an item wins; an older one is ignored without an error. A time in the future counts as now. Errors: 400 `VALIDATION_ERROR`, 413 `PAYLOAD_TOO_LARGE` (`details.kind`, `details.key`), 409 `DATA_LIMIT_REACHED`.
+**`PUT /api/users/me/data`** · body `{ "items": [{ kind, key, value, changedAt }] }`, 1 to 50 items · **200** `{ success, saved }`. The newest `changedAt` of an item wins; an older one is ignored without an error. A time in the future counts as now. Errors: 400 `VALIDATION_ERROR`, 413 `PAYLOAD_TOO_LARGE` (`details.kind`, `details.key`), 409 `DATA_LIMIT_REACHED` (nothing of the request is saved). NUL characters and lone surrogates are removed from text values.
 
 ### 9.10 `GET /api/users/me/export`
 
-A JSON file (`Content-Disposition: attachment`) with the profile, submissions (newest 5,000, `submissionsTruncated`), solved problems, coins, daily problems, themes, GitHub profile and projects, recommendations, saved items and reports. Never the password hash or provider tokens.
+A JSON file (`Content-Disposition: attachment`) with the profile, submissions (newest 5,000 and at most 20 MB of code; `submissionsTruncated` says whether some are missing), solved problems, coins, daily problems, themes, GitHub profile and projects, recommendations, saved items and reports. Never the password hash or provider tokens.
 
 ---
 
@@ -1127,7 +1132,7 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
 
 ### 12.2 `GET /api/problems/:slug` — Public
 
-`:slug` can be a slug (`two-sum`), a numeric `problemNumber` (`1`), a slug with a numeric suffix that resolves to its base slug (`two-sum-2` → `two-sum`), or a problem `id`. Resolved problems are cached for 60 s (`PROBLEM_CACHE_TTL_MS`, at most 300 entries).
+`:slug` can be a slug (`two-sum`), a numeric `problemNumber` (`1`), a slug with a numeric suffix that resolves to its base slug (`two-sum-2` → `two-sum`), or a problem `id`. All of them share the cache entry of the slug. Resolved problems are cached for 60 s (`PROBLEM_CACHE_TTL_MS`, at most 300 entries).
 
 **200**
 
@@ -1818,7 +1823,7 @@ An unknown chapter id returns `[]`, not 404.
 - Topic slugs are unique only within a chapter, so the first match wins.
 - Only published topics are returned. An unpublished or unknown slug gives **404** "Topic not found."
 
-### 18.5 `POST /api/study/topics/:topicSlug/submit` — Protected · `submitLimiter`
+### 18.5 `POST /api/study/topics/:topicSlug/submit` — Protected · `quizLimiter`
 
 **Body**: `{ "answers": { "<mcqId>": <optionIndex: number> } }`. Each answer must be an integer **number** from 0 to (number of options − 1); a string, a fraction or an out-of-range index gives 400 `INVALID_ANSWERS`. Keys that are not MCQ ids of the topic are ignored. The `submitLimiter` counter (6 per minute) is shared with code submissions.
 
@@ -2049,6 +2054,10 @@ See [.env.example](.env.example).
 | `ENABLE_CRON_JOBS` | on | `false` disables the daily-problem scheduler; set it on every replica but one |
 | `AI_PROVIDER_NAME`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | – | Server-side OpenAI-compatible Ananya adapter; provider name is a log label only |
 | `AI_TIMEOUT_MS` / `AI_MAX_CANDIDATES` / `AI_DAILY_CALL_LIMIT` | 10000 / 10 / 500 | Ananya request timeout, candidate bound, and global AI-call cap per `APP_TIMEZONE` day |
+| `AI_USER_DAILY_CALL_LIMIT` | 6 | AI calls per learner per day, failed ones included; beyond it 503 `AI_DAILY_LIMIT` |
+| `AUTH_RATE_LIMIT_MAX` / `LOGIN_FAILURE_RATE_LIMIT_MAX` / `PASSWORD_RESET_RATE_LIMIT_MAX` | 600 / 100 / 30 | Per IP per 15 min (§5) |
+| `USER_DATA_MAX_ITEMS` / `USER_DATA_MAX_BYTES` / `EXPORT_MAX_SUBMISSION_BYTES` | 3000 / 10 MB / 20 MB | Saved items per account; code in one data export |
+| `DB_POOL_MAX` | 10 | Database connections per instance |
 | `APP_TIMEZONE` | `Asia/Kolkata` | Timezone used for Ananya recommendation dates and AI-call accounting |
 | `LEADERBOARD_REGIONAL_FIELDS` | `all` | regional fields shown in other users' leaderboard rows: `all`, `none`, or a comma-separated subset of `college,branch,batch,state,country` |
 | `PROBLEM_CACHE_TTL_MS` | 60000 | resolved-problem cache (0 disables) |

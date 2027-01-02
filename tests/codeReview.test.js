@@ -37,7 +37,7 @@ function setup({ submission = {}, table = true, calls = [] } = {}) {
       upsert: async ({ where, update }) => (table ? (reviews.set(where.submissionId, update), where) : missing()),
     },
     aiCallLog: {
-      count: async ({ where }) => logs.filter((l) => !where.userId || l.userId === where.userId).length,
+      count: async ({ where }) => logs.filter((l) => (!where.userId || l.userId === where.userId) && (!where.provider || l.provider?.endsWith(where.provider.endsWith))).length,
       create: async ({ data }) => (logs.push({ ...data, id: `l${logs.length}` }), { id: logs.at(-1).id }),
       update: async ({ where, data }) => Object.assign(logs.find((l) => l.id === where.id), data),
     },
@@ -125,7 +125,9 @@ test("refuses what it should", async () => {
   await assert.rejects(ask(setup().service, { explanation: undefined }), code("VALIDATION_ERROR"));
   await assert.rejects(ask(setup().service, { explanation: "a ".repeat(3000) }), code("VALIDATION_ERROR"));
   await assert.rejects(ask(setup({ submission: { status: "PROCESSING" } }).service), code("SUBMISSION_NOT_JUDGED"));
-  await assert.rejects(ask(setup({ calls: Array(20).fill({ userId: "u1" }) }).service), code("REVIEW_DAILY_LIMIT"));
+  await assert.rejects(ask(setup({ calls: Array(20).fill({ userId: "u1", provider: "fake (review)" }) }).service), code("REVIEW_DAILY_LIMIT"));
+  assert.equal((await ask(setup({ calls: Array(20).fill({ userId: "u1", provider: "fake" }) }).service)).status, "done", "daily picks do not use up reviews");
+  requests.length = 0;
   await assert.rejects(ask(setup({ calls: Array(80).fill({ userId: "x" }) }).service), code("AI_DAILY_LIMIT"));
   const off = createCodeReviewService({ db: { submission: { findUnique: async () => ({ id: "s1", userId: "u1", status: "ACCEPTED", mode: "strict", problem: {} }) }, submissionReview: { findUnique: async () => null } }, config: { ...config, apiKey: "" } });
   await assert.rejects(ask(off), code("AI_NOT_CONFIGURED"));

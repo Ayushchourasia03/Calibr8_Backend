@@ -2,6 +2,7 @@ import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import { OAUTH_STATE_SECRET } from "../config/jwt.js";
 import { hasUsablePassword } from "../utils/bcrypt.js";
 import { completeProfileLink, githubIntegration } from "../github/integration.js";
@@ -152,7 +153,7 @@ export const handleCallback = async (req, res) => {
     });
     res.redirect(`${safeFrontend}/?link_code=${encodeURIComponent(linkCode)}&provider=${providerName}`);
   } catch (err) {
-    console.error("[OAuth Callback Error]", err.message);
+    console.error("[OAuth Callback Error]", errorLabel(err));
     fail("SERVER_ERROR");
   }
 };

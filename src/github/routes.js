@@ -1,6 +1,7 @@
 // HTTP routes. Handlers only use Node's req/res, so they work in Express
 // (mountGithubRoutes) or any framework that exposes them.
 import { GithubError, statusFor } from './errors.js';
+import { errorLabel } from '../utils/errorLabel.js';
 
 const query = (req) => req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
 
@@ -18,11 +19,18 @@ function redirect(res, url) {
   res.end();
 }
 
-const errorBody = (e) => ({
-  error: e instanceof GithubError ? e.code : 'INTERNAL_ERROR',
-  message: e instanceof GithubError ? e.message : 'Something went wrong',
-  ...(e.retryAfterMs ? { retryAfterMs: e.retryAfterMs } : {}),
-});
+// Same shape as every other API error ({ success, code, message }); `error`
+// repeats the code for clients written against the older shape.
+const errorBody = (e) => {
+  const code = e instanceof GithubError ? e.code : 'INTERNAL_ERROR';
+  return {
+    success: false,
+    code,
+    error: code,
+    message: e instanceof GithubError ? e.message : 'Something went wrong',
+    ...(e.retryAfterMs ? { retryAfterMs: e.retryAfterMs } : {}),
+  };
+};
 
 // A user id taken from the URL; NUL bytes cannot exist in the database.
 const paramId = (value) => {
@@ -41,12 +49,14 @@ export function makeGithubHandlers({ service, projects, sessions, cfg, log = con
     catch (e) {
       if (e?.code === 'P2021' || e?.code === 'P2022') {
         json(res, 503, {
+          success: false,
+          code: 'GITHUB_PROJECTS_NOT_READY',
           error: 'GITHUB_PROJECTS_NOT_READY',
           message: 'Apply the GitHub project migration and regenerate Prisma Client to enable project showcases.',
         });
         return;
       }
-      if (!(e instanceof GithubError)) log.error?.('[github]', e);
+      if (!(e instanceof GithubError)) log.error?.('[github]', errorLabel(e, { stack: true }));
       json(res, statusFor(e), errorBody(e));
     }
   };
@@ -61,7 +71,7 @@ export function makeGithubHandlers({ service, projects, sessions, cfg, log = con
         sessions.setState(res, state, cfg.stateTtlMs);
         redirect(res, url);
       } catch (e) {
-        if (!(e instanceof GithubError)) log.error?.('[github]', e);
+        if (!(e instanceof GithubError)) log.error?.('[github]', errorLabel(e, { stack: true }));
         redirect(res, `${cfg.frontendUrl}/login?github_error=${encodeURIComponent(e.code || 'INTERNAL_ERROR')}`);
       }
     },
@@ -79,7 +89,7 @@ export function makeGithubHandlers({ service, projects, sessions, cfg, log = con
         const returnTo = next ? `&next=${encodeURIComponent(next)}` : '';
         redirect(res, `${cfg.frontendUrl}/profile?github=${outcome}${returnTo}`);
       } catch (e) {
-        if (!(e instanceof GithubError)) log.error?.('[github]', e);
+        if (!(e instanceof GithubError)) log.error?.('[github]', errorLabel(e, { stack: true }));
         redirect(res, `${cfg.frontendUrl}/login?github_error=${encodeURIComponent(e.code || 'INTERNAL_ERROR')}`);
       }
     },

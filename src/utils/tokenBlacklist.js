@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import prisma from '../config/db.js';
 import { decodeToken } from './jwt.js';
+import { errorLabel } from './errorLabel.js';
 
 // Local cache of revoked token ids -> expiry (ms). Entries are pruned once the
 // underlying JWT has expired, since an expired token is rejected anyway.
@@ -33,7 +34,7 @@ function handlePersistenceError(err) {
     console.warn('[TokenBlacklist] revoked_tokens table missing; using in-memory revocation only until retry.');
     return;
   }
-  console.warn('[TokenBlacklist] Database warning:', err?.message);
+  console.warn('[TokenBlacklist] Database warning:', errorLabel(err));
 }
 
 /**
@@ -41,8 +42,11 @@ function handlePersistenceError(err) {
  * The raw token is never stored.
  * @param {string} token
  * @param {object} [decodedPayload]
+ * @param {{ required?: boolean }} [options] required: throw when the revocation
+ *   could not be stored (after one retry). The local cache only protects this
+ *   process until it restarts, so callers that promise "logged out" must know.
  */
-export const blacklistToken = async (token, decodedPayload = null) => {
+export const blacklistToken = async (token, decodedPayload = null, { required = false } = {}) => {
   if (!token) return;
 
   const payload = decodedPayload || decodeToken(token) || {};
@@ -53,8 +57,8 @@ export const blacklistToken = async (token, decodedPayload = null) => {
 
   if (!canPersist()) return;
 
-  try {
-    await prisma.revokedToken.upsert({
+  const save = () =>
+    prisma.revokedToken.upsert({
       where: { jti },
       create: {
         jti,
@@ -63,8 +67,14 @@ export const blacklistToken = async (token, decodedPayload = null) => {
       },
       update: { expiresAt: new Date(expiresAtMs) },
     });
+  try {
+    await save().catch((err) => {
+      if (err?.code === 'P2021') throw err;
+      return save(); // one retry: most failures are a dropped connection
+    });
   } catch (err) {
     handlePersistenceError(err);
+    if (required && err?.code !== 'P2021') throw err;
   }
 };
 
@@ -105,6 +115,19 @@ export const isTokenBlacklisted = async (token, decodedPayload = null) => {
   }
 
   return false;
+};
+
+/**
+ * Deletes expired one-time rows (password reset links, GitHub link states).
+ * They are never accepted after expiry; without this they stayed until the
+ * next person asked for one. Safe to call periodically.
+ */
+export const purgeExpiredOneTimeRows = async (now = new Date()) => {
+  const expired = { where: { expiresAt: { lt: now } } };
+  await Promise.all([
+    prisma.passwordResetToken.deleteMany(expired),
+    prisma.githubOAuthState.deleteMany(expired),
+  ]);
 };
 
 /** Deletes expired revocation rows. Safe to call periodically. */

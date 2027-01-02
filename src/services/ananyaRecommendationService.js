@@ -1,7 +1,7 @@
 import prisma from "../config/db.js";
 import { ananyaAiConfig } from "../config/ananyaAi.js";
 import { canonicalTopic } from "../config/topicAliases.js";
-import { AnanyaAiError, parseJsonObject, requestAnanyaCompletion } from "./ananyaAiAdapter.js";
+import { AnanyaAiError, REVIEW_CALL, parseJsonObject, requestAnanyaCompletion } from "./ananyaAiAdapter.js";
 
 export const DEFAULT_REASON = "A good next step for your practice.";
 export const NO_CANDIDATES_MESSAGE = "No published problems match your selected topics and current level yet.";
@@ -211,6 +211,12 @@ async function reserveCall(db, { userId, istDate, attempt, config }) {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ananya_ai_daily_call_limit'), hashtext(${istDate})) IS NULL AS locked`;
     const count = await tx.aiCallLog.count({ where: { istDate } });
     if (count >= config.dailyCallLimit) return null;
+    // Failed calls count too: while the provider is down, one learner who keeps
+    // asking must not use up everyone's calls for the day.
+    if (config.userDailyCallLimit !== undefined) {
+      const own = await tx.aiCallLog.count({ where: { userId, istDate, NOT: { provider: { endsWith: REVIEW_CALL } } } });
+      if (own >= config.userDailyCallLimit) return null;
+    }
     const row = await tx.aiCallLog.create({
       data: {
         userId,

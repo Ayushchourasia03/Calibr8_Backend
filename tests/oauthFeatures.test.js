@@ -1660,10 +1660,12 @@ describe("11. Rate limits", () => {
     await callback("google", "error=access_denied&state=x"); // another client is unaffected
   });
 
-  it("finishing sign-in: 30 attempts per 15 minutes per client, then 429", async () => {
+  it("finishing sign-in: LOGIN_FAILURE_RATE_LIMIT_MAX failed attempts per 15 minutes per client, then 429", async (t) => {
+    const max = readLimit("LOGIN_FAILURE_RATE_LIMIT_MAX");
+    if (max > 200) return t.skip(`limit is ${max}; too many requests to test`);
     const ip = nextIp();
     const { verifier } = pkce();
-    for (let i = 0; i < 30; i += 1) assert.equal((await complete("junk", verifier, ip)).status, 400);
+    for (let i = 0; i < max; i += 1) assert.equal((await complete("junk", verifier, ip)).status, 400);
     const limited = await complete("junk", verifier, ip);
     assert.equal(limited.status, 429);
     assert.equal(limited.data.code, "AUTH_RATE_LIMITED");

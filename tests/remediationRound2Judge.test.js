@@ -264,3 +264,23 @@ test("CodeBox per-user budget answer becomes 429 EXECUTION_BUDGET_EXHAUSTED (no 
   );
   session.close();
 });
+
+test("AUDIT-004: only TENANT_BUSY is this user's own 429; CodeBox's whole-client limit is 503 JUDGE_BUSY", async () => {
+  nextStatus = { status: 429, body: { code: "TENANT_BUSY", retryAfter: 3 } };
+  let session = openJudgeSession({ userId: "busy-user" });
+  await assert.rejects(
+    runWithJudgeSession(session, () => evaluateAllTestcases(problemWith(5), "python", "unused", "x")),
+    (e) => e.status === 429 && e.code === "JUDGE_USER_BUSY",
+  );
+  session.close();
+
+  for (const body of [{ code: "RATE_LIMITED", retryAfter: 30 }, { error: "Too Many Requests" }]) {
+    nextStatus = { status: 429, body };
+    session = openJudgeSession({ userId: "platform-busy" });
+    await assert.rejects(
+      runWithJudgeSession(session, () => evaluateAllTestcases(problemWith(5), "python", "unused", "x")),
+      (e) => e.status === 503 && e.code === "JUDGE_BUSY" && e.details.retryAfterSeconds >= 1,
+    );
+    session.close();
+  }
+});

@@ -74,6 +74,7 @@ const sharedCache = createCache({ ttlMs: CACHE_MS, max: 4 });
 function hostedProblems() {
   return sharedCache("hosted", async () => {
     const rows = await prisma.problem.findMany({
+      where: { isPublished: true },
       select: { slug: true, problemNumber: true, title: true, difficulty: true },
       orderBy: { problemNumber: "asc" },
     });

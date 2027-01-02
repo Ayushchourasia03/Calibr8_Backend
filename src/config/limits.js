@@ -85,10 +85,38 @@ const LIMITS = {
   // rest is counted and summarized once a minute.
   LOG_HTTP_4XX_MAX_PER_MINUTE: { default: 120, min: 0, max: 1_000_000 },
   LOG_HTTP_5XX_MAX_PER_MINUTE: { default: 600, min: 1, max: 1_000_000 },
+  // Sign-in, per client IP per 15 minutes. Students behind one campus NAT share
+  // an IP, so successful sign-ins only count against the high total ceiling
+  // (password hashing is expensive); failed ones have their own, lower limit.
+  // 10 failures per account and IP still lock that pair.
+  AUTH_RATE_LIMIT_MAX: { default: 600, min: 1, max: 100_000 },
+  LOGIN_FAILURE_RATE_LIMIT_MAX: { default: 100, min: 1, max: 100_000 },
+  PASSWORD_RESET_RATE_LIMIT_MAX: { default: 30, min: 1, max: 10_000 },
+  // Failed sign-ins for ONE account per hour, over all addresses. Beyond it,
+  // addresses that already failed for that account are refused; others (the
+  // owner's) still get in (src/middlewares/rateLimit.middleware.js).
+  ACCOUNT_LOGIN_FAILURE_MAX: { default: 50, min: 5, max: 100_000 },
   REGISTER_RATE_LIMIT_MAX: { default: 30, min: 1, max: 10_000 },
   REGISTER_RATE_LIMIT_WINDOW_MS: { default: 60 * 60 * 1000, min: 60_000, max: 7 * 24 * 3600 * 1000 },
   OAUTH_CALLBACK_RATE_LIMIT_MAX: { default: 20, min: 1, max: 10_000 },
   REQUEST_TIMEOUT_MS: { default: 120_000, min: 5_000, max: 3_600_000 },
+  // Database connections per instance. Queries beyond it wait their turn, so
+  // pool size / round trip is the query rate one instance can reach.
+  DB_POOL_MAX: { default: 10, min: 1, max: 200 },
+  // Longest wait for a new database connection (then the request fails with
+  // 503 DATABASE_UNAVAILABLE), and how long an idle one is kept.
+  DB_CONNECT_TIMEOUT_MS: { default: 10_000, min: 1_000, max: 120_000 },
+  DB_IDLE_TIMEOUT_MS: { default: 30_000, min: 1_000, max: 3_600_000 },
+  // How often the backend refreshes due GitHub profiles (each is due every
+  // GITHUB_REFRESH_HOURS). Every run wakes the database; Neon suspends its
+  // compute only after 5 idle minutes, so this stays well above that.
+  GITHUB_REFRESH_INTERVAL_MS: { default: 60 * 60 * 1000, min: 60_000, max: 24 * 3600 * 1000 },
+  // Notes, drafts and progress per account (src/controllers/userData.controller.js):
+  // live items, and total size of their JSON.
+  USER_DATA_MAX_ITEMS: { default: 3_000, min: 1, max: 1_000_000 },
+  USER_DATA_MAX_BYTES: { default: 10 * 1024 * 1024, min: 1_024, max: 1024 * 1024 * 1024 },
+  // Submitted code included in one data export; older submissions are left out.
+  EXPORT_MAX_SUBMISSION_BYTES: { default: 20 * 1024 * 1024, min: 1_024, max: 1024 * 1024 * 1024 },
   // Static analyzer worker heap cap (src/services/complexityPool.js).
   COMPLEXITY_WORKER_MAX_HEAP_MB: { default: 256, min: 32, max: 4096 },
 };

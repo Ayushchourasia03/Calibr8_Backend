@@ -27,6 +27,8 @@ export function readAnanyaAiConfig(env = process.env) {
     timeoutMs: readInteger(env, "AI_TIMEOUT_MS", 10_000),
     maxCandidates: readInteger(env, "AI_MAX_CANDIDATES", 10),
     dailyCallLimit: readInteger(env, "AI_DAILY_CALL_LIMIT", 500, 0),
+    // One learner needs one pick a day (at most 2 calls); the rest is for retries.
+    userDailyCallLimit: readInteger(env, "AI_USER_DAILY_CALL_LIMIT", 6, 0),
     timeZone,
   });
 }

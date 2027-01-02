@@ -6,7 +6,7 @@ import { getUserTemplate } from "./codeBuilder.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const problemsDir = path.resolve(__dirname, "../../problems");
+const problemsDir = path.resolve(__dirname, "../../problems/problems");
 const pendingProblemLoads = new Map();
 
 // Resolved problems (with all testcases/templates) are read-only after load and
@@ -100,16 +100,57 @@ export function updateCachedProblemSolvedCount(problemId, solvedCount) {
   }
 }
 
+const MAX_PROBLEM_NUMBER = 2_147_483_647; // PostgreSQL integer
+
 /**
  * Resolves a problem by slug, ID, or problemNumber directly from PostgreSQL via Prisma.
  */
 export async function resolveProblem(slugOrId) {
   if (!slugOrId) return null;
-  const key = String(slugOrId).trim().toLowerCase();
-  // No slug, id or problem number is this long: answer "not found" without
-  // database work (SA-M6).
-  if (key.length > 200) return null;
+  const raw = String(slugOrId).trim();
+  // No slug, id or problem number is this long or holds a NUL: answer "not
+  // found" without database work (SA-M6).
+  if (raw.length > 200 || raw.includes("\0")) return null;
 
+  if (!/^\d+$/.test(raw)) {
+    const problem = await resolveBySlug(raw.toLowerCase());
+    if (problem) return problem;
+  }
+  const slug = await findCanonicalSlug(raw);
+  return slug ? resolveBySlug(slug) : null;
+}
+
+/**
+ * resolveProblem for learner-facing routes (detail, starter, Run, Submit):
+ * an unpublished problem answers "not found". Internal callers (profiling,
+ * submission history, scripts) keep using resolveProblem.
+ */
+export async function resolvePublishedProblem(slugOrId) {
+  const problem = await resolveProblem(slugOrId);
+  return problem && problem.isPublished !== false ? problem : null;
+}
+
+/**
+ * The slug behind a problem number, an id or a numbered link ("two-sum-1").
+ * Only the slug is read: every such link then shares the one cached problem,
+ * instead of each loading and caching all testcases again.
+ */
+async function findCanonicalSlug(raw) {
+  if (/^\d+$/.test(raw)) {
+    const problemNumber = Number(raw);
+    if (problemNumber > MAX_PROBLEM_NUMBER) return null;
+    return (await prisma.problem.findUnique({ where: { problemNumber }, select: { slug: true } }))?.slug ?? null;
+  }
+  const queryStr = raw.toLowerCase();
+  const baseSlug = queryStr.replace(/-\d+$/, "");
+  const found = await prisma.problem.findFirst({
+    where: { OR: [...(baseSlug === queryStr ? [] : [{ slug: baseSlug }]), { id: raw }] },
+    select: { slug: true },
+  });
+  return found?.slug ?? null;
+}
+
+async function resolveBySlug(key) {
   if (PROBLEM_CACHE_TTL_MS > 0) {
     const cached = problemCache.get(key);
     if (cached && cached.expiresAt > Date.now()) return cached.value;
@@ -119,7 +160,7 @@ export async function resolveProblem(slugOrId) {
   const pending = pendingProblemLoads.get(key);
   if (pending) return pending;
 
-  const load = resolveProblemUncached(slugOrId);
+  const load = loadProblem(key);
   pendingProblemLoads.set(key, load);
   try {
     const problem = await load;
@@ -148,43 +189,15 @@ export async function resolveProblem(slugOrId) {
   }
 }
 
-async function resolveProblemUncached(slugOrId) {
-  const isNum = /^\d+$/.test(String(slugOrId));
-  const queryStr = String(slugOrId).trim().toLowerCase();
-
-  const include = {
-    examples: { orderBy: { order: "asc" } },
-    testcases: { orderBy: { testIndex: "asc" } },
-    templates: true,
-  };
-
-  let problem = null;
-
-  if (isNum) {
-    problem = await prisma.problem.findUnique({
-      where: { problemNumber: Number(slugOrId) },
-      include,
-    });
-  } else {
-    problem = await prisma.problem.findUnique({
-      where: { slug: queryStr },
-      include,
-    });
-  }
-
-  if (!problem && !isNum) {
-    const baseSlug = queryStr.replace(/-\d+$/, "");
-    problem = await prisma.problem.findFirst({
-      where: {
-        OR: [
-          { slug: queryStr },
-          ...(baseSlug === queryStr ? [] : [{ slug: baseSlug }]),
-          { id: String(slugOrId) },
-        ],
-      },
-      include,
-    });
-  }
+async function loadProblem(slug) {
+  const problem = await prisma.problem.findUnique({
+    where: { slug },
+    include: {
+      examples: { orderBy: { order: "asc" } },
+      testcases: { orderBy: { testIndex: "asc" } },
+      templates: true,
+    },
+  });
 
   if (problem) {
     if (Array.isArray(problem.templates)) {
@@ -298,6 +311,7 @@ async function loadCatalog() {
 
 async function loadCatalogUncached() {
   const problems = await prisma.problem.findMany({
+    where: { isPublished: true },
     orderBy: { problemNumber: "asc" },
     select: {
       id: true,

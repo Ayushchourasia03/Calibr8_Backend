@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Calibr8 Backend API — Phase 1",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -10,6 +13,7 @@
     "build": "node -e \"console.log('Build complete')\"",
     "lint": "node -e \"import('fs').then(({default:fs})=>import('path').then(({default:path})=>import('child_process').then(({execFileSync})=>{const walk=(d)=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap((e)=>{const p=path.join(d,e.name);return e.isDirectory()?walk(p):(/\\.(js|mjs)$/.test(e.name)?[p]:[]);}):[];const files=[...walk('src'),...walk('tests')];files.forEach((f)=>execFileSync(process.execPath,['--check',f],{stdio:'inherit'}));console.log('Syntax check passed for '+files.length+' files');})))\"",
     "test": "node --test --test-concurrency=1 tests/*.test.js tests/*.e2e.js",
+    "test:offline": "node --test tests/unitUtilities.test.js tests/complexityAnalyzer.test.js tests/testcaseResults.test.js tests/dailyProblemSelection.test.js tests/streakService.test.js tests/problemSolvedCount.test.js tests/multiCaseHarness.test.js tests/remediationPlatform.test.js tests/remediationRound2Judge.test.js tests/auditUnits.test.js tests/auditFixes2.test.js tests/githubProfile.test.js tests/githubLinkSecurity.test.js tests/ananyaDailyRecommendation.test.js tests/codeReview.test.js",
     "test:unit": "node --test tests/unitUtilities.test.js tests/complexityAnalyzer.test.js tests/streakService.test.js tests/dailyProblemSelection.test.js tests/testcaseResults.test.js tests/problemSolvedCount.test.js tests/multiCaseHarness.test.js tests/securityHardening.test.js tests/securityAndMiddleware.test.js tests/cors.test.js",
     "test:integration": "node --test --test-concurrency=1 tests/acceptedSubmissionReward.test.js tests/authLifecycle.test.js tests/userManagement.test.js tests/problemEndpoints.test.js tests/executionVerdicts.test.js tests/studyModule.test.js tests/rankingsLeaderboard.test.js tests/themeStoreLifecycle.test.js tests/coinServiceAndHistory.test.js tests/topicsCatalog.test.js tests/socialAuth.test.js tests/securityAndMiddleware.test.js tests/automatedDailyProblem.test.js tests/dailyLoginReward.test.js tests/dailyProblemReward.test.js tests/executionBatch.test.js tests/executionLanguages.test.js tests/executionOptimization.test.js tests/onboarding.test.js tests/problemsecurity.test.js tests/problemsCatalog.test.js tests/profileApi.test.js tests/themeCatalog.test.js tests/themesPurchase.test.js tests/userActivity.test.js tests/cors.test.js tests/coinReward.integration.test.js tests/sessionSecurity.test.js",
     "test:coverage": "node --test --test-concurrency=1 --experimental-test-coverage tests/*.test.js tests/*.e2e.js",
@@ -51,10 +55,11 @@
     "@aws-sdk/client-s3": "^3.1152.0",
     "@babel/parser": "^7.29.12",
     "@neondatabase/serverless": "^1.2.0",
-    "@prisma/adapter-neon": "^7.10.1",
-    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/adapter-neon": "6.16.1",
+    "@prisma/adapter-pg": "6.16.1",
     "@prisma/client": "^6.16.1",
     "bcryptjs": "^3.0.3",
+    "compression": "1.8.2",
     "cors": "^2.8.6",
     "dotenv": "^16.6.1",
     "express": "^5.3.0",
@@ -67,5 +72,9 @@
   "devDependencies": {
     "nodemon": "^3.1.14",
     "prisma": "^6.16.1"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "deepmerge-ts": "8.0.3"
   }
 }

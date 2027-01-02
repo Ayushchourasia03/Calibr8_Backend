@@ -168,6 +168,8 @@ model GithubProjectUpvote {
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([projectId, userId])
+  // Created by prisma/sql/2027-01-02_integrity_checks.sql; declared so db push keeps it.
+  @@index([userId])
   @@map("github_project_upvotes")
 }
 
@@ -381,6 +383,10 @@ model StudyMCQ {
   difficulty   String     @default("Easy")
   order        Int
   topic        StudyTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  // Created by prisma/sql/2027-01-02_integrity_checks.sql (CONCURRENTLY);
+  // declared here so db push keeps it.
+  @@index([topicId])
 }
 
 // Partial unique indexes managed in SQL (Prisma cannot express them):

@@ -20,9 +20,13 @@ import {
   recordFailedLogin,
   clearFailedLogins,
 } from "../middlewares/rateLimit.middleware.js";
-import { grantDailyLoginReward, getCoinsEarnedToday } from "../services/coinService.js";
+import { grantDailyLoginReward, getCoinsEarnedToday, signupBonusTransaction } from "../services/coinService.js";
 import { getISTDateString } from "../services/streakService.js";
 import { clearSession, deliverSession } from "../utils/sessionCookie.js";
+import { problemsSolvedBy, resyncSolvedCounts } from "../utils/problemSolvedCount.js";
+import { updateCachedProblemSolvedCount } from "../utils/problemResolver.js";
+import { githubIntegration } from "../github/integration.js";
+import { errorLabel } from "../utils/errorLabel.js";
 
 // Accounts without a password may delete themselves only this soon after signing in.
 const RECENT_SIGN_IN_SECONDS = 15 * 60;
@@ -156,8 +160,15 @@ export const register = async (req, res, next) => {
         email: normalizedEmail,
         passwordHash,
         name: cleanName,
+        // The starting balance (users.coins default) gets its ledger row, so
+        // balances can be reconciled from coin_transactions (AUDIT-045).
+        coinTransactions: { create: signupBonusTransaction() },
       },
       include: { socialAccounts: true },
+    }).catch((err) => {
+      // Another request registered this email since the check above.
+      if (err?.code === "P2002") throw new ApiError(409, "An account with this email already exists.", "EMAIL_ALREADY_EXISTS");
+      throw err;
     });
 
     // 7. Generate authentication JWT token with jti
@@ -235,6 +246,9 @@ export const login = async (req, res, next) => {
     if (!user || !isMatch) {
       recordFailedLogin(normalizedEmail, ipKey);
       securityEvent("login_failed", { req, account: accountRef(normalizedEmail), knownAccount: Boolean(user) });
+      // Product decision: tell the user when no account exists for this email.
+      // (This reveals which emails are registered; the per-IP and per-account throttles above still apply.)
+      if (!user) throw new ApiError(404, "No user found with this email.", "USER_NOT_FOUND");
       throw new ApiError(401, "Invalid email or password.", "INVALID_CREDENTIALS");
     }
     clearFailedLogins(normalizedEmail, ipKey);
@@ -291,7 +305,7 @@ export async function sessionResponse(user, { isNewUser }) {
       }
     }
   } catch (rewardErr) {
-    console.warn("[Auth Login Reward Warning]:", rewardErr.message);
+    console.warn("[Auth Login Reward Warning]:", errorLabel(rewardErr));
   }
 
   const safeUser = stripSecrets({
@@ -315,8 +329,20 @@ export async function sessionResponse(user, { isNewUser }) {
  */
 export const logout = async (req, res, next) => {
   try {
+    // Only report success once the revocation is stored: the in-memory copy is
+    // lost on restart. On failure the cookie is kept, so the web app's pending
+    // log-out (frontend/src/api/client.js endServerSession) can retry with it.
     if (req.token) {
-      await blacklistToken(req.token, req.auth?.decoded || decodeToken(req.token));
+      try {
+        await blacklistToken(req.token, req.auth?.decoded || decodeToken(req.token), { required: true });
+      } catch {
+        throw new ApiError(
+          503,
+          "We could not finish logging you out. Please try again, or use Log out everywhere.",
+          "LOGOUT_NOT_SAVED",
+          { retryAfterSeconds: 5 },
+        );
+      }
     }
     clearSession(req, res);
 
@@ -388,6 +414,11 @@ export const refreshToken = async (req, res, next) => {
     if (!user) {
       throw new ApiError(401, "Account no longer exists. Please log in again.", "UNAUTHORIZED");
     }
+    // A password change or "log out everywhere" between authentication and this
+    // read ended the session: never sign a new token with the newer version.
+    if ((Number(user.tokenVersion) || 0) !== req.auth?.tokenVersion) {
+      throw new ApiError(401, "This session has ended. Please log in again.", "TOKEN_REVOKED");
+    }
 
     // Users who stay signed in via refresh still earn their daily login coin.
     const loginReward = await grantLoginRewardIfNewDay(req.user);
@@ -396,9 +427,10 @@ export const refreshToken = async (req, res, next) => {
     // Fresh token, same session (original login time is carried over).
     const newToken = signSessionToken(user, { authTime });
 
-    // Revoke old token
+    // Revoke old token. If that cannot be stored, no new token is handed out:
+    // otherwise both would stay valid.
     if (oldToken) {
-      await blacklistToken(oldToken, req.auth?.decoded || decodeToken(oldToken));
+      await blacklistToken(oldToken, req.auth?.decoded || decodeToken(oldToken), { required: true });
     }
 
     const safeUser = stripSecrets({
@@ -526,13 +558,17 @@ export const changePassword = async (req, res, next) => {
     }
 
     const newHash = await hashPassword(newPassword);
-    const updated = await prisma.user.update({
-      where: { id: req.user.id },
-      // Bumping tokenVersion invalidates every token issued before now,
-      // including any stolen ones.
-      data: { passwordHash: newHash, tokenVersion: { increment: 1 } },
-      select: { id: true, tokenVersion: true },
-    });
+    const [updated] = await prisma.$transaction([
+      prisma.user.update({
+        where: { id: req.user.id },
+        // Bumping tokenVersion invalidates every token issued before now,
+        // including any stolen ones.
+        data: { passwordHash: newHash, tokenVersion: { increment: 1 } },
+        select: { id: true, tokenVersion: true },
+      }),
+      // A reset link sent earlier must not undo this change.
+      prisma.passwordResetToken.deleteMany({ where: { userId: req.user.id } }),
+    ]);
     clearFailedLogins(user.email);
     securityEvent("sessions_revoked", { req, reason: "password_changed" });
 
@@ -545,6 +581,15 @@ export const changePassword = async (req, res, next) => {
     next(err);
   }
 };
+
+/** What a deleted account leaves behind outside its own rows. Never blocks or fails the deletion. */
+async function cleanUpAfterDeletion(solvedProblemIds, revokeGithub) {
+  const note = (what) => (err) => console.warn(`[Account deletion] ${what} failed:`, errorLabel(err));
+  revokeGithub?.().catch(note("Revoking GitHub access")); // in the background: GitHub may be slow
+  await resyncSolvedCounts(prisma, solvedProblemIds)
+    .then((rows) => rows.forEach((row) => updateCachedProblemSolvedCount(row.id, row.solvedCount)))
+    .catch(note("Updating solved counts"));
+}
 
 /**
  * DELETE /api/users/me
@@ -578,7 +623,12 @@ export const deleteAccount = async (req, res, next) => {
 
     // Related rows (submissions, progress, coins, themes, daily completions,
     // social accounts, profiles) are removed by ON DELETE CASCADE.
+    const [solvedProblemIds, revokeGithub] = await Promise.all([
+      problemsSolvedBy(prisma, user.id).catch(() => []),
+      githubIntegration?.service.prepareRevocation(user.id).catch(() => null),
+    ]);
     await prisma.user.delete({ where: { id: user.id } });
+    await cleanUpAfterDeletion(solvedProblemIds, revokeGithub);
     if (req.token) {
       await blacklistToken(req.token, req.auth?.decoded || decodeToken(req.token));
     }

@@ -292,6 +292,28 @@ export function createPrismaGithubStore(prisma) {
       });
     },
 
+    /**
+     * Takes up to `limit` due accounts for this caller: their next refresh
+     * moves `leaseMs` ahead in the same statement, and rows another instance
+     * is claiming are skipped, so no account is refreshed twice at once.
+     */
+    async claimDueGithub(nowMs, limit, leaseMs) {
+      const take = Math.max(1, Math.min(Number(limit) || 50, 100));
+      const claimed = await prisma.$queryRaw`
+        UPDATE "github_accounts" SET "next_refresh_at" = ${new Date(nowMs + leaseMs)}
+        WHERE "user_id" IN (
+          SELECT "user_id" FROM "github_accounts"
+          WHERE "next_refresh_at" <= ${new Date(nowMs)}
+          ORDER BY "next_refresh_at" ASC
+          LIMIT ${take}
+          FOR UPDATE SKIP LOCKED
+        )
+        RETURNING "user_id"`;
+      if (claimed.length === 0) return [];
+      const rows = await prisma.githubAccount.findMany({ where: { userId: { in: claimed.map((r) => r.user_id) } } });
+      return rows.map(accountFromRow);
+    },
+
     async listDueGithub(nowMs, limit) {
       const rows = await prisma.githubAccount.findMany({
         where: { nextRefreshAt: { lte: new Date(nowMs) } },

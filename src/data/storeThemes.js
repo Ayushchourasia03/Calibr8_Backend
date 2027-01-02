@@ -10,6 +10,7 @@ export const STORE_THEMES = [
   { slug: "anime", name: "Sakura Manga", price: 700, previewColor: "#FF4F8B", isDefault: false },
   { slug: "comic", name: "Hero Comic", price: 700, previewColor: "#E5232B", isDefault: false },
   { slug: "storybook", name: "Storybook Kingdom", price: 700, previewColor: "#C9922E", isDefault: false },
+  { slug: "golden", name: "Golden Hour", price: 700, previewColor: "#FF8A3D", isDefault: false },
 ];
 
 export async function ensureStoreThemes(prisma) {

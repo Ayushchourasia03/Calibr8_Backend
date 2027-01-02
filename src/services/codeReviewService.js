@@ -7,7 +7,7 @@ import prisma from "../config/db.js";
 import { ananyaAiConfig } from "../config/ananyaAi.js";
 import { ApiError } from "../utils/ApiError.js";
 import { cleanText } from "../utils/validation.js";
-import { AnanyaAiError, parseJsonObject, requestAnanyaCompletion } from "./ananyaAiAdapter.js";
+import { AnanyaAiError, REVIEW_CALL, parseJsonObject, requestAnanyaCompletion } from "./ananyaAiAdapter.js";
 import { getIstDate } from "./ananyaRecommendationService.js";
 
 export const APPROACH_MIN = 80; // characters: about two sentences
@@ -152,11 +152,11 @@ export function createCodeReviewService({ db = prisma, config = ananyaAiConfig, 
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('ananya_ai_daily_call_limit'), hashtext(${istDate})) IS NULL AS locked`;
       const [all, mine] = await Promise.all([
         tx.aiCallLog.count({ where: { istDate } }),
-        tx.aiCallLog.count({ where: { istDate, userId } }),
+        tx.aiCallLog.count({ where: { istDate, userId, provider: { endsWith: REVIEW_CALL } } }),
       ]);
       if (mine >= MAX_REVIEWS_PER_USER_PER_DAY) throw new ApiError(429, "You have used today's AI reviews. They come back tomorrow.", "REVIEW_DAILY_LIMIT");
       if (all >= Math.floor(config.dailyCallLimit * REVIEW_SHARE)) throw new ApiError(503, "The AI review is busy today. Please try again tomorrow.", "AI_DAILY_LIMIT");
-      return tx.aiCallLog.create({ data: { userId, istDate, provider: config.providerName, model: config.model, ok: false, attempt }, select: { id: true } });
+      return tx.aiCallLog.create({ data: { userId, istDate, provider: `${config.providerName}${REVIEW_CALL}`, model: config.model, ok: false, attempt }, select: { id: true } });
     });
   }
 

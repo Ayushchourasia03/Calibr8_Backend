@@ -156,8 +156,8 @@ try {
       password: "ValidPassword123",
     }),
   });
-  assert.equal(nonExistRes.status, 401);
-  assert.equal((await nonExistRes.json()).code, "INVALID_CREDENTIALS");
+  assert.equal(nonExistRes.status, 404);
+  assert.equal((await nonExistRes.json()).code, "USER_NOT_FOUND");
 
   // 5. Auth Verification (/api/auth/me and /api/auth/verify)
   const token = loginData.token;

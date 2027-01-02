@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import prisma from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import { requireEmail } from "../utils/validation.js";
 import { hashPassword } from "../utils/bcrypt.js";
 import { securityEvent } from "../utils/securityLog.js";
@@ -16,7 +17,10 @@ const hashToken = (token) => crypto.createHash("sha256").update(token).digest("h
 /** First configured frontend origin. Read from the configuration, never from the request. */
 function frontendOrigin() {
   const first = (process.env.FRONTEND_URL || "").split(",")[0].trim();
-  return first ? new URL(first).origin : "http://localhost:5173";
+  if (first) return new URL(first).origin;
+  // Startup refuses production without FRONTEND_URL; never email a localhost link there.
+  if (process.env.NODE_ENV === "production") throw new Error("FRONTEND_URL is not set");
+  return "http://localhost:5173";
 }
 
 async function sendResetLink(email) {
@@ -50,7 +54,7 @@ export const forgotPassword = async (req, res, next) => {
     await prisma.passwordResetToken.findFirst({ select: { tokenHash: true } }); // fails for everyone alike when the table is missing
     res.status(202).json({ success: true, message: "If that email has an account, a reset link is on its way." });
     securityEvent("password_reset_requested", { req, account: accountRef(email) });
-    sendResetLink(email).catch((err) => console.error("[Password reset] Could not send a link:", err?.code || err?.message));
+    sendResetLink(email).catch((err) => console.error("[Password reset] Could not send a link:", errorLabel(err)));
   } catch (err) {
     next(err);
   }
@@ -73,7 +77,7 @@ export const resetPassword = async (req, res, next) => {
     if (!row || row.expiresAt <= new Date()) throw invalid();
     validatePassword(newPassword, row.user.email, row.user.name); // a weak choice does not use up the link
     const passwordHash = await hashPassword(newPassword);
-    await prisma.$transaction(async (tx) => {
+    const unlinked = await prisma.$transaction(async (tx) => {
       // Deleting claims the link: of two simultaneous requests only one continues.
       const claimed = await tx.passwordResetToken.deleteMany({ where: { tokenHash: hashToken(token) } });
       if (claimed.count === 0) throw invalid();
@@ -83,10 +87,22 @@ export const resetPassword = async (req, res, next) => {
         data: { passwordHash, tokenVersion: { increment: 1 } },
         select: { id: true },
       });
+      // Registration does not prove the email, so someone may have created this
+      // account with another person's address and connected their own Google or
+      // GitHub. The reset proves the address: whoever holds it decides again
+      // which sign-ins to connect, and an earlier one stops working.
+      const { count } = await tx.socialAccount.deleteMany({ where: { userId: row.user.id } });
+      return count;
     });
     clearFailedLogins(row.user.email);
     securityEvent("sessions_revoked", { req, reason: "password_reset" });
-    res.status(200).json({ success: true, message: "Your password was changed. Log in with the new one." });
+    res.status(200).json({
+      success: true,
+      message: unlinked
+        ? "Your password was changed. Log in with the new one, then connect Google or GitHub again from your profile if you use them."
+        : "Your password was changed. Log in with the new one.",
+      disconnectedSignIns: unlinked,
+    });
   } catch (err) {
     next(err);
   }

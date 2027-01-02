@@ -152,7 +152,7 @@ async function runWorker() {
   const { buildFinalCode } = await import("../src/utils/codeBuilder.js");
   const { areOutputsEqual } = await import("../src/utils/outputComparator.js");
 
-  const problem = JSON.parse(fs.readFileSync(path.join(BACKEND_DIR, "problems/add-binary.json"), "utf8"));
+  const problem = JSON.parse(fs.readFileSync(path.join(BACKEND_DIR, "problems/problems/add-binary.json"), "utf8"));
   const timeLimit = problem.timeLimit || 1000;
   const memoryLimit = problem.memoryLimit || 256;
   const langs = (process.env.COMPARE_LANGS || ALL_LANGS.join(",")).split(",").filter((l) => SOLUTIONS[l]);

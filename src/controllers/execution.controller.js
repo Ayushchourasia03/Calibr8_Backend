@@ -10,9 +10,10 @@ import {
 } from "../utils/codeBuilder.js";
 import {
   updateCachedProblemSolvedCount,
-  resolveProblem,
+  resolvePublishedProblem,
 } from "../utils/problemResolver.js";
 import { ApiError } from "../utils/ApiError.js";
+import { errorLabel } from "../utils/errorLabel.js";
 import { queryString } from "../utils/validation.js";
 import { getCodeboxUrl, fetchCodeboxJson } from "../utils/codeboxClient.js";
 import {
@@ -129,11 +130,12 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000).unref?.();
 
-// Background (202) evaluations still running in this process, so a graceful
-// shutdown can wait for them instead of leaving rows in PROCESSING.
+// Evaluations still running in this process, so a graceful shutdown can wait
+// for them instead of leaving rows in PROCESSING: background (202) ones and
+// those whose client waits for the verdict (the web app's Submit).
 const activeEvaluations = new Set();
 
-/** Waits (bounded) for background evaluations to settle. */
+/** Waits (bounded) for running evaluations to settle. */
 export async function drainEvaluations(timeoutMs = 25_000) {
   if (activeEvaluations.size === 0) return 0;
   const pending = activeEvaluations.size;
@@ -159,9 +161,46 @@ export async function recoverStaleSubmissions(now = Date.now(), { userId } = {})
     if (count) console.warn(`[Submissions] Marked ${count} abandoned PROCESSING submission(s) as ERROR.`);
     return count;
   } catch (err) {
-    console.error("[Submissions] Stale-submission recovery failed:", err.message);
+    console.error("[Submissions] Stale-submission recovery failed:", errorLabel(err));
     return 0;
   }
+}
+
+/**
+ * After a crash or restart, submissions the previous process was judging stay
+ * PROCESSING and block their users (JUDGE_MAX_PROCESSING_PER_USER) until the
+ * 15-minute sweep. A single backend instance knows none of them is still
+ * running once the old process is gone: server.js calls this a minute after
+ * startup (longer than a graceful shutdown waits), for rows created before
+ * this process started. Set JUDGE_SINGLE_INSTANCE=false when several backend
+ * instances share the database; then only the 15-minute sweep applies.
+ */
+export async function recoverSubmissionsFromEarlierProcess(processStartedAt) {
+  try {
+    const { count } = await prisma.submission.updateMany({
+      where: { status: "PROCESSING", createdAt: { lt: new Date(processStartedAt) } },
+      data: { status: "ERROR" },
+    });
+    if (count) console.warn(`[Submissions] Marked ${count} submission(s) left PROCESSING by an earlier process as ERROR.`);
+    return count;
+  } catch (err) {
+    console.error("[Submissions] Startup recovery failed:", errorLabel(err));
+    return 0;
+  }
+}
+
+// When this process last created a submission row. The periodic sweep only
+// needs the database while there is judging activity, so an idle backend lets
+// Neon suspend its compute (it needs 5 idle minutes).
+let lastSubmissionCreatedAt = 0;
+const noteSubmissionCreated = () => {
+  lastSubmissionCreatedAt = Date.now();
+};
+
+/** True when a periodic stale-submission sweep could find something. */
+export function staleSweepNeeded(now = Date.now(), { singleInstance = process.env.JUDGE_SINGLE_INSTANCE !== "false" } = {}) {
+  if (!singleInstance) return true; // other instances' rows
+  return activeEvaluations.size > 0 || now - lastSubmissionCreatedAt < STALE_PROCESSING_MS + 10 * 60 * 1000;
 }
 
 // Asynchronous submissions still being judged in this process, keyed by
@@ -1552,7 +1591,7 @@ export const runCode = async (req, res, next) => {
       });
     }
 
-    const problem = await resolveProblem(slug);
+    const problem = await resolvePublishedProblem(slug);
     if (!problem) {
       throw new ApiError(404, `Problem '${slug}' not found.`, "NOT_FOUND");
     }
@@ -1980,7 +2019,7 @@ export const submitSolution = async (req, res, next) => {
     }
     validateCodeSize(studentCode);
 
-    const problem = await resolveProblem(slug);
+    const problem = await resolvePublishedProblem(slug);
     if (!problem) {
       throw new ApiError(404, `Problem '${slug}' not found.`, "NOT_FOUND");
     }
@@ -2054,6 +2093,7 @@ export const submitSolution = async (req, res, next) => {
           createdAt: true,
         },
       });
+      noteSubmissionCreated();
     } catch {
       throw new ApiError(
         503,
@@ -2169,6 +2209,17 @@ export const submitSolution = async (req, res, next) => {
         );
       }
 
+      // A poller that reads the saved verdict now also gets the per-case
+      // results; rewardPending tells it the reward is still being written
+      // (AUDIT-023). The final entry below replaces this one.
+      submissionCache.set(submission.id, {
+        ...submission,
+        problem: { slug: problem.slug, title: problem.title },
+        ...dbUpdated,
+        ...updated,
+        rewardPending: isAccepted,
+      });
+
       // 2. Rewards (user/progress/coins) and the problem's solved count touch
       //    different rows, so they run in parallel. Both are idempotent.
       const rewardsChain = async () => {
@@ -2199,7 +2250,7 @@ export const submitSolution = async (req, res, next) => {
           rewardError = true;
           console.error(
             `[Submission Rewards] Failed to save rewards for submission ${submission.id}:`,
-            rewardDbErr?.code || rewardDbErr?.message || rewardDbErr,
+            errorLabel(rewardDbErr),
           );
         }
 
@@ -2230,7 +2281,7 @@ export const submitSolution = async (req, res, next) => {
         } catch (syncError) {
           console.error(
             `[Problem solved count] Failed to update problem ${problem.id}:`,
-            syncError?.message || syncError,
+            errorLabel(syncError),
           );
         }
       };
@@ -2274,15 +2325,20 @@ export const submitSolution = async (req, res, next) => {
     };
 
     if (isDirectExecuteRoute) {
-      let completed;
-      try {
-        completed = await runEvaluation();
-      } catch (evaluationErr) {
+      const job = runEvaluation().catch(async (evaluationErr) => {
         // Never leave a synchronous submission PROCESSING forever.
+        submissionCache.set(submission.id, { ...submission, status: "ERROR", verdict: "ERROR" });
         await prisma.submission
           .update({ where: { id: submission.id }, data: { status: "ERROR" } })
           .catch(() => {});
         throw evaluationErr;
+      });
+      activeEvaluations.add(job);
+      let completed;
+      try {
+        completed = await job;
+      } finally {
+        activeEvaluations.delete(job);
       }
 
       return res.status(200).json({
@@ -2347,6 +2403,12 @@ export const submitSolution = async (req, res, next) => {
   }
 };
 
+const TIER_LABELS = ["Tier 0 (Failed)", "Tier 1 (Brute Force)", "Tier 2 (Better)", "Tier 3 (Optimal)"];
+
+/** Tier of a stored submission: only an accepted one reaches the last tier. */
+const storedTier = ({ status, passedCount, totalCount }) =>
+  status === "ACCEPTED" ? 3 : Math.min(2, tierFromCounts(passedCount, totalCount));
+
 /** Tier number from the stored counts: tiers hold the first 35%, then 70%, then all cases, and stop at a failure. */
 export function tierFromCounts(passed, total) {
   if (!(total > 0)) return 0;
@@ -2377,7 +2439,7 @@ export const listMySubmissions = async (req, res, next) => {
     });
     res.status(200).json({
       success: true,
-      submissions: rows.map((row) => ({ ...row, tier: row.status === "ACCEPTED" ? 3 : Math.min(2, tierFromCounts(row.passedCount, row.totalCount)) })),
+      submissions: rows.map((row) => ({ ...row, tier: storedTier(row) })),
     });
   } catch (err) {
     next(err);
@@ -2434,6 +2496,7 @@ export const getSubmissionStatus = async (req, res, next) => {
         // Without this, a reward that failed after an ACCEPTED verdict was
         // reported as rewardError:false to every poller (AUDIT-016).
         rewardError: cachedSubmission.rewardError,
+        rewardPending: cachedSubmission.rewardPending === true,
         problem: submission.problem || cachedSubmission.problem,
       };
     }
@@ -2459,18 +2522,7 @@ export const getSubmissionStatus = async (req, res, next) => {
       }
     }
 
-    const total = submission.totalCount || 1;
-    const passed = submission.passedCount || 0;
-    let tierReached = submission.tierReached || "Tier 0 (Failed)";
-    if (!submission.tierReached) {
-      if (submission.status === "ACCEPTED") {
-        tierReached = "Tier 3 (Optimal)";
-      } else if (passed >= Math.floor(total * 0.7)) {
-        tierReached = "Tier 2 (Better)";
-      } else if (passed >= Math.floor(total * 0.35)) {
-        tierReached = "Tier 1 (Brute Force)";
-      }
-    }
+    const tierReached = submission.tierReached || TIER_LABELS[storedTier(submission)];
 
     res.status(200).json({
       success: true,
@@ -2500,6 +2552,8 @@ export const getSubmissionStatus = async (req, res, next) => {
         complexityProfile,
         reward: submission.reward || null,
         rewardError: submission.rewardError || false,
+        // true between the saved verdict and the written reward: poll again (AUDIT-023).
+        rewardPending: submission.rewardPending === true,
         dailyProblemReward: submission.dailyProblemReward || { granted: false, coins: 0 },
         problem: {
           slug: submission.problem?.slug || "problem",
