@@ -2,6 +2,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { paginate } from "../utils/pagination.js";
 import { getUserTemplate } from "../utils/codeBuilder.js";
 import { resolveProblem, resolvePublishedProblem, listAllProblems } from "../utils/problemResolver.js";
+import { companyMark, getCompanyTags } from "../services/companyTags.js";
 
 export { resolveProblem, listAllProblems };
 
@@ -15,11 +16,22 @@ export const getAllProblems = async (req, res, next) => {
       );
     }
 
-    const data = await listAllProblems({
-      ...req.query,
-      userId: req.user?.id,
-    });
-    if (req.query.sort === "acceptance") {
+    const company = req.query.company === undefined ? "" : String(req.query.company).trim().toLowerCase();
+    if (company && !/^[a-z0-9][a-z0-9-]{0,119}$/.test(company)) {
+      throw new ApiError(400, "Invalid company.", "INVALID_PARAMETER");
+    }
+
+    // The list still opens when company tags cannot be read, unless one company was asked for.
+    const tagsLoad = getCompanyTags();
+    const [all, tags] = await Promise.all([
+      listAllProblems({ ...req.query, userId: req.user?.id }),
+      company ? tagsLoad : tagsLoad.catch(() => null),
+    ]);
+    const asked = (p) => tags.bySlug.get(p.slug)?.frequency.get(company);
+    const data = company ? all.filter((p) => asked(p) !== undefined) : all;
+    if (company && !req.query.sort) {
+      data.sort((a, b) => (asked(b) ?? -1) - (asked(a) ?? -1)); // most asked there first
+    } else if (req.query.sort === "acceptance") {
       data.sort((a, b) => (b.acceptanceRate ?? -1) - (a.acceptanceRate ?? -1));
     } else if (req.query.sort === "points") {
       data.sort((a, b) => (b.points ?? 0) - (a.points ?? 0));
@@ -29,7 +41,12 @@ export const getAllProblems = async (req, res, next) => {
       success: true,
       count: items.length,
       ...meta,
-      data: items,
+      ...(company && { company: tags.companies.get(company) ?? null }),
+      data: items.map((p) => ({
+        ...p,
+        ...companyMark(tags, p.slug),
+        ...(company && { companyFrequency: asked(p) }),
+      })),
     });
   } catch (err) {
     next(err);

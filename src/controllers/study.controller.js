@@ -19,7 +19,8 @@ export const getSubjects = async (req, res, next) => {
 
 /**
  * GET /api/study/subjects/:subjectSlug or /api/study/subjects/:subjectSlug/chapters
- * Returns subject details and all child chapters.
+ * Returns subject details, all child chapters and their published topics
+ * (names only), so a reader can list a whole subject with one request.
  */
 export const getChaptersBySubject = async (req, res, next) => {
   try {
@@ -29,7 +30,14 @@ export const getChaptersBySubject = async (req, res, next) => {
       include: {
         chapters: {
           orderBy: { order: "asc" },
-          include: { _count: { select: { topics: true } } },
+          include: {
+            _count: { select: { topics: true } },
+            topics: {
+              where: { isPublished: true },
+              orderBy: { order: "asc" },
+              select: { id: true, slug: true, name: true, order: true },
+            },
+          },
         },
       },
     });

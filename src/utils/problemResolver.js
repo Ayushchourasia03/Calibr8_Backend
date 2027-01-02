@@ -294,8 +294,18 @@ async function loadCatalog() {
   if (CATALOG_CACHE_TTL_MS > 0 && catalogCache && catalogCache.expiresAt > Date.now()) {
     return catalogCache.value;
   }
-  if (pendingCatalogLoad) return pendingCatalogLoad;
+  // Stale-while-revalidate, like the acceptance stats below: an expired list is
+  // served at once while a single background refresh replaces it, so only the
+  // first request after a start waits for the database.
+  if (CATALOG_CACHE_TTL_MS > 0 && catalogCache) {
+    startCatalogLoad().catch(() => {});
+    return catalogCache.value;
+  }
+  return startCatalogLoad();
+}
 
+function startCatalogLoad() {
+  if (pendingCatalogLoad) return pendingCatalogLoad;
   pendingCatalogLoad = loadCatalogUncached()
     .then((value) => {
       if (CATALOG_CACHE_TTL_MS > 0) {

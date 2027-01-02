@@ -22,6 +22,7 @@ import {
 } from "./controllers/execution.controller.js";
 import { githubIntegration } from "./github/integration.js";
 import { reconcileMissedRewards } from "./utils/rewardReconciliation.js";
+import { getCompanyTags } from "./services/companyTags.js";
 
 const PROCESS_STARTED_AT = Date.now();
 // Longer than a graceful shutdown waits for running evaluations (25 s), so the
@@ -125,6 +126,8 @@ async function startServer() {
   server = app.listen(PORT, "0.0.0.0", async () => {
     console.log(`🚀 Server running at http://0.0.0.0:${PORT}`);
     startDailyProblemScheduler();
+    // the problem list and its company marks are ready before the first visitor asks
+    getCompanyTags().catch(() => {});
     purgeTimer = setInterval(() => {
       purgeExpiredRevokedTokens().catch(() => {});
       purgeExpiredOneTimeRows().catch((err) => console.warn("[Cleanup] Expired rows were not deleted:", errorLabel(err)));

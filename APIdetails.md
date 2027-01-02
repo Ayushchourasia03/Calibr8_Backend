@@ -1090,11 +1090,12 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
 | `search` | Case-insensitive substring match on title, slug, problem number, computed topic, difficulty or any tag |
 | `topic` | Exact (trimmed, case-insensitive) match on the computed `topic` name, for example `Array` |
 | `status` | `solved` or `todo`. Any other value gives 400 `INVALID_STATUS` "Status must be either 'solved' or 'todo'." Without a token every problem counts as unsolved, so `solved` returns `[]`. |
+| `company` | Company slug (see [§26](#26-company-interview-tags--apicompanies)): only problems reported for it, its most asked first unless `sort` is given. Each row then also has `companyFrequency` (0 to 100 within that company). The answer also has `company`: `{ slug, name, problemCount, topics: { "Array": 200 } }`, counted without the other filters. An unknown company returns `[]` with `company: null`; a malformed slug gives 400 `INVALID_PARAMETER` |
 | `page`, `limit` | Optional paging (limit default 50, max 100). With either one, the response also has `page`, `limit` and `totalPages`. Without them every problem is returned. `total` is always the number of matches. |
 
 **What the backend does**
 
-1. Loads the **catalogue**, which is cached for 30 s (`CATALOG_CACHE_TTL_MS`). Concurrent loads are de-duplicated. The catalogue holds all problems ordered by `problemNumber` plus acceptance statistics from `submissions` grouped by `(problemId, status)`.
+1. Loads the **catalogue**, which is cached for 30 s (`CATALOG_CACHE_TTL_MS`). An expired copy is still served while one background refresh replaces it, so only the first request after a start waits for the database; a published or edited problem shows up on the request after that refresh. Concurrent loads are de-duplicated. The catalogue holds all problems ordered by `problemNumber` plus acceptance statistics from `submissions` grouped by `(problemId, status)`.
 2. If the caller is authenticated, loads the set of problem ids where they have an `ACCEPTED` submission with `totalCount > 0`.
 3. Applies the filters.
 
@@ -1114,7 +1115,8 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
       "topic": "Array", "topicSlug": "arrays",
       "acceptanceRate": 41.7,
       "points": 10,
-      "isSolved": false
+      "isSolved": false,
+      "companies": [ { "slug": "google", "name": "Google" } ], "companyCount": 135, "companyMatch": "same"
     }
   ]
 }
@@ -1128,6 +1130,8 @@ Controller: [src/controllers/problem.controller.js](src/controllers/problem.cont
 | `acceptanceRate` | accepted ÷ all submissions of the problem (every status, including PROCESSING and ERROR) × 100, rounded to one decimal; `null` when there are no submissions |
 | `points` | `problems.points` (also returned by `GET /api/problems/:slug`) |
 | `timeLimit` | milliseconds |
+| `companies` | up to 5 companies where the problem ranks highest among their own reported questions ([src/services/companyTags.js](src/services/companyTags.js); companies with few reports count less). `companyCount` is the full number |
+| `companyMatch` | `same`, `variant` (word it as "similar to a question asked at…") or `null` when nobody reported it |
 | `memoryLimit` | megabytes |
 
 ### 12.2 `GET /api/problems/:slug` — Public
@@ -1794,8 +1798,11 @@ Controller: [src/controllers/study.controller.js](src/controllers/study.controll
 
 ```json
 { "id": "cm…", "slug": "dbms", "name": "DBMS", "description": "…", "icon": "…", "order": 1, "createdAt": "…",
-  "chapters": [ { "id": "cm…", "slug": "01-er-model", "name": "ER Model", "subjectId": "cm…", "order": 1, "_count": { "topics": 2 } } ] }
+  "chapters": [ { "id": "cm…", "slug": "01-er-model", "name": "ER Model", "subjectId": "cm…", "order": 1, "_count": { "topics": 2 },
+    "topics": [ { "id": "cm…", "slug": "what-is-er-model", "name": "What is ER Model", "order": 1 } ] } ] }
 ```
+
+`topics` lists the **published** topics of each chapter, so a contents list needs only this request. `_count.topics` also counts unpublished ones.
 
 **404**: "Subject not found." (code `NOT_FOUND`)
 
@@ -2159,8 +2166,10 @@ It shows that a problem was reported for a company, **not which round** it came 
 
 ```json
 { "success": true, "count": 27,
-  "companies": [ { "slug": "google", "name": "Google", "questionCount": 2416, "hostedCount": 9 } ] }
+  "companies": [ { "slug": "google", "name": "Google", "questionCount": 2416, "hostedCount": 9, "problemCount": 9 } ] }
 ```
+
+`hostedCount` counts reported questions that we host; `problemCount` counts our problems listed by `GET /api/problems?company=<slug>`. It can be a little higher, because two of our problems may map to one question.
 
 ### 26.2 `GET /api/companies/:slug/problems` — Public
 
@@ -2196,9 +2205,14 @@ An unknown company returns 404 `COMPANY_NOT_FOUND`.
 ### 26.3 `GET /api/problems/:slug/companies` — Public
 
 ```json
-{ "success": true, "problemSlug": "two-sum", "count": 135,
-  "companies": [ { "slug": "google", "name": "Google", "frequency": 100 } ] }
+{ "success": true, "problemSlug": "two-sum", "count": 135, "match": "same",
+  "top": [ { "slug": "google", "name": "Google" } ],
+  "companies": [ { "slug": "google", "name": "Google", "frequency": 100 } ],
+  "related": null }
 ```
+
+- **`match`, `top`:** as `companyMatch` and `companies` in the problem list ([§12.1](#121-get-apiproblems--optional)).
+- **`related`:** only for a problem nobody reported: `{ "topic": "Array", "difficulty": "Easy", "companies": [...] }`, the companies that ask most about that topic at that level. Never word these as having asked the problem.
 
 Well-known companies come first: sorted by how many questions the data holds for each company (most first), then frequency, then name. Any slug works; a slug with no data returns `count: 0`.
 

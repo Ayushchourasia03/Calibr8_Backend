@@ -136,22 +136,23 @@ export const applyTheme = async (req, res, next) => {
 
     await ensureThemeCatalog();
 
-    const theme = await prisma.theme.findUnique({ where: { slug } });
+    // one question to the database: the theme, and whether this user owns it
+    const theme = await prisma.theme.findUnique({
+      where: { slug },
+      include: { purchases: { where: { userId: req.user.id }, select: { id: true }, take: 1 } },
+    });
     if (!theme) {
       throw new ApiError(404, "Theme not found", "NOT_FOUND");
     }
 
-    const owned = await prisma.userTheme.findFirst({
-      where: { userId: req.user.id, themeId: theme.id },
-    });
-
-    if (!owned && !theme.isDefault) {
+    if (!theme.purchases.length && !theme.isDefault) {
       throw new ApiError(403, "You don't own this theme, buy first", "FORBIDDEN");
     }
 
     await prisma.user.update({
       where: { id: req.user.id },
       data: { activeThemeId: theme.id },
+      select: { id: true },
     });
 
     res.json({

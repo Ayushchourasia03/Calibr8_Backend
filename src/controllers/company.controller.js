@@ -3,6 +3,8 @@ import { ApiError } from "../utils/ApiError.js";
 import { paginate } from "../utils/pagination.js";
 import { INTERVIEW_TOPICS } from "../data/interviewTopicMap.js";
 import { companySlugFor } from "../data/companySlugAliases.js";
+import { companyMark, getCompanyTags } from "../services/companyTags.js";
+import { listCatalogRows } from "../utils/problemResolver.js";
 
 // Company interview tags are community-reported; they say a problem was
 // reported in that company's interviews, not which round.
@@ -42,14 +44,15 @@ function enumParam(v, allowed, label) {
  * runs. Entries expire after `ttlMs`; at most `max` entries are kept (oldest
  * dropped first). Concurrent misses for one key share a single database query.
  * Per instance: after an import, data can be up to `ttlMs` old (or restart).
+ * With `serveStale`, an expired value is still given at once while one query replaces it.
  */
-function createCache({ ttlMs, max }) {
+function createCache({ ttlMs, max, serveStale = false }) {
   const entries = new Map(); // key -> { at, value }
   const pending = new Map(); // key -> Promise
   return async function get(key, load) {
     const hit = entries.get(key);
     if (hit && Date.now() - hit.at < ttlMs) return hit.value;
-    if (pending.has(key)) return pending.get(key);
+    if (pending.has(key)) return serveStale && hit ? hit.value : pending.get(key);
     const p = load()
       .then((value) => {
         entries.delete(key);
@@ -59,6 +62,10 @@ function createCache({ ttlMs, max }) {
       })
       .finally(() => pending.delete(key));
     pending.set(key, p);
+    if (serveStale && hit) {
+      p.catch(() => {}); // the next request tries again
+      return hit.value;
+    }
     return p;
   };
 }
@@ -66,7 +73,7 @@ const COMPANY_DATA_TTL_MS = 10 * 60_000;
 // Largest company (Google, 2,416 rows) is about 0.5 MB in memory: 100 companies stay well under 50 MB.
 const companyRowsCache = createCache({ ttlMs: COMPANY_DATA_TTL_MS, max: 100 });
 const problemCompaniesCache = createCache({ ttlMs: COMPANY_DATA_TTL_MS, max: 2000 });
-const sharedCache = createCache({ ttlMs: CACHE_MS, max: 4 });
+const sharedCache = createCache({ ttlMs: CACHE_MS, max: 4, serveStale: true });
 
 // Problems we host, by LeetCode slug (see data/companySlugAliases.js). When two of ours
 // map to one question, the one whose own slug matches wins.
@@ -123,6 +130,7 @@ function allCompanies() {
 /**
  * GET /api/companies
  * ?search=goo  ?minQuestions=5  ?sort=questions|name  ?hostedOnly=true
+ * problemCount: how many rows GET /api/problems?company=<slug> lists
  * ?page=1  ?limit=50 (max 100); without them the whole list is returned
  */
 export const getCompanies = async (req, res, next) => {
@@ -144,7 +152,13 @@ export const getCompanies = async (req, res, next) => {
         : b.questionCount - a.questionCount || a.name.localeCompare(b.name),
     );
     const { items, meta } = paginate(list, req.query);
-    res.status(200).json({ success: true, count: items.length, ...meta, companies: items });
+    const tags = await getCompanyTags();
+    res.status(200).json({
+      success: true,
+      count: items.length,
+      ...meta,
+      companies: items.map((c) => ({ ...c, problemCount: tags.companies.get(c.slug)?.problemCount ?? 0 })),
+    });
   } catch (err) {
     next(err);
   }
@@ -234,6 +248,8 @@ export const getCompanyProblems = async (req, res, next) => {
  * GET /api/problems/:slug/companies
  * Companies whose interviews reported this problem. Well-known companies first:
  * ordered by how many questions the data holds for each, then frequency.
+ * `top` are the ones where it ranks highest among their own questions. A problem
+ * without reports gets `related` instead: who asks most about its topic and level.
  */
 export const getProblemCompanies = async (req, res, next) => {
   try {
@@ -253,7 +269,23 @@ export const getProblemCompanies = async (req, res, next) => {
         )
         .map((l) => ({ slug: l.company.slug, name: l.company.name, frequency: l.frequency }));
     });
-    res.status(200).json({ success: true, problemSlug: slug, count: companies.length, companies });
+    const tags = await getCompanyTags().catch(() => null);
+    const mark = companyMark(tags, slug);
+    let related = null;
+    if (!companies.length && tags) {
+      const row = (await listCatalogRows()).find((p) => p.slug === slug);
+      const list = row && tags.related.get(`${row.topic}|${row.difficulty}`);
+      if (list?.length) related = { topic: row.topic, difficulty: row.difficulty, companies: list };
+    }
+    res.status(200).json({
+      success: true,
+      problemSlug: slug,
+      count: companies.length,
+      match: mark.companyMatch,
+      top: mark.companies,
+      companies,
+      related,
+    });
   } catch (err) {
     next(err);
   }
